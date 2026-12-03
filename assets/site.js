@@ -725,7 +725,8 @@ window.lineChart = lineChart;
     ["claw-machine", "MST claw machine"],
     ["mustang-aerodynamics", "Mustang drag study"],
     ["carburizing", "Carburizing study"],
-    ["trebuchet", "Trebuchet challenge"]
+    ["trebuchet", "Trebuchet challenge"],
+    ["syringe", "Luer-lock syringe"]
   ];
   const file = (location.pathname.split("/").pop() || "index.html").replace(".html", "") || "index";
   const idx = Math.max(0, sheets.findIndex(s => s[0] === file));

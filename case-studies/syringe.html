@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <title>20 mL Luer-Lock Syringe | Juan Corona Enriquez</title>
+  <meta name="description" content="A 20 mL Luer-lock syringe modeled in SolidWorks: three parts, an assembly and four dimensioned drawings, with an interactive 3D viewer.">
+  <meta property="og:title" content="20 mL Luer-Lock Syringe | Juan Corona Enriquez">
+  <link rel="icon" href="../jce-logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <nav class="nav" aria-label="Main">
+    <div class="wrap">
+      <a class="nav-brand" href="../index.html">
+        <img src="../jce-logo.png" alt="JCE logo" width="38" height="35">
+        <span>Juan Corona Enriquez</span>
+      </a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="../index.html#projects" aria-current="page">Projects</a></li>
+        <li><a href="../index.html#skills">Skills</a></li>
+        <li><a href="../index.html#experience">Experience</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+        <li><a class="nav-cta" href="../Resumejce.pdf" target="_blank" rel="noopener">Résumé ↗</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="band">
+    <div class="wrap">
+      <p class="crumbs"><a href="../index.html#projects">Projects</a> / Syringe</p>
+      <div class="detail-hero">
+        <p class="eyebrow">Freshman CAD project · Fall 2024</p>
+        <h1>20 mL Luer-Lock Syringe</h1>
+        <p class="lede">
+          A complete SolidWorks package for an everyday medical device: three mating parts, an exploded assembly
+          with a bill of materials, and four dimensioned drawings. Take the real model apart below.
+        </p>
+        <ul class="facts">
+          <li>School<b>Colorado Mesa University</b></li>
+          <li>Drawn by<b>Juan Corona</b></li>
+          <li>Tool<b>SolidWorks</b></li>
+          <li>Package<b>3 parts · 1 assembly · 4 drawings</b></li>
+          <li>Drawing date<b>Dec 2, 2024</b></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <div class="viz-stage syr" data-syringe data-model="../assets/models/syringe.bin" style="view-transition-name: media-syringe">
+        <div class="syr-view">
+          <img data-fallback src="../assets/img/syringe-exploded.png" alt="" width="1600" height="700">
+          <canvas role="img" aria-label="Interactive 3D model of the syringe: barrel, rubber stopper and plunger"></canvas>
+          <span class="viz-hint">Drag to rotate</span>
+        </div>
+        <div class="syr-controls">
+          <label>Plunger <span data-out="ml">10.0 mL</span><input type="range" data-syr="ml" min="0" max="20" step="0.1" value="10"></label>
+          <label>Explode <span data-out="explode">0%</span><input type="range" data-syr="explode" min="0" max="100" step="1" value="0"></label>
+          <div class="syr-buttons">
+            <button type="button" data-syr="cut" aria-pressed="false">Section view</button>
+            <button type="button" data-syr="reset">Reset</button>
+          </div>
+          <div class="syr-readout" aria-live="off"></div>
+        </div>
+      </div>
+
+      <div class="prose">
+        <aside>
+          <ul class="toc">
+            <li><a href="#parts">The parts</a></li>
+            <li><a href="#volume">Is it really 20 mL?</a></li>
+            <li><a href="#fits">Fits</a></li>
+            <li><a href="#drawings">Drawings</a></li>
+            <li><a href="#connection">Why a syringe</a></li>
+          </ul>
+        </aside>
+
+        <article>
+          <section id="parts" class="reveal">
+            <h2><span class="n">01</span>The parts</h2>
+            <p>The syringe is three parts that have to fit and move together. Each one used different modeling tools.</p>
+            <div class="data-table-wrap">
+              <table class="data">
+                <thead><tr><th>Item</th><th>Part</th><th>Key dimensions (in)</th><th>How it’s modeled</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td><b>Barrel</b></td><td>4.223 long · Ø.838 body · Ø.753 bore</td><td>Revolved body, filleted finger flange, cut scale marks, and a Luer-lock thread swept along a helix (.118 pitch)</td></tr>
+                  <tr><td>2</td><td><b>Rubber stopper</b></td><td>Ø.775 · .367 tall</td><td>One revolved profile with a conical tip and sealing ribs, plus four patterned feet</td></tr>
+                  <tr><td>3</td><td><b>Plunger</b></td><td>4.286 long · Ø.940 thumb pad</td><td>Cross-shaped extruded ribs, discs that hold the stopper, and lofts for the curved base</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="volume" class="reveal">
+            <h2><span class="n">02</span>Is it really 20 mL?</h2>
+            <p>
+              The scale marks have to match the bore, or the syringe would read wrong. On the model, the
+              0 and 20 marks are 2.720&nbsp;in apart, so the volume between them is:
+            </p>
+            <div class="callout">
+              <p><b>V = π/4 · (0.753 in)² · 2.720 in = 1.211 in³ = 19.85 mL</b></p>
+            </div>
+            <p>
+              That’s within 1% of the 20&nbsp;mL label. Slide the plunger in the viewer to see the scale reading
+              next to the volume calculated from the bore.
+            </p>
+          </section>
+
+          <section id="fits" class="reveal">
+            <h2><span class="n">03</span>Fits</h2>
+            <p>
+              The stopper has to seal while the plunger slides freely. These fits use the drawing dimensions and the
+              title block’s ±.005&nbsp;in tolerance on three-place decimals.
+            </p>
+            <div class="data-table-wrap">
+              <table class="data">
+                <thead><tr><th>Fit</th><th>Sizes (in)</th><th>Nominal</th><th>Worst case</th><th>Result</th></tr></thead>
+                <tbody>
+                  <tr><td>Stopper in bore</td><td class="num">Ø.775 in Ø.753</td><td class="num">.022 interference</td><td class="num">.012 to .032</td><td class="pass">Always squeezed</td></tr>
+                  <tr><td>Plunger disc in bore</td><td class="num">Ø.721 in Ø.753</td><td class="num">.032 clearance</td><td class="num">.022 to .042</td><td class="pass">Always clears</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Turn on <b>Section view</b> in the viewer to see how the stopper snaps over the plunger’s end disc.</p>
+          </section>
+
+          <section id="drawings" class="reveal">
+            <h2><span class="n">04</span>Drawings</h2>
+            <p>
+              Each part has its own sheet with section and detail views where the main views weren’t enough,
+              and the assembly sheet has an exploded view with balloons and a bill of materials. Click a sheet to enlarge it.
+            </p>
+            <div class="figure-row dwg-row">
+              <figure class="fig"><button type="button" data-zoom><img class="contain" src="../assets/img/syringe-dwg-assembly.png" alt="Assembly drawing with exploded view, item balloons and a three-item bill of materials" loading="lazy"></button><figcaption>Assembly and bill of materials.</figcaption></figure>
+              <figure class="fig"><button type="button" data-zoom><img class="contain" src="../assets/img/syringe-dwg-barrel.png" alt="Barrel drawing with thread callout, section view and detail view" loading="lazy"></button><figcaption>Barrel, with thread callout and section AJ-AJ.</figcaption></figure>
+              <figure class="fig"><button type="button" data-zoom><img class="contain" src="../assets/img/syringe-dwg-plunger.png" alt="Plunger drawing with two detail views and notes" loading="lazy"></button><figcaption>Plunger, with details at 2:1 and 8:1.</figcaption></figure>
+              <figure class="fig"><button type="button" data-zoom><img class="contain" src="../assets/img/syringe-dwg-stopper.png" alt="Rubber stopper drawing with section view and three detail views" loading="lazy"></button><figcaption>Rubber stopper, with section E-E.</figcaption></figure>
+            </div>
+          </section>
+
+          <section id="connection" class="reveal">
+            <h2><span class="n">05</span>Why a syringe</h2>
+            <p>
+              I modeled this as a freshman. Today I’m a certified pharmacy technician, and my work includes sterile
+              compounding, so this project sits right where my two fields meet: medical equipment and mechanical design.
+            </p>
+
+            <a class="next-project" href="claw-machine.html">
+              <div><small>Next project</small><b>MST Claw Machine</b></div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </section>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer" style="margin-top:80px">
+    <div class="wrap">
+      <div><strong>Juan Corona Enriquez</strong> · <a href="mailto:juancorenr4@gmail.com">juancorenr4@gmail.com</a> · <a href="tel:+19706973511">(970) 697-3511</a></div>
+      <div class="mono">© 2026</div>
+    </div>
+  </footer>
+
+  <script src="../assets/site.js"></script>
+  <script src="../assets/syringe-viz.js" defer></script>
+</body>
+</html>
