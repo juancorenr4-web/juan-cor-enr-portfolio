@@ -563,3 +563,21 @@ window.lineChart = lineChart;
     <div class="ts-cell ts-sheet"><small>Sheet</small><b>${idx + 1} of ${sheets.length}</b></div>`;
   footer.prepend(tb);
 })();
+
+/* Internship section: pick a field, see the proof. Without JS every field is listed. */
+document.querySelectorAll("[data-picker]").forEach(root => {
+  const tabs = [...root.querySelectorAll("[role=tab]")], panels = tabs.map(t => document.getElementById(t.getAttribute("aria-controls")));
+  const pick = i => {
+    root.classList.add("moved");
+    tabs.forEach((t, k) => { t.setAttribute("aria-selected", k === i); t.tabIndex = k === i ? 0 : -1; panels[k].classList.toggle("on", k === i); });
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => pick(i));
+    t.addEventListener("keydown", e => {
+      const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (n === undefined) return;
+      e.preventDefault(); const k = (n + tabs.length) % tabs.length; pick(k); tabs[k].focus();
+    });
+  });
+  root.classList.add("ready");
+});

@@ -111,16 +111,43 @@
       <section class="hire reveal" id="internship" aria-labelledby="hire-title">
         <div class="hire-lead">
           <h2 id="hire-title">Looking for an internship, Summer 2027</h2>
-          <p>I study mechanical engineering at CU Boulder, graduating in May 2028, and I’m open to a lot of fields. I care more about doing real work and learning from good engineers than about which industry or city it’s in.</p>
-          <div class="hire-actions"><a class="btn" href="mailto:juancorenr4@gmail.com?subject=Summer%202027%20engineering%20internship">Email me</a><a class="btn line" href="tel:+19706973511">Call (970) 697-3511</a><a class="btn line" href="Resumejce.pdf" target="_blank" rel="noopener">Résumé</a></div>
+          <div>
+            <p>I study mechanical engineering at CU Boulder, graduating in May 2028, and I’m open to a lot of fields. I care more about doing real work and learning from good engineers than about which industry or city it’s in.</p>
+            <div class="hire-actions"><a class="btn" href="mailto:juancorenr4@gmail.com?subject=Summer%202027%20engineering%20internship">Email me</a><a class="btn line" href="tel:+19706973511">Call (970) 697-3511</a><a class="btn line" href="Resumejce.pdf" target="_blank" rel="noopener">Résumé</a></div>
+          </div>
         </div>
-        <ul class="hire-list">
-          <li><a href="#medical"><b>Medical devices</b><span>My hospital job is what got me interested: over four years in the pharmacy, including sterile compounding equipment</span></a></li>
-          <li><a href="case-studies/carburizing.html"><b>Power and electrical equipment</b><span>Hardness testing to ASTM E384, and 100+ automated dispensing systems kept ready at work</span></a></li>
-          <li><a href="timeline.html"><b>Construction and energy projects</b><span>Helped with concrete layout, foundations and site prep on a residential job, plus procurement and inventory at the hospital</span></a></li>
-          <li><a href="case-studies/claw-machine.html"><b>Manufacturing and product design</b><span>Led the frame build on a first-place machine, and worked through three versions of a printed part that broke</span></a></li>
-          <li><a href="case-studies/mustang-aerodynamics.html"><b>Automotive and aerospace</b><span>Wind-tunnel testing and flow simulation on two Mustang models</span></a></li>
-        </ul>
+        <div class="picker" data-picker>
+          <p id="pick-label">Pick your field to see what I’d bring</p>
+          <div class="pick-tabs" role="tablist" aria-labelledby="pick-label">
+            <button type="button" role="tab" id="tab-med" aria-controls="pick-med" aria-selected="true">Medical devices</button>
+            <button type="button" role="tab" id="tab-pow" aria-controls="pick-pow" aria-selected="false" tabindex="-1">Power equipment</button>
+            <button type="button" role="tab" id="tab-con" aria-controls="pick-con" aria-selected="false" tabindex="-1">Construction</button>
+            <button type="button" role="tab" id="tab-man" aria-controls="pick-man" aria-selected="false" tabindex="-1">Manufacturing</button>
+            <button type="button" role="tab" id="tab-aut" aria-controls="pick-aut" aria-selected="false" tabindex="-1">Automotive and aerospace</button>
+          </div>
+          <div class="picks">
+          <div class="pick on" role="tabpanel" id="pick-med" aria-labelledby="tab-med">
+            <div class="pick-pic"><img class="fit" src="assets/img/syringe-exploded.png" alt="Exploded 3D view of the syringe I modeled" width="1600" height="700" loading="lazy"></div>
+            <div class="pick-text"><h3>Medical devices</h3><p class="pick-big"><b>4+ years</b> working in a hospital pharmacy</p><p>I set up and run the machine that mixes IV nutrition, and I modeled this syringe in SolidWorks. Using the equipment is what made me want to design it.</p><a href="#medical">How the pharmacy got me here</a></div>
+          </div>
+          <div class="pick" role="tabpanel" id="pick-pow" aria-labelledby="tab-pow">
+            <div class="pick-pic"><img src="assets/img/carb-indent.jpg" alt="Diamond-shaped hardness test mark in polished steel, seen through a microscope" width="667" height="613" loading="lazy"></div>
+            <div class="pick-text"><h3>Power and electrical equipment</h3><p class="pick-big"><b>31 → 60 HRC</b> steel hardness, 2 hours vs 6 hours of carburizing</p><p>I tested the polished steel to ASTM E384 in a materials lab. At the hospital I help keep 100+ automated dispensing systems stocked and ready.</p><a href="case-studies/carburizing.html">See the steel tests</a></div>
+          </div>
+          <div class="pick" role="tabpanel" id="pick-con" aria-labelledby="tab-con">
+            <div class="pick-pic"><svg viewBox="0 0 590 460" role="img" aria-label="Bar chart of the 17 truss forces"><rect x="20" y="221" width="21" height="7" class="p"/><rect x="53" y="232" width="21" height="182" class="n"/><rect x="86" y="232" width="21" height="15" class="n"/><rect x="119" y="104" width="21" height="124" class="p"/><rect x="152" y="221" width="21" height="7" class="p"/><rect x="185" y="232" width="21" height="193" class="n"/><rect x="218" y="232" width="21" height="9" class="n"/><rect x="251" y="100" width="21" height="128" class="p"/><rect x="284" y="232" width="21" height="179" class="n"/><rect x="317" y="96" width="21" height="132" class="p"/><rect x="350" y="232" width="21" height="83" class="n"/><rect x="383" y="232" width="21" height="92" class="n"/><rect x="416" y="157" width="21" height="71" class="p"/><rect x="449" y="171" width="21" height="57" class="p"/><rect x="482" y="232" width="21" height="57" class="n"/><rect x="515" y="232" width="21" height="30" class="n"/><rect x="548" y="171" width="21" height="57" class="p"/><path d="M10 230H582"/></svg></div>
+            <div class="pick-text"><h3>Construction and energy projects</h3><p class="pick-big"><b>17 forces</b> in one truss, solved with my MATLAB code</p><p>I’ve also helped with concrete layout, foundations and site prep on a residential job, and I handle ordering and inventory at the hospital.</p><a href="case-studies/jump-simulation.html#truss">See the truss</a></div>
+          </div>
+          <div class="pick" role="tabpanel" id="pick-man" aria-labelledby="tab-man">
+            <div class="pick-pic"><img src="assets/img/claw-frame.jpg" alt="Black aluminum claw machine frame with red 3D printed corner brackets" width="1400" height="1256" loading="lazy"></div>
+            <div class="pick-text"><h3>Manufacturing and product design</h3><p class="pick-big"><b>1st place</b> for our two-player claw machine</p><p>I led the frame and gantry base build on a team of five. One printed bracket kept breaking, and it took three versions to get it right.</p><a href="case-studies/claw-machine.html">See the build</a></div>
+          </div>
+          <div class="pick" role="tabpanel" id="pick-aut" aria-labelledby="tab-aut">
+            <div class="pick-pic"><img class="car" src="assets/img/mustang-flow.jpg" alt="Illustrated airflow around a 2022 Mustang model" width="1600" height="700" loading="lazy"><small>Illustrative 2D airflow</small></div>
+            <div class="pick-text"><h3>Automotive and aerospace</h3><p class="pick-big"><b>120 mph</b> top speed in our wind-tunnel tests</p><p>We tested 3D printed 1965 and 2022 Mustangs, then checked the drag against SolidWorks Flow Simulation.</p><a href="case-studies/mustang-aerodynamics.html">See the drag study</a></div>
+          </div>
+          </div>
+        </div>
       </section>
 
       <!-- Why medical -->
