@@ -2141,3 +2141,11 @@ table.data td.num { font-variant-numeric: tabular-nums; }
 .claw-pin.pinned .claw { position: sticky; top: var(--nav); left: 0; width: var(--full); margin-left: var(--off); transform: scale(var(--s, 1)); border-radius: calc((1 - var(--s, 1)) * 60px); border-width: 0; will-change: transform; box-shadow: 0 30px 80px #00000040; }
 .claw-on .prose aside { opacity: 0; } .prose aside { transition: opacity .3s; }
 @media (min-width: 1500px) and (min-height: 760px) { .claw { grid-template-columns: minmax(0, 1fr) 410px; } .claw-wheel svg { max-width: 168px; } .claw-btns button { min-height: 54px; font-size: 16px; } .claw-panel { padding: 16px 24px; } .claw-foot { padding: 14px 24px 18px; } }
+
+/* ---------- About ---------- */
+.about { display: grid; grid-template-columns: 320px 1fr; align-items: center; gap: 28px 52px; margin: 84px 0 0; scroll-margin-top: 90px; }
+.about img { width: 100%; height: auto; border-radius: var(--radius); }
+.about h2 { margin: 0 0 12px; font-size: clamp(30px, 3.8vw, 44px); font-weight: 900; line-height: 1.05; letter-spacing: -1px; }
+.about p { max-width: 640px; margin: 0 0 14px; font-size: 18.5px; line-height: 1.65; } .about p:last-child { margin: 0; }
+@media (max-width: 860px) { .about { grid-template-columns: 1fr; margin-top: 56px; } .about img { max-width: 260px; } .about p { font-size: 17px; } }
+@media (min-width: 761px) and (max-width: 1000px) { .nav-brand span { display: none; } .nav-links a { padding: 8px 10px; } }
