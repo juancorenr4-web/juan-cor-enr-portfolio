@@ -1,0 +1,433 @@
+/* Playable 3D claw machine (WebGL2, no dependencies). Units: 1 = 100 mm.
+   From the team's files: claw parts (arms, rods, plates, shaft) are the meshes in Claw Assembly.SLDASM and move on
+   their measured pivots; 600 mm frame of 20 mm extrusion; CoreXY string routing and equations; 50 mm crank pulleys;
+   4.1 s down / 4.3 s up; air cylinder closed by hand pumping (4-6 pumps), opened by a rubber band.
+   Simplified: prizes collide as spheres, and grip strength per pump is an estimate, not a measurement. */
+(() => {
+  const el = document.querySelector("[data-claw]");
+  if (!el) return;
+  // start only when the visitor gets near it
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); boot(el); } }, { rootMargin: "900px 0px" });
+  io.observe(el);
+  function boot(root) {
+  const $ = q => root.querySelector(q), $$ = q => [...root.querySelectorAll(q)];
+  const canvas = $("canvas"), stage = $(".claw-stage");
+  const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, powerPreference: "high-performance" });
+  if (!gl) { root.classList.add("no-3d"); return; }
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- small maths ---------- */
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, rad = d => d * Math.PI / 180;
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const len = a => Math.hypot(a[0], a[1], a[2]), norm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  const M4 = {
+    id: () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+    mul(a, b) { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; },
+    t: (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1],
+    s: (x, y, z) => [x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1],
+    rx(a) { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]; },
+    ry(a) { const c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]; },
+    rz(a) { const c = Math.cos(a), s = Math.sin(a); return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; },
+    persp(f, a, n, r) { const t = 1 / Math.tan(f / 2); return [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (r + n) / (n - r), -1, 0, 0, 2 * r * n / (n - r), 0]; },
+    ortho: (s, n, f) => [1 / s, 0, 0, 0, 0, 1 / s, 0, 0, 0, 0, -2 / (f - n), 0, 0, 0, -(f + n) / (f - n), 1],
+    look(e, c, u) { const z = norm(sub(e, c)), x = norm(cross(u, z)), y = cross(z, x); return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1]; },
+    quat([x, y, z, w]) { return [1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 0, 2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w), 0, 2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y), 0, 0, 0, 0, 1]; },
+    chain: (...m) => m.reduce((a, b) => M4.mul(a, b))
+  };
+  const tp = (m, p) => [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]];
+  const tv = (m, p) => [m[0] * p[0] + m[4] * p[1] + m[8] * p[2], m[1] * p[0] + m[5] * p[1] + m[9] * p[2], m[2] * p[0] + m[6] * p[1] + m[10] * p[2]];
+  const hex = h => [1, 3, 5].map(i => Math.pow(parseInt(h.substr(i, 2), 16) / 255, 2.2));
+
+  /* ---------- shaders ---------- */
+  const VS = `#version 300 es
+  layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC; layout(location=3) in vec2 aM;
+  uniform mat4 uVP, uM, uL; uniform vec3 uTint; out vec3 vW, vN, vC, vO; out vec2 vM; out vec4 vS;
+  void main(){ vec4 w = uM * vec4(aP, 1.0); vW = w.xyz; vO = aP; vN = mat3(uM) * aN; vC = aC * uTint; vM = aM; vS = uL * vec4(w.xyz + normalize(vN) * 0.035, 1.0); gl_Position = uVP * w; }`;
+  const FS = kind => `#version 300 es
+  #define KIND ${kind}
+  precision highp float; precision highp sampler2DShadow;
+  in vec3 vW, vN, vC, vO; in vec2 vM; in vec4 vS; out vec4 o;
+  uniform vec3 uEye, uSun; uniform sampler2DShadow uSh; uniform float uPhase; uniform sampler2D uBall;
+  float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y); }
+  float shadow(){ vec3 p = vS.xyz / vS.w * 0.5 + 0.5; if (p.z > 1.0 || any(lessThan(p.xy, vec2(0.0))) || any(greaterThan(p.xy, vec2(1.0)))) return 1.0;
+    float s = 0.0; for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) s += texture(uSh, vec3(p.xy + vec2(x, y) * 1.3 / 2048.0, p.z - 0.0012)); return s / 9.0; }
+  void main(){
+    #if KIND == 2
+    float sh = shadow(); { float d = length(vW.xz); float core = smoothstep(4.6, 2.6, max(abs(vW.x), abs(vW.z))) * 0.28; o = vec4(0.06, 0.045, 0.02, 1.0) * ((1.0 - sh) * 0.42 + core) * smoothstep(13.0, 6.0, d); }
+    #else
+    vec3 N = normalize(vN), V = normalize(uEye - vW); if (dot(N, V) < 0.0) N = -N;
+    
+    #if KIND == 1
+    { float f = pow(1.0 - abs(dot(N, V)), 3.0); vec3 r = reflect(-V, N); float soft = smoothstep(0.55, 0.95, r.y * 0.5 + r.x * 0.35 + 0.45) * 0.10; float a = 0.045 + 0.34 * f + soft; if (vM.y > 0.5) a = 0.36; o = vec4(vec3(0.93, 0.97, 0.99) * a, a); }
+    #else
+    float sh = shadow();
+    vec3 c = vC; float g = vM.x; float t = vM.y, spec = g; float metal = 0.0;
+    if (t > 0.5 && t < 2.5) { // wood: 1 = pine, 2 = plywood floor with the 100 mm test grid
+      vec2 q = abs(N.y) > 0.6 ? vW.xz : (abs(N.x) > 0.6 ? vW.zy : vW.xy); float gr = vn(vec2(q.x * 1.3, q.y * 17.0)) * 0.6 + vn(vec2(q.x * 4.0, q.y * 60.0)) * 0.4; c *= 0.80 + 0.32 * gr; c = mix(c, c * vec3(0.72, 0.55, 0.40), smoothstep(0.82, 0.95, vn(q * vec2(0.9, 5.0))) * 0.35);
+      if (t > 1.5 && N.y > 0.6 && max(abs(vW.x), abs(vW.z)) < 2.03) { vec2 d = abs(fract(vW.xz + 0.5) - 0.5); float l = min(d.x, d.y), w = 0.0011 * length(uEye - vW) + 0.002; c = mix(c, vec3(0.10, 0.08, 0.06), (1.0 - smoothstep(0.006, 0.006 + w, l)) * 0.55); }
+    } else if (t > 2.5 && t < 3.5) { float k = step(0.5, fract((g + uPhase) / 0.30)); c = mix(c, vec3(0.95), k * 0.72); spec = 0.15; }
+    else if (t > 3.5 && t < 4.5) { vec3 d = normalize(vO); c = vec3(textureLod(uBall, vec2(atan(d.z, d.x) * 0.1591549 + 0.5, acos(d.y) * 0.3183099), 0.0).r); }
+    else if (t > 4.5 && t < 5.5) { vec3 d = normalize(vO); float s = abs(d.y - 0.42 * sin(2.0 * atan(d.z, d.x))) ; c *= 0.82 + 0.3 * vn(vO.xy * 90.0 + vO.zx * 70.0); c = mix(vec3(0.85), c, smoothstep(0.045, 0.085, s)); }
+    else if (t > 5.5 && t < 6.5) { c *= 0.75 + 0.45 * vn(vO.xy * 70.0 + vO.z * 50.0); }
+    else if (t > 6.5 && t < 7.5) metal = 1.0;
+    else if (t > 7.5 && t < 8.5) c *= 0.93 + 0.14 * step(0.5, fract(vO.y * 90.0)); // print layer lines
+    float nl = max(dot(N, uSun), 0.0) * sh; vec3 H = normalize(uSun + V);
+    float up = N.y * 0.5 + 0.5, pit = mix(0.55, 1.0, smoothstep(-0.85, 0.35, vW.y) ); if (max(abs(vW.x), abs(vW.z)) > 2.64) pit = 1.0;
+    vec3 amb = mix(vec3(0.20, 0.17, 0.13), vec3(0.62, 0.62, 0.64), up) * pit + max(dot(N, normalize(vec3(-0.6, 0.25, 0.8))), 0.0) * vec3(0.26, 0.25, 0.23);
+    vec3 r = reflect(-V, N); float env = smoothstep(-0.1, 0.9, r.y) * 0.5 + smoothstep(0.75, 0.97, dot(r, normalize(vec3(-0.5, 0.45, 0.75)))) * 1.2;
+    float fr = 0.04 + 0.96 * pow(1.0 - max(dot(N, V), 0.0), 5.0); float sp = pow(max(dot(N, H), 0.0), mix(12.0, 160.0, spec)) * spec * 2.2 * sh;
+    vec3 f0 = mix(vec3(1.0), c, metal); vec3 col = c * (amb + nl * vec3(1.9, 1.78, 1.58)) * (1.0 - metal * 0.45) + f0 * (sp + env * mix(fr * spec * 1.6, 0.75, metal));
+    col = col * (2.51 * col + 0.03) / (col * (2.43 * col + 0.59) + 0.14); o = vec4(pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
+    #endif
+    #endif
+  }`;
+  const build = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name.replace("[0]", ""); u[n] = gl.getUniformLocation(p, n); } return { p, u }; };
+  const main = build(VS, FS(0)), glass = build(VS, FS(1)), ground = build(VS, FS(2));
+  const dep = build(`#version 300 es
+  layout(location=0) in vec3 aP; uniform mat4 uL, uM; void main(){ gl_Position = uL * uM * vec4(aP, 1.0); }`, `#version 300 es
+  precision mediump float; void main(){}`);
+
+  /* ---------- mesh building: position, normal, colour, (gloss, material) ---------- */
+  class Mesh {
+    constructor() { this.v = []; this.i = []; this.m = M4.id(); this.c = [1, 1, 1]; this.g = .3; this.t = 0; }
+    mat(c, g = .3, t = 0) { this.c = hex(c); this.g = g; this.t = t; return this; }
+    at(m) { this.m = m || M4.id(); return this; }
+    vert(p, n, g) { p = tp(this.m, p); n = norm(tv(this.m, n)); this.v.push(...p, ...n, ...this.c, g === undefined ? this.g : g, this.t); return this.v.length / 11 - 1; }
+    tri(a, b, c) { this.i.push(a, b, c); }
+    quad(a, b, c, d) { this.i.push(a, b, c, a, c, d); }
+    // box with rounded-looking edges: face corners keep the face normal, edge strips blend between them
+    box(x, y, z, sx, sy, sz, r = .012) {
+      const h = [sx / 2, sy / 2, sz / 2]; r = Math.min(r, h[0] * .9, h[1] * .9, h[2] * .9); const id = {};
+      for (const a of [-1, 1]) for (const b of [-1, 1]) for (const c of [-1, 1]) for (let f = 0; f < 3; f++) { const s = [a, b, c], p = s.map((q, k) => q * (k === f ? h[k] : h[k] - r)), n = [0, 0, 0]; n[f] = s[f]; id[[a, b, c, f]] = this.vert([p[0] + x, p[1] + y, p[2] + z], n); }
+      const K = (o, f) => id[[o[0], o[1], o[2], f]];
+      for (let f = 0; f < 3; f++) { const u = (f + 1) % 3, w = (f + 2) % 3; for (const s of [-1, 1]) { const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const o = [0, 0, 0]; o[f] = s; o[u] = a * s; o[w] = b; return K(o, f); }); this.quad(...q); }
+        for (const a of [-1, 1]) for (const b of [-1, 1]) { const e = [], lo = [0, 0, 0], hi = [0, 0, 0]; lo[f] = -1; hi[f] = 1; lo[u] = hi[u] = a; lo[w] = hi[w] = b; e.push(K(lo, u), K(hi, u), K(hi, w), K(lo, w)); this.quad(...e); } }
+      for (const a of [-1, 1]) for (const b of [-1, 1]) for (const c of [-1, 1]) this.tri(K([a, b, c], 0), K([a, b, c], 1), K([a, b, c], 2));
+      return this;
+    }
+    // surface of revolution about y from [radius, height] points
+    lathe(pts, n = 28) {
+      for (let k = 0; k + 1 < pts.length; k++) { const [r0, y0] = pts[k], [r1, y1] = pts[k + 1], nx = y1 - y0, ny = r0 - r1; if (Math.hypot(nx, ny) < 1e-7) continue; let b = -1; for (let j = 0; j <= n; j++) { const a = j / n * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), q = this.vert([r0 * c, y0, r0 * s], [nx * c, ny, nx * s]); this.vert([r1 * c, y1, r1 * s], [nx * c, ny, nx * s]); if (j) this.quad(b, b + 1, q + 1, q); b = q; } }
+      return this;
+    }
+    cyl(r, h, n = 24, b = .012) { return this.lathe([[0, -h / 2], [r - b, -h / 2], [r, -h / 2 + b], [r, h / 2 - b], [r - b, h / 2], [0, h / 2]], n); }
+    torus(R, r, n = 40, k = 12) { for (let i = 0; i <= n; i++) for (let j = 0; j <= k; j++) { const a = i / n * 2 * Math.PI, b = j / k * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), q = this.vert([(R + r * Math.cos(b)) * c, r * Math.sin(b), (R + r * Math.cos(b)) * s], [Math.cos(b) * c, Math.sin(b), Math.cos(b) * s]); if (i && j) this.quad(q - k - 2, q - k - 1, q, q - 1); } return this; }
+    ball(r, s = [1, 1, 1], n = 28) { for (let i = 0; i <= n; i++) for (let j = 0; j <= n * 1.5; j++) { const a = i / n * Math.PI, b = j / (n * 1.5) * 2 * Math.PI, d = [Math.sin(a) * Math.cos(b), Math.cos(a), Math.sin(a) * Math.sin(b)], w = n * 1.5 + 1, q = this.vert([d[0] * r * s[0], d[1] * r * s[1], d[2] * r * s[2]], [d[0] / s[0], d[1] / s[1], d[2] / s[2]]); if (i && j) this.quad(q - w - 1, q - w, q, q - 1); } return this; }
+    // 20x20 mm T-slot extrusion along y
+    rail(L) {
+      const q = [[-1, -1], [-.3, -1], [-.3, -.82], [-.56, -.82], [-.56, -.68], [-.3, -.42], [.3, -.42], [.56, -.68], [.56, -.82], [.3, -.82], [.3, -1]], o = [];
+      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, c = Math.cos(a), s = Math.sin(a); q.forEach(([x, z]) => o.push([(x * c - z * s) * .1, (x * s + z * c) * .1])); }
+      o.forEach((p, k) => { const e = o[(k + 1) % o.length], n = [e[1] - p[1], 0, p[0] - e[0]], a = this.vert([p[0], -L / 2, p[1]], n), b = this.vert([e[0], -L / 2, e[1]], n), c = this.vert([e[0], L / 2, e[1]], n), d = this.vert([p[0], L / 2, p[1]], n); this.quad(a, b, c, d); });
+      return this;
+    }
+    done(dyn) { const m = { n: this.i.length, vao: gl.createVertexArray(), vb: gl.createBuffer(), ib: gl.createBuffer() }; upload(m, new Float32Array(this.v), new Uint32Array(this.i), dyn); return m; }
+  }
+  function upload(m, v, i, dyn) {
+    gl.bindVertexArray(m.vao); gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.bufferData(gl.ARRAY_BUFFER, v, dyn ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, i, dyn ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+    [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 2, 36]].forEach(([l, s, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, s, gl.FLOAT, false, 44, o); }); gl.bindVertexArray(null); m.n = i.length;
+  }
+
+  /* ---------- the machine ---------- */
+  const COL = { black: "#26262a", print: "#232327", red: "#8e3622", pine: "#dcb37c", ply: "#e3c293", steel: "#b9bcc2", a: "#ff4f55", b: "#2f9bff" };
+  const YR = 5.9, YS = 5.62, FLOOR = -.8, PIT = 2.62, CH = { x: -1.5, z: 1.5 }, CZ = 1.15, CY = .52, RP = .25;       // rail height, string height, pit floor, half pit, chute corner, crank z / y, crank pulley radius
+  const ramp = z => lerp(-.22, -.66, clamp((z - CH.z) / (3.05 - CH.z), 0, 1)), CUP = { x: -2.06, z: 3.0, r: .62, y: -.72 };
+  const world = new Mesh();
+  world.mat(COL.black, .55, 0);
+  for (const x of [-2.9, 2.9]) for (const z of [-2.9, 2.9]) world.at(M4.t(x, 2.95, z)).rail(5.9);
+  for (const s of [-2.9, 2.9]) { world.at(M4.chain(M4.t(0, YR, s), M4.rz(Math.PI / 2))).rail(5.7); world.at(M4.chain(M4.t(s, YR, 0), M4.rx(Math.PI / 2))).rail(5.7); }
+  world.at().mat(COL.red, .28, 8);
+  for (const x of [-1, 1]) for (const z of [-1, 1]) { world.box(x * 2.9, YR, z * 2.9, .25, .25, .25).box(x * 2.9, YR - .36, z * 2.9, .235, .5, .235).box(x * 2.56, YR, z * 2.9, .5, .235, .235).box(x * 2.9, YR, z * 2.56, .235, .235, .5); }
+  world.mat(COL.print, .3, 8); for (const x of [-1, 1]) for (const z of [-1, 1]) world.box(x * 2.86, .16, z * 2.86, .34, .32, .34);
+  // base: 2x4 sides, plywood floor, chute in the front-left corner
+  world.mat(COL.pine, .12, 1); const W = PIT + .19, BH = .95;
+  world.box(0, -BH / 2, -W, 6, BH, .38).box(-W, -BH / 2, 0, .38, BH, 2 * PIT).box(W, -BH / 2, 0, .38, BH, 2 * PIT);
+  world.box((CH.x + 3) / 2, -BH / 2, W, 3 - CH.x, BH, .38).box(-2.81, -BH / 2, W, .38, BH, .38).box((CH.x - PIT) / 2, -.87, W, CH.x + PIT, .16, .38);
+  world.box((CH.x - PIT) / 2, -.34, CH.z - .05, PIT + CH.x, .88, .1).box(CH.x + .05, -.34, (CH.z + PIT) / 2 - .05, .1, .88, PIT - CH.z + .1);
+  world.mat(COL.ply, .12, 2).box(0, FLOOR - .06, 0, 2 * PIT, .12, 2 * PIT);
+  world.mat(COL.print, .35, 8);
+  { const z0 = CH.z, z1 = 3.12, a = Math.atan2(ramp(3.05) - ramp(z0), 3.05 - z0), L = (z1 - z0) / Math.cos(a); world.at(M4.chain(M4.t((CH.x - PIT) / 2, (ramp(z0) + ramp(z1)) / 2 - .035, (z0 + z1) / 2), M4.rx(-a))).box(0, 0, 0, PIT + CH.x, .06, L).at(); }
+  // prize cup
+  { const n = 26, R = CUP.r, o = .05, y0 = CUP.y - .06, y1 = -.36; for (let k = 0; k < n; k++) { const a0 = k / n * Math.PI, a1 = (k + 1) / n * Math.PI, P = (r, a, y) => [CUP.x + Math.cos(a) * r, y, 3.0 + Math.sin(a) * r]; const N = (a, s) => [Math.cos(a) * s, 0, Math.sin(a) * s];
+      for (const [r, s] of [[R + o, 1], [R, -1]]) { const a = world.vert(P(r, a0, y0), N(a0, s)), b = world.vert(P(r, a1, y0), N(a1, s)), c = world.vert(P(r, a1, y1), N(a1, s)), d = world.vert(P(r, a0, y1), N(a0, s)); world.quad(a, b, c, d); }
+      const u = [0, 1, 0], a = world.vert(P(R, a0, y1), u), b = world.vert(P(R, a1, y1), u), c = world.vert(P(R + o, a1, y1), u), d = world.vert(P(R + o, a0, y1), u); world.quad(a, b, c, d);
+      const e = world.vert([CUP.x, CUP.y, 3], u), f = world.vert(P(R + o, a0, CUP.y), u), g = world.vert(P(R + o, a1, CUP.y), u); world.tri(e, f, g); } }
+  // crank mounts and axles, front panel
+  for (const s of [-1, 1]) { world.mat(COL.print, .35, 8).box(s * 2.81, .2, CZ, .3, .4, .62).box(s * 2.81, CY, CZ, .28, .36, .36, .08); world.mat(COL.steel, .8, 0).at(M4.chain(M4.t(s * 2.95, CY, CZ), M4.rz(Math.PI / 2))).cyl(.07, 1.0).at(); }
+  world.mat(COL.print, .4, 8).box(.15, -.47, 3.03, .26, .44, .07, .03).box(1.75, -.42, 3.03, .95, .36, .07, .04);
+  world.mat("#8e9299", .5, 0).box(1.75, -.72, 3.07, .62, .12, .13);
+  const gWorld = world.done();
+
+  // plexiglass: side panels and lid (lid is hidden in the string view)
+  const pane = (x, y, z, sx, sy, sz, m) => { m.t = 0; m.box(x, y, z, sx, sy, sz, .004); m.t = 1; const e = .03; if (sy < .1) { for (const s of [-1, 1]) m.box(x + s * sx / 2, y, z, e, sy * 1.2, sz, .002).box(x, y, z + s * sz / 2, sx, sy * 1.2, e, .002); } else { const wide = sx > sz; m.box(x, y + sy / 2, z, wide ? sx : sx * 1.2, e, wide ? sz * 1.2 : sz, .002); for (const s of [-1, 1]) wide ? m.box(x + s * sx / 2, y, z, e, sy, sz * 1.2, .002) : m.box(x, y, z + s * sz / 2, sx * 1.2, sy, e, .002); } };
+  const panes = [[0, 3, 3.04, 6.1, 6, .06], [0, 3, -3.04, 6.1, 6, .06], [3.04, 3, 0, .06, 6, 6.0], [-3.04, 3, 0, .06, 6, 6.0], [0, 6.04, 0, 6.1, .06, 6.1]].map(p => { const m = new Mesh(); pane(...p, m); return { m: m.done(), c: [p[0], p[1], p[2]] }; });
+
+  // moving pieces
+  const gBridge = (() => { const m = new Mesh().mat(COL.black, .55, 0); m.at(M4.rz(Math.PI / 2)).rail(5.5).at(); for (const s of [-1, 1]) { m.mat(COL.print, .4, 8).box(s * 2.74, -.02, 0, .07, .36, .62, .03); m.mat(COL.steel, .8, 0); for (const z of [-.2, .2]) m.at(M4.chain(M4.t(s * 2.72, .0, z), M4.rz(Math.PI / 2))).cyl(.028, .18, 10).at(); m.mat("#111114", .5, 0); for (const z of [-.2, .2]) m.at(M4.t(s * 2.9, .145, z)).cyl(.075, .06, 18).at(); m.mat(COL.red, .28, 8).box(s * 2.62, -.2, 0, .24, .09, .5, .02); } return m.done(); })();
+  const gTrolley = (() => { const m = new Mesh().mat(COL.red, .28, 8).box(0, -.02, .16, .56, .5, .07, .03).box(0, -.34, 0, .56, .16, .42, .03); m.mat(COL.print, .4, 8).box(0, -.02, -.16, .56, .36, .05, .02); m.mat("#111114", .5, 0); for (const x of [-.18, .18]) for (const y of [-.145, .145]) m.at(M4.chain(M4.t(x, y, 0), M4.rx(Math.PI / 2))).cyl(.05, .2, 16).at(); m.mat("#c9a23f", .75, 7).at(M4.chain(M4.t(.18, -.5, 0), M4.rz(Math.PI / 2))).cyl(.1, .24, 22).at(); m.mat(COL.print, .4, 8).box(.18, -.45, 0, .1, .18, .24, .02).box(-.12, -.45, 0, .05, .18, .24, .02); return m.done(); })();
+  const gDrum = new Mesh().mat(COL.red, .3, 8).lathe([[0, -.08], [.12, -.08], [.12, -.055], [.06, -.05], [.06, .05], [.12, .055], [.12, .08], [0, .08]], 26).mat("#ffffff", .2).box(.085, .083, 0, .04, .008, .02, .002).done();
+  const gPulley = new Mesh().mat(COL.red, .3, 8).lathe([[0, -.045], [.125, -.045], [.125, -.03], [.09, -.008], [.09, .008], [.125, .03], [.125, .045], [0, .045]], 22).mat(COL.steel, .8).cyl(.035, .13, 12).mat("#f5e6d0", .2).box(.08, .048, 0, .05, .006, .022, .002).done();
+  const gCrank = (() => { const m = new Mesh().mat(COL.print, .42, 8).torus(.56, .085, 52, 14); m.cyl(.15, .2, 26); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; m.at(M4.chain(M4.ry(a), M4.t(.33, 0, 0))).box(0, 0, 0, .42, .085, .09, .03); } m.at(M4.t(.5, -.34, 0)).mat(COL.steel, .8).cyl(.035, .6, 12); m.at(M4.t(.5, -.42, 0)).mat("#ffffff", .4).lathe([[0, -.28], [.07, -.28], [.095, -.22], [.085, 0], [.095, .2], [.07, .24], [0, .24]], 22); return m.at().done(); })();
+  const gSpool = (() => { const p = [[0, -.2], [.4, -.2], [.42, -.18], [RP + .02, -.02], [RP, 0], [RP + .02, .02], [.42, .18], [.4, .2], [0, .2]], m = new Mesh().mat(COL.print, .4, 8).lathe(p, 36); for (let k = 0; k < 20; k++) for (const s of [-1, 1]) m.at(M4.chain(M4.ry(k * Math.PI / 10), M4.t(.34, s * .115, 0), M4.rz(-s * .98))).box(0, 0, 0, .025, .2, .035, .008); return m.at().done(); })();
+  const gSwitch = new Mesh().mat(COL.steel, .85).at(M4.t(0, 0, .12)).cyl(.03, .02).at(M4.chain(M4.rx(Math.PI / 2), M4.t(0, .12, 0))).cyl(.028, .24, 14).at().done();
+  const gPump = new Mesh().mat("#e8c33a", .5).at(M4.chain(M4.rx(Math.PI / 2))).cyl(.05, .34, 16).mat("#b23a2a", .4).at(M4.t(0, 0, .17)).box(0, 0, 0, .2, .2, .05, .02).at().done();
+  const gPin = new Mesh().mat("#3b3b41", .6).at(M4.rx(Math.PI / 2)).cyl(.029, .2, 14).at().done();
+  const gBand = new Mesh().mat("#f0c419", .25).at(M4.rz(Math.PI / 2)).cyl(.014, 1, 8, .001).at().done();
+
+  // prizes
+  const PH = (1 + Math.sqrt(5)) / 2, ico = []; for (const a of [-1, 1]) for (const b of [-PH, PH]) ico.push([0, a, b], [a, b, 0], [b, 0, a]); const icoN = ico.map(norm), faces = [];
+  for (let a = 0; a < 12; a++) for (let b = a + 1; b < 12; b++) for (let c = b + 1; c < 12; c++) if ([[a, b], [b, c], [a, c]].every(([p, q]) => Math.abs(len(sub(ico[p], ico[q])) - 2) < .01)) faces.push([a, b, c]);
+  const hexa = faces.map(f => norm(add(add(icoN[f[0]], icoN[f[1]]), icoN[f[2]])));
+  // soccer ball panels (12 black, 20 white) baked into one small picture
+  const ballTex = gl.createTexture(); { const w = 512, h = 256, px = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const th = (y + .5) / h * Math.PI, ph = ((x + .5) / w - .5) * 2 * Math.PI, d = [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)]; let a = -1, b = -1, pent = false; icoN.forEach(q => { const k = dot(d, q) - .012; if (k > a) { b = a; a = k; pent = true; } else if (k > b) b = k; }); hexa.forEach(q => { const k = dot(d, q); if (k > a) { b = a; a = k; pent = false; } else if (k > b) b = k; }); px[y * w + x] = lerp(40, pent ? 6 : 212, clamp((a - b - .004) / .008, 0, 1)); } gl.bindTexture(gl.TEXTURE_2D, ballTex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, px); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([p, v]) => gl.texParameteri(gl.TEXTURE_2D, p, v)); }
+  const gSoccer = new Mesh().mat("#ffffff", .35, 4).ball(1).done(), gTennis = new Mesh().mat("#c9dd2c", .05, 5).ball(1).done();
+  const gDie = (() => { const m = new Mesh().mat("#e2ac45", .7, 7); faces.forEach((f, k) => { let [a, b, c] = f.map(q => mul(icoN[q], 1.1)), n = hexa[k]; if (dot(cross(sub(b, a), sub(c, a)), n) < 0) [b, c] = [c, b]; const q = p => add(mul(sub(p, mul(n, dot(p, n))), .93), mul(n, dot(p, n))); m.tri(m.vert(q(a), n), m.vert(q(b), n), m.vert(q(c), n)); m.tri(m.vert(a, mul(a, 1)), m.vert(b, b), m.vert(c, c)); }); return m.done(); })();
+  const bear = (body, muz) => { const m = new Mesh().mat(body, .03, 6).ball(.97, [1, .95, .95], 24); for (const s of [-1, 1]) { m.mat(body, .03, 6).at(M4.t(s * .62, .72, 0)).ball(.33, [1, 1, .6], 14).mat(muz, .03, 6).at(M4.t(s * .62, .72, .13)).ball(.2, [1, 1, .6], 12); m.mat("#0b0b0d", .9).at(M4.t(s * .33, .2, .85)).ball(.1, [1, 1, .7], 12); } m.mat(muz, .03, 6).at(M4.t(0, -.2, .74)).ball(.38, [1, .78, .72], 16).mat("#0b0b0d", .8).at(M4.t(0, -.07, 1.02)).ball(.11, [1.3, .9, .7], 12); return m.at().done(); };
+  const gBears = [bear("#a8693a", "#e9cfa4"), bear("#e9dcc3", "#c9a77b"), bear("#5f86b8", "#dfe8f2")];
+  const KIND = { soccer: [gSoccer, .25], tennis: [gTennis, .235], die: [gDie, .235], bear0: [gBears[0], .245], bear1: [gBears[1], .24], bear2: [gBears[2], .245] };
+
+  /* ---------- the team's claw parts ---------- */
+  let claw = null;
+  const PART = { tube: 0, plate: 1, block: 2, rod: 3, arm: 4, collar: 5 };
+  fetch((root.dataset.base || "../assets/") + "models/claw.bin").then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => {
+    const d = new DataView(b); let o = 4; const out = [], C = [["#2b2b30", .5], ["#232327", .35], ["#232327", .35], ["#2a2a2f", .35], ["#202024", .32], ["#33333a", .4]];
+    for (let k = 0; k < d.getUint32(0, true); k++) {
+      const nv = d.getUint32(o, true), ni = d.getUint32(o + 4, true); o += 8; const p = new Int16Array(b, o, nv * 4); o += nv * 8; const n = new Int8Array(b, o, nv * 4); o += nv * 4; const ix = new Uint16Array(b, o, ni); o += ni * 2 + (ni % 2 ? 2 : 0);
+      const c = hex(C[k][0]), v = new Float32Array(nv * 11); for (let q = 0; q < nv; q++) v.set([p[q * 4] / 16000, p[q * 4 + 1] / 16000, p[q * 4 + 2] / 16000, n[q * 4] / 127, n[q * 4 + 1] / 127, n[q * 4 + 2] / 127, ...c, C[k][1], 8], q * 11);
+      const m = { vao: gl.createVertexArray(), vb: gl.createBuffer(), ib: gl.createBuffer() }; upload(m, v, new Uint32Array(ix)); out.push(m);
+    }
+    claw = out;
+  }).catch(() => {});
+
+  // linkage, measured from the parts: pivots on the block, plate and rod, and the arm's two holes
+  const LK = { ux: .2664, px: .1543, rod: .3662, arm: .5379, a0: Math.atan2(.1172, .525), open: rad(15.4), shut: rad(-1.2), top: 1.40 };
+  function linkage(phi) { const a = LK.a0 + phi, hx = LK.ux + LK.arm * Math.sin(a), dx = Math.min(hx - LK.px, LK.rod - 1e-4), dy = Math.sqrt(LK.rod ** 2 - dx ** 2), h = LK.arm * Math.cos(a) + dy; return { h, hx, hy: dy }; }       // h: block pivots above the plate pins
+  const armPt = (phi, h, inn, down) => [-LK.ux + inn * Math.cos(phi) - down * Math.sin(phi), h - down * Math.cos(phi) - inn * Math.sin(phi)];
+
+  /* ---------- state ---------- */
+  const LIM = { x: 2.0, y: 2.1 }, S = { A: 0, B: 0, vA: 0, vB: 0, x: 0, z: 0, px: 0, pz: 0, pvx: 0, pvz: 0, ax: 0, az: 0, wx: 0, wz: 0, rope: .25, slack: 0, P: 0, valve: 0, phi: LK.open, winch: 0, drum: 0, pump: 0, sw: 0, won: 0, O: [0, 0, 0], prev: [0, 0, 0], R: M4.id(), L: linkage(LK.open) };
+  const WY = YR - .5, ROPE0 = .25;
+  const pos = (A, B) => [(A + B) / 2, (A - B) / 2];        // the report's equations of motion
+  const fits = (A, B) => { const [x, y] = pos(A, B); if (Math.abs(x) > LIM.x + 1e-6 || Math.abs(y) > LIM.y + 1e-6) return false; return !(tipY() < .16 && x < -.8 && -y > 1.1 && !(S.x < -.8 && S.z > 1.1)); };
+  const tipY = () => S.O[1] + armPt(S.phi, S.L.h, .24, 1.074)[1];
+  function turn(dA, dB) { const t = (a, b) => { if (fits(S.A + a, S.B + b)) { S.A += a; S.B += b; return true; } return false; }; return t(dA, dB) || (dA && t(dA, 0)) || (dB && t(0, dB)) || false; }
+
+  /* ---------- prizes: small position-based solver ---------- */
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const prizes = [];
+  function spawn(p) { do { p.p = [lerp(-2.2, 2.2, rnd()), 0, lerp(-2.2, 2.2, rnd())]; } while (p.p[0] < CH.x + .5 && p.p[2] > CH.z - .5); p.p[1] = .2 + rnd() * 1.2; p.v = [0, 0, 0]; p.q = norm4([rnd() - .5, rnd() - .5, rnd() - .5, rnd()]); p.w = [0, 0, 0]; p.won = 0; p.held = 0; }
+  const norm4 = q => { const l = Math.hypot(...q); return q.map(v => v / l); };
+  ["soccer", "bear0", "tennis", "die", "bear1", "soccer", "bear2", "tennis", "die", "bear0", "soccer", "bear1", "tennis", "bear2", "die"].forEach(k => { const p = { k, r: KIND[k][1], g: KIND[k][0], m: .08 + rnd() * .07 }; prizes.push(p); spawn(p); });      // 80-150 g, as tested
+  const boxes = [[-3.2, -1, -3.2, 3.2, 6, -PIT], [-3.2, -1, -3.2, -PIT, 6, 3], [PIT, -1, -3.2, 3.2, 6, 3.2], [CH.x, -1, PIT, 3.2, 6, 3.2], [-PIT, -1, CH.z - .1, CH.x + .1, .1, CH.z], [CH.x, -1, CH.z - .1, CH.x + .1, .1, PIT], [-3.2, -.02, 2.96, CH.x, 6, 3.1]];
+  const SUB = 4, H = 1 / 240, G = 98.1;
+  function contact(p, n, d, mu, rel) {                       // push out along n by d, then friction against a surface that moved by rel
+    p.p[0] += n[0] * d; p.p[1] += n[1] * d; p.p[2] += n[2] * d; const m = [p.p[0] - p.o[0] - rel[0], p.p[1] - p.o[1] - rel[1], p.p[2] - p.o[2] - rel[2]], k = dot(m, n), t = [m[0] - n[0] * k, m[1] - n[1] * k, m[2] - n[2] * k], l = len(t);
+    if (l > 1e-9) { const f = Math.min(1, mu / l); p.p[0] -= t[0] * f; p.p[1] -= t[1] * f; p.p[2] -= t[2] * f; } p.n = n;
+  }
+  const Z3 = [0, 0, 0];
+  function solve() {
+    // carriage follows the strings; the claw hangs as a pendulum
+    const [tx, ty] = pos(S.A, S.B), nx = S.x + (tx - S.x) * .16, nz = S.z + (-ty - S.z) * .16, vx = (nx - S.x) / H, vz = (nz - S.z) / H, acx = (vx - S.pvx) / H, acz = (vz - S.pvz) / H; S.x = nx; S.z = nz; S.pvx = vx; S.pvz = vz;
+    const Lp = S.rope + LK.top; S.wx += (-G / Lp * S.ax - acx / Lp - 1.5 * S.wx) * H; S.wz += (-G / Lp * S.az - acz / Lp - 1.5 * S.wz) * H; S.ax = clamp(S.ax + S.wx * H, -.4, .4); S.az = clamp(S.az + S.wz * H, -.4, .4);
+    if (S.slack > .02) { S.wx *= .97; S.wz *= .97; S.ax *= .995; S.az *= .995; }
+    // winch: 4.1 s down, 4.3 s up over the full drop
+    const full = 3.65; if (S.winch) { const r = S.rope + S.winch * (S.winch > 0 ? full / 4.1 : full / 4.3) * H; if (!(S.winch > 0 && S.slack > .12)) { S.drum += (r - S.rope) / .06; S.rope = clamp(r, ROPE0, ROPE0 + full + .35); } }
+    // air closes the claw, the rubber band opens it
+    if (!S.valve) S.P = Math.max(0, S.P - 14 * H); const want = lerp(LK.open, LK.shut, clamp(S.P / 3, 0, 1)); S.phi += clamp(want - S.phi, S.jam ? 0 : -rad(34) * H, rad(110) * H); S.jam = 0; S.L = linkage(S.phi);
+    S.prev = S.O; S.R = M4.chain(M4.rx(-S.az), M4.rz(S.ax)); const dir = tv(S.R, [0, -1, 0]), O = [S.x + dir[0] * Lp, WY + dir[1] * Lp, S.z + dir[2] * Lp];
+    // resting on the floor, the chute wall or a prize leaves the string slack
+    let sup = FLOOR - armPt(S.phi, S.L.h, .24, 1.074)[1] + .03; if (O[0] < -.8 && O[2] > 1.1) sup = Math.max(sup, .16 - armPt(S.phi, S.L.h, .24, 1.074)[1]);
+    for (const p of prizes) { const d = Math.hypot(p.p[0] - O[0], p.p[2] - O[2]); if (d < p.r + .1 && p.p[1] < (p.in || p.held ? FLOOR + p.r + .05 : .4)) sup = Math.max(sup, p.p[1] + Math.sqrt(Math.max(0, p.r ** 2 - Math.max(0, d - .12) ** 2)) + .1); }
+    S.slack = clamp(sup - O[1], 0, .9); if (S.slack) O[1] = Math.min(sup, S.prev[1] + .03); S.O = O; const rel = sub(O, S.prev);
+
+    for (const p of prizes) { p.o = p.p.slice(); p.v[1] -= G * H; for (let k = 0; k < 3; k++) { p.v[k] *= .9992; p.p[k] += p.v[k] * H; } p.n = null; p.l = p.rr = 0; p.in = 0; }
+    const pts = [armPt(S.phi, S.L.h, -.1172, .525), armPt(S.phi, S.L.h, .10, .86), armPt(S.phi, S.L.h, .235, 1.06)];
+    const RT = S.R;
+    for (let it = 0; it < 3; it++) {
+      for (let a = 0; a < prizes.length; a++) for (let b = a + 1; b < prizes.length; b++) { const p = prizes[a], q = prizes[b], d = sub(p.p, q.p), s = p.r + q.r; if (Math.abs(d[0]) > s || Math.abs(d[1]) > s || Math.abs(d[2]) > s) continue; const l = len(d); if (l < s && l > 1e-6) { const n = mul(d, 1 / l), e = s - l, wp = q.m / (p.m + q.m); contact(p, n, e * wp, e * .25, sub(q.p, q.o)); contact(q, mul(n, -1), e * (1 - wp), e * .25, sub(p.p, p.o)); } }
+      for (const p of prizes) {
+        // the claw's fingers (both arms, as rounded plates)
+        const r0 = sub(p.p, O), c = [RT[0] * r0[0] + RT[1] * r0[1] + RT[2] * r0[2], RT[4] * r0[0] + RT[5] * r0[1] + RT[6] * r0[2], RT[8] * r0[0] + RT[9] * r0[1] + RT[10] * r0[2]];
+        if (Math.abs(c[0]) < 1.3 && Math.abs(c[2]) < .8 && c[1] > -1.2 && c[1] < 1.2) for (const s of [1, -1]) for (let k = 0; k < 2; k++) {
+          const A0 = pts[k], B0 = pts[k + 1], ax = A0[0] * s, bx = B0[0] * s, ex = bx - ax, ey = B0[1] - A0[1], t = clamp(((c[0] - ax) * ex + (c[1] - A0[1]) * ey) / (ex * ex + ey * ey), 0, 1), hw = k ? .2 : .08, zc = clamp(c[2], -hw, hw), d = [c[0] - ax - ex * t, c[1] - A0[1] - ey * t, c[2] - zc], l = len(d), e = p.r + .042 - l;
+          if (e > 0 && l > 1e-6) { s > 0 ? p.l = 1 : p.rr = 1; const grip = p.l && p.rr ? 62 * S.P * (.1 / p.m) * H * H : 0; contact(p, norm(tv(RT, d)), e * .8, e * .6 + grip, rel); if (p.l && p.rr && S.valve) { S.jam = 1; if (it === 2 && e > .006) S.phi = Math.min(LK.open, S.phi + Math.min(e * .2, .006)); } }
+        }
+        // the curved tines cup whatever they touch, so it can't roll out sideways easily
+        if (S.valve && (p.l || p.rr) && it === 2 && Math.abs(c[2]) < .34) { const zx = [RT[8], RT[9], RT[10]], mv = dot(sub(sub(p.p, p.o), rel), zx), k = clamp(-c[2] * .03 - mv * .85, -.012, .012); p.p = add(p.p, mul(zx, k)); }
+        // the lower plate and shaft end sit above whatever is between the arms
+        if (Math.abs(c[0]) < .5 && Math.abs(c[2]) < .4 && c[1] < .05 && c[1] > -.7) { p.in = 1; const qx = clamp(c[0], -.17, .17), qz = clamp(c[2], -.06, .06), d = [c[0] - qx, c[1] + .02, c[2] - qz], l = len(d), e = p.r + .07 - l; if (e > 0 && l > 1e-6) contact(p, norm(tv(RT, d)), e * .8, e * .4, rel); }
+        // floor, ramp, cup, walls
+        const chute = p.p[0] < CH.x && p.p[2] > CH.z, cup = p.p[2] > 3.02 && p.p[0] < CH.x + .3, fl = cup ? CUP.y : chute ? ramp(p.p[2]) : FLOOR;
+        if (p.p[1] < fl + p.r) { const nn = chute && !cup ? norm([0, 1, (.44 / 1.55)]) : [0, 1, 0]; contact(p, nn, (fl + p.r - p.p[1]) * nn[1], (fl + p.r - p.p[1]) * (chute ? .05 : .5), Z3); }
+        if (cup) { const d = [p.p[0] - CUP.x, 0, p.p[2] - 3], l = len(d), e = l - (CUP.r - p.r); if (e > 0 && p.p[1] < .2) contact(p, mul(d, -1 / l), e, e * .3, Z3); }
+        for (let k = 0; k < boxes.length; k++) { const b = boxes[k]; if (k === 1 && cup) continue; const q = [clamp(p.p[0], b[0], b[3]), clamp(p.p[1], b[1], b[4]), clamp(p.p[2], b[2], b[5])], d = sub(p.p, q), l = len(d); if (l < p.r && l > 1e-6) contact(p, mul(d, 1 / l), p.r - l, (p.r - l) * .3, Z3); }
+        if (p.p[0] < -PIT + p.r && !cup) p.p[0] = -PIT + p.r; if (p.p[0] > PIT - p.r) p.p[0] = PIT - p.r; if (p.p[2] < -PIT + p.r) p.p[2] = -PIT + p.r;
+      }
+    }
+    for (const p of prizes) {
+      p.v = mul(sub(p.p, p.o), 1 / H); const sp = len(p.v); if (sp > 60) p.v = mul(p.v, 60 / sp); p.held = p.l && p.rr && S.P > 1;
+      // too little air: the prize's weight pushes the arms back open (light ones need 3 pumps, heavy ones 4)
+      if (p.l && p.rr && p.p[1] > FLOOR + p.r + .12 && S.P < 2 + p.m * 10) S.phi = Math.min(LK.open, S.phi + rad(60) * H);
+      if (p.n && !p.held) { const w = mul(cross(p.n, p.v), 1 / p.r); p.w = p.w.map((q, k) => lerp(q, w[k], .12)); } else if (p.held) p.w = mul(p.w, .9);
+      const q = p.q, w = p.w, h2 = H / 2; if (len(w) > .02) p.q = norm4([q[0] + h2 * (w[0] * q[3] + w[1] * q[2] - w[2] * q[1]), q[1] + h2 * (w[1] * q[3] + w[2] * q[0] - w[0] * q[2]), q[2] + h2 * (w[2] * q[3] + w[0] * q[1] - w[1] * q[0]), q[3] - h2 * (w[0] * q[0] + w[1] * q[1] + w[2] * q[2])]);
+      if (!p.won && p.p[2] > 3.05 && p.p[1] < .1) { p.won = performance.now(); S.won++; celebrate(); } else if (p.won && performance.now() - p.won > 3500) spawn(p);
+      if (p.p[1] < -3 || !isFinite(p.p[0])) spawn(p);
+    }
+  }
+
+  /* ---------- strings ---------- */
+  function fillet(P, rs) {                                   // round the corners of a path; returns points and pulley centres
+    const out = [P[0]], cen = [];
+    for (let k = 1; k < P.length - 1; k++) {
+      const a = norm(sub(P[k - 1], P[k])), b = norm(sub(P[k + 1], P[k])), th = Math.acos(clamp(dot(a, b), -1, 1)), r = rs[k], d = Math.min(r / Math.tan(th / 2), len(sub(P[k - 1], P[k])) * .5, len(sub(P[k + 1], P[k])) * .5), rr = d * Math.tan(th / 2), bis = norm(add(a, b)), c = add(P[k], mul(bis, rr / Math.sin(th / 2))), s = sub(add(P[k], mul(a, d)), c), e = sub(add(P[k], mul(b, d)), c), om = Math.acos(clamp(dot(s, e) / (rr * rr), -1, 1)), n = Math.max(3, Math.ceil(om / .26)); cen.push(c);
+      for (let j = 0; j <= n; j++) { const t = j / n, u = Math.sin((1 - t) * om) / Math.sin(om), w = Math.sin(t * om) / Math.sin(om); out.push(add(c, add(mul(s, u), mul(e, w)))); }
+    }
+    out.push(P[P.length - 1]); return { out, cen };
+  }
+  function tube(m, P, r, col, s0, type, gloss) {
+    const n = 7, v = new Float32Array(P.length * n * 11), ix = new Uint32Array((P.length - 1) * n * 6); let N = null, s = s0, q = 0, w = 0;
+    for (let k = 0; k < P.length; k++) {
+      const T = norm(sub(P[Math.min(k + 1, P.length - 1)], P[Math.max(k - 1, 0)])); if (!N) N = norm(cross(T, Math.abs(T[1]) < .9 ? [0, 1, 0] : [1, 0, 0])); N = norm(sub(N, mul(T, dot(N, T)))); const Bn = cross(T, N); if (k) s += len(sub(P[k], P[k - 1]));
+      for (let j = 0; j < n; j++) { const a = j / n * 2 * Math.PI, d = add(mul(N, Math.cos(a)), mul(Bn, Math.sin(a))); v[q++] = P[k][0] + d[0] * r; v[q++] = P[k][1] + d[1] * r; v[q++] = P[k][2] + d[2] * r; v[q++] = d[0]; v[q++] = d[1]; v[q++] = d[2]; v[q++] = col[0]; v[q++] = col[1]; v[q++] = col[2]; v[q++] = type === 3 ? s : gloss; v[q++] = type; if (k) { const a0 = (k - 1) * n + j, a1 = (k - 1) * n + (j + 1) % n; ix[w++] = a0; ix[w++] = a1; ix[w++] = a1 + n; ix[w++] = a0; ix[w++] = a1 + n; ix[w++] = a0 + n; } }
+    }
+    upload(m, v, ix, true);
+  }
+  const dynMesh = () => ({ vao: gl.createVertexArray(), vb: gl.createBuffer(), ib: gl.createBuffer(), n: 0 });
+  const gStr = { A: dynMesh(), B: dynMesh(), rope: dynMesh(), air: dynMesh() };
+  // one closed run per crank: carriage, gantry pulley, front corner, crank, front corner, back corner, far back corner, gantry pulley, carriage
+  function route(side, x, z) {
+    const s = side, y = YS - (s > 0 ? .07 : 0), xi = 2.62, xo = 2.74, P = [[x + s * .28, y, z + .15], [s * xi, y, z + .15], [s * xi, y, 2.5], [s * xi, CY - RP, CZ + RP], [s * xo, CY - RP, CZ - RP], [s * xo, y, 2.28], [s * xo, y, -2.62], [-s * xi, y, -2.5], [-s * xi, y, z - .15], [x - s * .28, y, z - .15]];
+    return fillet(P, [0, .09, .09, RP, RP, .09, .09, .09, .09, 0]);
+  }
+
+  /* ---------- drawing ---------- */
+  const sh = { t: gl.createTexture(), f: gl.createFramebuffer(), n: 2048 };
+  gl.bindTexture(gl.TEXTURE_2D, sh.t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, sh.n, sh.n);
+  [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b));
+  gl.bindFramebuffer(gl.FRAMEBUFFER, sh.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, sh.t, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const SUN = norm([.42, 1, .5]), LM = M4.mul(M4.ortho(7.2, 1, 26), M4.look(add(mul(SUN, 13), [0, 2, 0]), [0, 2, 0], [0, 0, -1]));
+  const gGround = (() => { const m = new Mesh().mat("#ffffff"); const a = m.vert([-14, -.96, -14], [0, 1, 0]), b = m.vert([14, -.96, -14], [0, 1, 0]), c = m.vert([14, -.96, 14], [0, 1, 0]), d = m.vert([-14, -.96, 14], [0, 1, 0]); m.quad(a, d, c, b); return m.done(); })();
+  const VIEW = { machine: { yaw: -.46, pitch: .3, d: 1.1, t: [0, 2.05, 0] }, strings: { yaw: 0, pitch: 1.3, d: .96, t: [0, 4.2, .25] }, claw: { yaw: -.2, pitch: .2, d: .56, t: null } };
+  const cam = { yaw: -.75, pitch: .36, d: 1.12, t: [0, 2.35, 0], goal: { ...VIEW.machine }, view: "machine", eye: [0, 0, 0] };
+  let vp = M4.id(), list = [], quality = 1;
+  const put = (m, M, tint, phase) => list.push([m, M || M4.id(), tint, phase || 0]);
+  const tints = { a: hex("#ff6a4a"), b: hex("#4aa5ff") };
+  function scene() {
+    list = []; const { x, z, O, R, phi } = S, L = S.L, I = M4.id(); put(gWorld, I);
+    put(gBridge, M4.t(0, YR, z)); put(gTrolley, M4.t(x, YR, z)); put(gDrum, M4.chain(M4.t(x + .02, WY + .02, z), M4.rz(Math.PI / 2), M4.ry(S.drum)));
+    // cranks turn with their string: one turn pulls 157 mm
+    for (const [s, v, k] of [[-1, S.A, "a"], [1, S.B, "b"]]) { const th = v / RP * -1; const ax = M4.chain(M4.t(s * 3.42, CY, CZ), M4.rz(s > 0 ? Math.PI / 2 : -Math.PI / 2)); put(gCrank, M4.chain(ax, M4.ry(th)), k); put(gSpool, M4.chain(M4.t(s * 2.68, CY, CZ), M4.rz(s > 0 ? Math.PI / 2 : -Math.PI / 2), M4.ry(th))); }
+    put(gSwitch, M4.chain(M4.t(.15, -.47, 3.06), M4.rx(S.sw * .45))); put(gSwitch, M4.chain(M4.t(1.55, -.42, 3.06), M4.ry(lerp(-.5, .5, S.valveA || 0)))); put(gPump, M4.t(2.0, -.43, 3.2 - S.pump * .16));
+    // strings
+    for (const [s, v, k] of [[-1, S.A, "A"], [1, S.B, "B"]]) { const { out, cen } = route(s, x, z); let c = 0, best = 1e9, acc = 0; for (let j = 0; j < out.length; j++) { if (j) acc += len(sub(out[j], out[j - 1])); const d = len(sub(out[j], [s * 2.62, CY, CZ])); if (d < best) { best = d; c = acc; } } const go = s < 0 ? v : -v; tube(gStr[k], out, .016, hex(COL[k.toLowerCase()]), -c + 200, 3, 0); put(gStr[k], I, null, go);
+      cen.forEach((p, j) => { if (j === 2 || j === 3) return; const flat = j === 0 || j > 4; put(gPulley, M4.chain(M4.t(...p), flat ? I : M4.rz(Math.PI / 2), M4.ry((v / .09) * (j % 2 ? 1 : -1)))); }); }
+    // winch string, claw, air line
+    const top = add(O, tv(R, [0, LK.top, 0])), W0 = [x, WY - .04, z], sag = Math.min(.25, S.slack), mid = add(mul(add(top, W0), .5), [sag * .7, 0, sag * .4]); const rp = []; for (let k = 0; k <= 10; k++) { const t = k / 10; rp.push(add(add(mul(W0, (1 - t) * (1 - t)), mul(mid, 2 * t * (1 - t))), mul(top, t * t))); } tube(gStr.rope, rp, .02, hex("#f3efe6"), 0, 0, .1); put(gStr.rope, I);
+    const pA = add(O, tv(R, [0, 1.15, .1])), pB = [2.55, 5.2, -2.5], dr = 1.5 + .5 * len(sub(pB, pA)) * .25, pM = [(pA[0] + pB[0]) / 2, Math.min(pA[1], pB[1]) - .2 + (pB[1] - pA[1]) * .1 - dr * .18, (pA[2] + pB[2]) / 2]; const ap = []; for (let k = 0; k <= 22; k++) { const t = k / 22; ap.push(add(add(mul(pA, (1 - t) * (1 - t)), mul(pM, 2 * t * (1 - t))), mul(pB, t * t))); } ap.push([2.6, 4.9, -2.62], [2.6, .1, -2.62]); tube(gStr.air, ap, .028, hex("#d8e6ea"), 0, 0, .8); put(gStr.air, I);
+    if (claw) { const C = M4.mul(M4.t(...O), R), F = M4.ry(Math.PI); put(claw[PART.tube], C); put(claw[PART.plate], C); put(claw[PART.block], M4.mul(C, M4.t(0, L.h, 0))); put(claw[PART.collar], M4.mul(C, M4.t(0, 1.34, 0)));
+      for (const side of [I, F]) { const D = M4.mul(C, side); put(claw[PART.arm], M4.chain(D, M4.t(-LK.ux, L.h, 0), M4.rz(-phi))); const th = Math.atan2(L.hx - LK.px, L.hy); put(claw[PART.rod], M4.chain(D, M4.t(-(LK.px + L.hx) / 2, L.hy / 2, 0), M4.rz(th))); put(gPin, M4.mul(D, M4.t(-LK.ux, L.h, 0))); put(gPin, M4.mul(D, M4.t(-LK.px, 0, 0))); put(gPin, M4.mul(D, M4.t(-L.hx, L.hy, 0))); }
+      const bt = armPt(phi, L.h, .03, -.43); for (const zz of [-.07, .07]) put(gBand, M4.chain(C, M4.t(0, bt[1], zz), M4.s(Math.abs(bt[0]) * 2, 1, 1))); }
+    for (const p of prizes) put(p.g, M4.chain(M4.t(...p.p), M4.quat(p.q), M4.s(p.r, p.r, p.r)));
+  }
+  function draw() {
+    const w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(devicePixelRatio || 1, 2) * quality; if (!w || !h) return; if (canvas.width !== Math.round(w * d) || canvas.height !== Math.round(h * d)) { canvas.width = Math.round(w * d); canvas.height = Math.round(h * d); }
+    scene();
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(true); gl.disable(gl.CULL_FACE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, sh.f); gl.viewport(0, 0, sh.n, sh.n); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(dep.p); gl.uniformMatrix4fv(dep.u.uL, false, LM); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
+    for (const [m, M] of list) { gl.uniformMatrix4fv(dep.u.uM, false, M); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); } gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const asp = w / h, fov = rad(30), fit = Math.max(16.6, 17.6 / Math.min(asp, 1.25) * .98) * cam.d, cp = Math.cos(cam.pitch), eye = add(cam.t, mul([Math.sin(cam.yaw) * cp, Math.sin(cam.pitch), Math.cos(cam.yaw) * cp], fit)); cam.eye = eye; vp = M4.mul(M4.persp(fov, asp, 1, 60), M4.look(eye, cam.t, [0, 1, 0]));
+    const u = main.u; gl.useProgram(main.p); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniformMatrix4fv(u.uL, false, LM); gl.uniform3fv(u.uEye, eye); gl.uniform3fv(u.uSun, SUN); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, ballTex); gl.uniform1i(u.uBall, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sh.t); gl.uniform1i(u.uSh, 0);
+    for (const [m, M, t, ph] of list) { gl.uniformMatrix4fv(u.uM, false, M); gl.uniform3fv(u.uTint, t ? tints[t] : [1, 1, 1]); gl.uniform1f(u.uPhase, ph); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); }
+    const other = q => { gl.useProgram(q.p); gl.uniformMatrix4fv(q.u.uVP, false, vp); gl.uniformMatrix4fv(q.u.uM, false, M4.id()); if (q.u.uL) gl.uniformMatrix4fv(q.u.uL, false, LM); if (q.u.uEye) gl.uniform3fv(q.u.uEye, eye); if (q.u.uTint) gl.uniform3fv(q.u.uTint, [1, 1, 1]); if (q.u.uSh) gl.uniform1i(q.u.uSh, 0); };
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    other(ground); gl.bindVertexArray(gGround.vao); gl.drawElements(gl.TRIANGLES, gGround.n, gl.UNSIGNED_INT, 0); other(glass);
+    panes.map((p, k) => [len(sub(p.c, eye)), p, k]).sort((a, b) => b[0] - a[0]).forEach(([, p, k]) => { if (k === 4 && cam.view === "strings") return; gl.bindVertexArray(p.m.vao); gl.drawElements(gl.TRIANGLES, p.m.n, gl.UNSIGNED_INT, 0); }); gl.depthMask(true); gl.bindVertexArray(null);
+  }
+
+  /* ---------- controls ---------- */
+  const wheels = {}, out = $(".claw-eq"), tipEl = $(".claw-tip"), hold = new Set(); let link = 0, auto = null, touched = false, inView = false, lastTip = "";
+  const stopAuto = () => { if (auto) { auto.stop = true; auto = null; S.winch = 0; root.classList.remove("playing"); $("[data-act=play]").setAttribute("aria-pressed", "false"); } };
+  root.addEventListener("pointerdown", e => { touched = true; if (!e.target.closest("[data-act=play],[data-view]")) stopAuto(); }, { capture: true });
+  $$("[data-wheel]").forEach(el => {
+    const k = el.dataset.wheel, w = wheels[k] = { el, g: el.querySelector(".spin"), v: el.querySelector("output"), id: null, a: 0 }, ang = e => { const r = el.querySelector("svg").getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); };
+    el.addEventListener("pointerdown", e => { if (w.id !== null) return; w.id = e.pointerId; w.a = ang(e); try { el.setPointerCapture(e.pointerId); } catch (x) { /* optional */ } el.classList.add("on"); e.preventDefault(); el.focus({ preventScroll: true }); });
+    el.addEventListener("pointermove", e => { if (e.pointerId !== w.id) return; const a = ang(e); let d = a - w.a; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; w.a = a; const s = -d * RP; k === "a" ? turn(s, s * link) : turn(s * link, s); });
+    const end = e => { if (e.pointerId === w.id) { w.id = null; el.classList.remove("on"); } }; el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+  });
+  $$("[data-link]").forEach(b => b.addEventListener("click", () => { link = +b.dataset.link; $$("[data-link]").forEach(o => o.setAttribute("aria-pressed", o === b)); }));
+  const pumpIt = () => { if (S.P >= 7.5) { say("That’s enough air. The manual says to stop at 8 pumps."); return; } S.valve = 1; S.P += 1; S.pump = 1; };
+  const vent = () => { S.valve = 0; };
+  $$("[data-hold]").forEach(b => { const d = +b.dataset.hold, on = e => { S.winch = d; b.classList.add("on"); if (e.pointerId !== undefined) try { b.setPointerCapture(e.pointerId); } catch (x) { /* optional */ } }, off = () => { S.winch = 0; b.classList.remove("on"); }; b.addEventListener("pointerdown", on); ["pointerup", "pointercancel", "lostpointercapture"].forEach(n => b.addEventListener(n, off)); b.addEventListener("contextmenu", e => e.preventDefault());
+    b.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); if (!e.repeat) on(e); } }); b.addEventListener("keyup", off); b.addEventListener("blur", off); });
+  $("[data-act=pump]").addEventListener("click", pumpIt); $("[data-act=vent]").addEventListener("click", vent);
+  $("[data-act=reset]").addEventListener("click", () => { S.A = S.B = 0; S.valve = 0; S.rope = ROPE0; prizes.forEach(spawn); });
+  $$("[data-view]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+  function setView(v) { cam.view = v; cam.goal = { ...VIEW[v] }; cam.goal.yaw += Math.round((cam.yaw - cam.goal.yaw) / (2 * Math.PI)) * 2 * Math.PI; $$("[data-view]").forEach(o => o.setAttribute("aria-pressed", o.dataset.view === v)); }
+  // keys work while the machine has focus
+  const KEYS = { a: 1, d: 1, arrowleft: 1, arrowright: 1, arrowup: 1, arrowdown: 1 };
+  root.addEventListener("keydown", e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(), btn = e.target.closest("button"); if (KEYS[k]) { e.preventDefault(); touched = true; stopAuto(); hold.add(k); } else if (k === " " && !btn) { e.preventDefault(); touched = true; stopAuto(); if (!e.repeat) pumpIt(); } else if (k === "o") vent(); });
+  root.addEventListener("keyup", e => { const k = e.key.toLowerCase(); hold.delete(k); if (k === "arrowup" || k === "arrowdown") S.winch = 0; }); root.addEventListener("focusout", e => { if (!root.contains(e.relatedTarget)) { if (hold.size) S.winch = 0; hold.clear(); } });
+  // drag to look around; tap a prize and the cranks work out how to get there
+  let drag = null;
+  canvas.addEventListener("pointerdown", e => { drag = { id: e.pointerId, x: e.clientX, y: e.clientY, m: 0 }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.m += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; if (drag.m > 5) { cam.goal.yaw -= dx * .008; cam.goal.pitch = clamp(cam.goal.pitch + dy * .006, .04, 1.45); } });
+  const drop = e => { if (!drag || e.pointerId !== drag.id) return; const tap = drag.m <= 5 && e.type === "pointerup"; drag = null; if (!tap) return; const r = canvas.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * 2 - 1, py = 1 - (e.clientY - r.top) / r.height * 2; let hit = null, bd = 1e9; for (const p of prizes) { if (p.won) continue; const c = M4.mul(vp, M4.t(...p.p)), w = c[15], sx = c[12] / w, sy = c[13] / w, d = Math.hypot((sx - px) * r.width / 2, (sy - py) * r.height / 2), R = p.r / w / Math.tan(rad(15)) * r.height / 2 * 1.25; if (d < R && w < bd) { bd = w; hit = p; } } if (hit) go(hit.p[0], -hit.p[2], { stop: false }).then(() => say("Lined up. Now lower the claw.", 2500)); };
+  canvas.addEventListener("pointerup", drop); canvas.addEventListener("pointercancel", drop);
+
+  /* ---------- automatic play ---------- */
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  let driving = null;
+  function go(x, y, job) { x = clamp(x, -LIM.x, LIM.x); y = clamp(y, -LIM.y, LIM.y); if (driving) driving.done(); return new Promise(done => { driving = { A: x + y, B: x - y, job, done: () => { driving = null; done(); } }; if (!job.keep) auto = auto || job; }).then(() => { if (!job.keep && auto === job) auto = null; }); }
+  async function play() {
+    const job = { stop: false, keep: true }; stopAuto(); auto = job; root.classList.add("playing"); $("[data-act=play]").setAttribute("aria-pressed", "true"); const ok = () => !job.stop && inView;
+    const until = async (f, ms) => { const t = performance.now(); while (ok() && !f() && performance.now() - t < ms) await wait(60); };
+    while (ok()) {
+      vent(); S.winch = -1; await until(() => S.rope <= ROPE0 + .05, 6000); S.winch = 0; if (!ok()) break;
+      const free = prizes.filter(p => !p.won && Math.abs(p.p[0]) < 1.95 && Math.abs(p.p[2]) < 2.0 && !(p.p[0] < -.8 && p.p[2] > 1.0)).map(p => [p, prizes.reduce((s, q) => q === p ? s : s + Math.max(0, .95 - Math.hypot((q.p[0] - p.p[0]) * .9, (q.p[2] - p.p[2]) * 1.3)) * 3, 0) - p.p[1] + Math.random() * .5]).sort((a, b) => a[1] - b[1]); if (!free.length) break; const p = free[0][0];
+      say("Both cranks turn to line the claw up."); await go(p.p[0], -p.p[2], job); await wait(650); await go(p.p[0], -p.p[2], job); if (!ok()) break;
+      say("The 9 V motor lowers it."); S.winch = 1; await until(() => S.slack > .06, 6500); S.winch = 0; await wait(350);
+      say("Pumping air closes the claw."); for (let k = 0; k < 6 && ok(); k++) { pumpIt(); await wait(330); } await wait(300);
+      say("Up it comes."); S.winch = -1; await until(() => S.rope <= ROPE0 + .05, 6500); S.winch = 0; if (!ok()) break;
+      if (prizes.some(q => q.held && q.p[1] > .3)) { say("Over to the chute."); await go(CUP.x, -2.06, job); await wait(900); say("Let the air out and the rubber band opens it."); vent(); await wait(2600); } else { say("Missed. It happens."); await wait(900); }
+    }
+    if (auto === job) { auto = null; S.winch = 0; } if (!auto) { root.classList.remove("playing"); $("[data-act=play]").setAttribute("aria-pressed", "false"); }
+  }
+  $("[data-act=play]").addEventListener("click", () => { if (root.classList.contains("playing")) stopAuto(); else play(); });
+
+  let sayUntil = 0;
+  function say(t, ms = 1800) { sayUntil = performance.now() + ms; if (t !== lastTip) { lastTip = t; tipEl.textContent = t; } }
+  function coach() {
+    if (performance.now() < sayUntil || root.classList.contains("playing")) return; const held = prizes.find(p => p.held && p.p[1] > FLOOR + p.r + .25), low = S.rope > ROPE0 + 2.2; let t;
+    if (held && S.x < -1.6 && S.z > 1.7) t = "You’re over the chute. Open the claw."; else if (held && low) t = "Got one. Raise it."; else if (held) t = "Take it to the chute at the front left."; else if (low && S.slack > .02) t = S.P < 4 ? "Pump 4 to 6 times to grip." : "Raise it and see if you got one."; else if (low) t = "Keep lowering until it touches down."; else if (S.P > 2) t = "Open the claw before you try again."; else t = "Line up with a prize, or tap one, then lower the claw.";
+    if (t !== lastTip) { lastTip = t; tipEl.textContent = t; }
+  }
+  function celebrate() { $(".claw-score b").textContent = S.won; stage.classList.remove("win"); void stage.offsetWidth; stage.classList.add("win"); say("Prize delivered!", 3000); }
+
+  /* ---------- loop ---------- */
+  const fmt = v => (Math.round(v * 100) > 0 ? "+" : "") + (Math.round(v * 100) || 0); let last = 0, acc = 0, raf = 0, hud = 0, slow = .0167, checked = 0, began = performance.now(), base = .0167;
+  // the device's own frame time before we draw anything (power saving often caps it at 30 fps)
+  { let a = 0, n = 0; const f = t => { if (n++) a = Math.max(a, 0) + (t - f.l); f.l = t; if (n < 14) requestAnimationFrame(f); else { base = clamp(a / 13 / 1000, .008, .04); slow = base; } }; requestAnimationFrame(f); }
+  const pips = $(".claw-air i");
+  function frame(now) {
+    raf = requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+    // keyboard cranks, about one turn a second
+    const rate = 1.6 * dt; let da = ((hold.has("d") ? 1 : 0) - (hold.has("a") ? 1 : 0)) * rate, db = ((hold.has("arrowright") ? 1 : 0) - (hold.has("arrowleft") ? 1 : 0)) * rate; if (link) { if (da && !db) db = da * link; else if (db && !da) da = db * link; } if (da || db) turn(da, db); if (hold.has("arrowdown")) S.winch = 1; else if (hold.has("arrowup")) S.winch = -1;
+    if (driving) { const d = driving, ea = d.A - S.A, eb = d.B - S.B, m = Math.max(Math.abs(ea), Math.abs(eb)); d.v = Math.min((d.v || 0) + 6 * dt, 2.3, Math.max(.25, m * 2.4)); if (d.job.stop || m < .012) d.done(); else { const k = Math.min(1, d.v * dt / m); if (!turn(ea * k, eb * k)) d.done(); } }
+    acc += dt; let n = 0; while (acc >= H && n++ < 14) { solve(); acc -= H; } if (n >= 14) acc = 0;
+    slow = lerp(slow, dt, .04); if (now - checked > 1500) { checked = now; if (now - began > 4000 && slow > base * 1.45 && slow > .02 && quality > .6) quality = Math.max(.6, quality - .15); }
+    S.pump = Math.max(0, S.pump - dt * 5); S.sw = lerp(S.sw, S.winch, 1 - Math.exp(-dt * 16)); S.valveA = lerp(S.valveA || 0, S.valve, 1 - Math.exp(-dt * 14));
+    const k = 1 - Math.exp(-dt * 5), gT = cam.view === "claw" ? [S.O[0] * .9, S.O[1] + .2, S.O[2] * .9] : cam.goal.t; cam.yaw = lerp(cam.yaw, cam.goal.yaw, k); cam.pitch = lerp(cam.pitch, cam.goal.pitch, k); cam.d = lerp(cam.d, cam.goal.d, k); cam.t = cam.t.map((v, i) => lerp(v, gT[i], k));
+    draw();
+    for (const [q, v] of [["a", S.A], ["b", S.B]]) wheels[q].g.setAttribute("transform", `rotate(${(-v / RP * 180 / Math.PI).toFixed(1)} 60 60)`);
+    if (now - hud > 80) { hud = now; const [X, Y] = pos(S.A, S.B); for (const [q, v] of [["a", S.A], ["b", S.B]]) { wheels[q].v.textContent = fmt(v) + " mm"; wheels[q].el.setAttribute("aria-valuenow", Math.round(v * 100)); } out.innerHTML = `<span>ΔX = ½(ΔA + ΔB) = <b>${fmt(X)} mm</b></span><span>ΔY = ½(ΔA − ΔB) = <b>${fmt(Y)} mm</b></span>`; pips.style.width = clamp(S.P / 8, 0, 1) * 100 + "%"; coach(); }
+  }
+  for (let k = 0; k < 500; k++) solve();                     // let the prizes settle before anyone looks
+  new IntersectionObserver(es => { inView = es[es.length - 1].isIntersecting; if (inView && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); if (!still && !touched) setTimeout(() => { if (!touched && inView && !auto) play(); }, 1200); } else if (!inView && raf) { cancelAnimationFrame(raf); raf = 0; stopAuto(); } }, { threshold: .15 }).observe(stage);
+  new IntersectionObserver(es => document.documentElement.classList.toggle("claw-on", es[es.length - 1].isIntersecting), { threshold: .3 }).observe($(".claw-panel"));
+  canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); cancelAnimationFrame(raf); root.classList.add("no-3d"); });
+  root.classList.add("ready"); root.clawState = { scene, quality: () => quality, draw, S, prizes, cam, go, play, turn, pumpIt, vent, solve, setView };
+  }
+})();

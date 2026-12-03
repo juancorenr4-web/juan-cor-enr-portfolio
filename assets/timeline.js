@@ -10,10 +10,10 @@
     ["trebuchet", "Trebuchet", "", [2025, 2], [2025, 3], "build testing analysis"],
     ["syringe", "Syringe CAD", "", [2024, 11], [2024, 12.4], "cad"],
     ["degree", "Engineering degree", "school", [2024, 8], [2028, 5], ""],
-    ["pharmacy", "Pharmacy technician", "work", [2022, 7], null, ""]
+    ["pharmacy", "Pharmacy technician", "work", [2022, 6], null, ""]
   ];
   const T = (y, m) => y * 12 + m - 1, d = new Date(), NOW = T(d.getFullYear(), d.getMonth() + 1) + d.getDate() / 31;
-  const A = T(2022, 5), B = T(2028, 8), pct = t => (t - A) / (B - A) * 100;
+  const A = T(2022, 4), B = T(2028, 8), pct = t => (t - A) / (B - A) * 100;
 
   document.querySelectorAll("[data-gantt]").forEach(g => {
     const base = g.dataset.gantt, bar = (k, a, b) => `<span class="gantt-bar ${k}" style="left:${pct(a).toFixed(2)}%;width:${(pct(b) - pct(a)).toFixed(2)}%"></span>`;

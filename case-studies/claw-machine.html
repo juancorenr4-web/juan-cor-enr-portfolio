@@ -127,86 +127,52 @@
 
             <h3>Crank-driven CoreXY gantry (X–Y)</h3>
             <p>
-              Two players each turn a hand crank. Both cranks pull on one continuous string loop routed around pulleys,
-              the same CoreXY layout many 3D printers use. Turning the cranks the same way or opposite ways moves the
+              Two players each turn a hand crank, and each crank pulls its own string around a set of pulleys. It’s the same
+              CoreXY layout many 3D printers use. Turning the cranks the same way or opposite ways moves the
               carriage along X or Y; turning just one moves it diagonally. Testing showed less than 2&nbsp;mm of backlash.
-              Try it below.
+              Play it below.
             </p>
 
-            <div class="corexy reveal" data-corexy tabindex="0" aria-label="CoreXY demo. Hold A or D for crank A and the left or right arrow for crank B.">
-              <svg viewBox="0 0 400 400" role="img" aria-label="Interactive top view of the CoreXY gantry. The carriage moves as the two crank wheels turn.">
-                <rect x="20" y="20" width="360" height="360" rx="10" fill="#f7f3ea" stroke="#cbb989"/>
-                <g stroke="#e3dccb"><path d="M60 60v280M130 60v280M200 60v280M270 60v280M340 60v280M60 60h280M60 130h280M60 200h280M60 270h280M60 340h280"/></g>
-                <rect x="60" y="60" width="280" height="280" fill="none" stroke="#b9ab88" stroke-dasharray="5 5"/>
-                <!-- side rails -->
-                <rect x="34" y="40" width="10" height="320" rx="3" fill="#2b2a25"/>
-                <rect x="356" y="40" width="10" height="320" rx="3" fill="#2b2a25"/>
-                <polyline id="trail" fill="none" stroke="#dfb45d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
-                <g id="gantry">
-                  <rect x="34" y="194" width="332" height="12" rx="3" fill="#171717"/>
-                </g>
-                <g id="carriage">
-                  <rect x="-18" y="-16" width="36" height="32" rx="5" fill="#b4532c" stroke="#fffdf9" stroke-width="2"/>
-                  <circle r="5" fill="#fffdf9"/>
-                </g>
-                <!-- crank markers -->
-                <g font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">
-                  <circle cx="39" cy="372" r="12" fill="#eb6834"/><text x="39" y="376" text-anchor="middle" fill="#0b0b0b">A</text>
-                  <circle cx="361" cy="372" r="12" fill="#2a78d6"/><text x="361" y="376" text-anchor="middle" fill="#fff">B</text>
-                </g>
-                <text x="200" y="14" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#7d5d1e" letter-spacing="1">TOP VIEW · PLAY AREA</text>
-              </svg>
-              <div class="ctrl">
-                <div class="cranks">
-                  <div class="crank" data-crank="a" role="slider" tabindex="0" aria-label="Crank A, left player" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
-                    <svg viewBox="0 0 120 120" aria-hidden="true">
-                      <circle cx="60" cy="60" r="54" fill="#fffdf9" stroke="#eb6834" stroke-width="3"/>
-                      <g class="wheel">
-                        <circle cx="60" cy="60" r="44" fill="none" stroke="#2b2a25" stroke-width="6"/>
-                        <path d="M60 16v88M16 60h88M29 29l62 62M91 29 29 91" stroke="#2b2a25" stroke-width="4" stroke-linecap="round"/>
-                        <circle cx="60" cy="60" r="10" fill="#2b2a25"/>
-                        <circle cx="60" cy="22" r="11" fill="#eb6834" stroke="#fffdf9" stroke-width="3"/>
-                      </g>
-                    </svg>
-                    <span class="crank-name">Crank A</span>
-                    <span class="crank-val" data-val="a">0 mm</span>
-                  </div>
-                  <div class="crank" data-crank="b" role="slider" tabindex="0" aria-label="Crank B, right player" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
-                    <svg viewBox="0 0 120 120" aria-hidden="true">
-                      <circle cx="60" cy="60" r="54" fill="#fffdf9" stroke="#2a78d6" stroke-width="3"/>
-                      <g class="wheel">
-                        <circle cx="60" cy="60" r="44" fill="none" stroke="#2b2a25" stroke-width="6"/>
-                        <path d="M60 16v88M16 60h88M29 29l62 62M91 29 29 91" stroke="#2b2a25" stroke-width="4" stroke-linecap="round"/>
-                        <circle cx="60" cy="60" r="10" fill="#2b2a25"/>
-                        <circle cx="60" cy="22" r="11" fill="#2a78d6" stroke="#fffdf9" stroke-width="3"/>
-                      </g>
-                    </svg>
-                    <span class="crank-name">Crank B</span>
-                    <span class="crank-val" data-val="b">0 mm</span>
-                  </div>
+            <div class="claw reveal" data-claw data-base="../assets/" tabindex="0" aria-label="Playable 3D model of the claw machine. Keys: A and D turn crank A, left and right arrows turn crank B, up and down arrows run the winch, space pumps air, O opens the claw.">
+              <div class="claw-stage">
+                <img class="claw-still" src="../assets/img/claw-cad.jpg" alt="SolidWorks assembly of the claw machine" width="1400" height="674" loading="lazy">
+                <canvas></canvas>
+                <div class="claw-views" role="group" aria-label="View">
+                  <button type="button" data-view="machine" aria-pressed="true">Machine</button>
+                  <button type="button" data-view="strings" aria-pressed="false">Strings</button>
+                  <button type="button" data-view="claw" aria-pressed="false">Claw</button>
                 </div>
-                <div class="link-row">
-                  <span id="link-label">Turn together</span>
-                  <div class="link-toggle" role="radiogroup" aria-labelledby="link-label">
-                    <button type="button" role="radio" aria-checked="true" data-link="0">Off</button>
-                    <button type="button" role="radio" aria-checked="false" data-link="1">Same way</button>
-                    <button type="button" role="radio" aria-checked="false" data-link="-1">Opposite</button>
-                  </div>
+                <div class="claw-score">Prizes <b>0</b></div>
+              </div>
+              <p class="claw-tip" aria-live="polite">Line up with a prize, or tap one, then lower the claw.</p>
+              <div class="claw-panel">
+                <div class="claw-wheel a" data-wheel="a" role="slider" tabindex="0" aria-label="Crank A, left player" aria-valuemin="-410" aria-valuemax="410" aria-valuenow="0">
+                  <svg viewBox="0 0 120 120" aria-hidden="true"><g class="spin"><circle class="rim" cx="60" cy="60" r="46"/><path class="spk" d="M60 14v92M20.2 37l79.6 46M99.8 37 20.2 83"/><circle class="hub" cx="60" cy="60" r="12"/><circle class="knob" cx="60" cy="18" r="12"/></g></svg>
+                  <b>Crank A</b><output>0 mm</output>
                 </div>
-                <p class="crank-hint">
-                  <span class="touch-only">Spin both wheels with two thumbs.</span>
-                  <span class="mouse-only">Drag a wheel to spin it, or click here and hold <kbd>A</kbd>/<kbd>D</kbd> and <kbd>←</kbd>/<kbd>→</kbd> together.</span>
-                </p>
-                <div class="readout" aria-live="polite"></div>
-                <div class="presets" aria-label="Presets">
-                  <button type="button" data-preset="80,80">Same way → X</button>
-                  <button type="button" data-preset="80,-80">Opposite → Y</button>
-                  <button type="button" data-preset="80,0">Only A → diagonal</button>
-                  <button type="button" data-preset="0,0">Reset</button>
+                <div class="claw-mid">
+                  <div class="claw-btns">
+                    <button type="button" data-hold="1"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Lower</button>
+                    <button type="button" data-hold="-1"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Raise</button>
+                    <button type="button" data-act="pump" class="gold">Pump air</button>
+                    <button type="button" data-act="vent">Open claw</button>
+                  </div>
+                  <div class="claw-air"><span>Air</span><div><i></i><em></em></div><small>4 to 6 pumps</small></div>
+                  <div class="claw-link" role="group" aria-label="Turn the cranks together"><span>Turn together</span><button type="button" data-link="0" aria-pressed="true">Off</button><button type="button" data-link="1" aria-pressed="false">Same way</button><button type="button" data-link="-1" aria-pressed="false">Opposite</button></div>
+                </div>
+                <div class="claw-wheel b" data-wheel="b" role="slider" tabindex="0" aria-label="Crank B, right player" aria-valuemin="-410" aria-valuemax="410" aria-valuenow="0">
+                  <svg viewBox="0 0 120 120" aria-hidden="true"><g class="spin"><circle class="rim" cx="60" cy="60" r="46"/><path class="spk" d="M60 14v92M20.2 37l79.6 46M99.8 37 20.2 83"/><circle class="hub" cx="60" cy="60" r="12"/><circle class="knob" cx="60" cy="18" r="12"/></g></svg>
+                  <b>Crank B</b><output>0 mm</output>
                 </div>
               </div>
+              <div class="claw-foot">
+                <div class="claw-eq"><span>ΔX = ½(ΔA + ΔB)</span><span>ΔY = ½(ΔA − ΔB)</span></div>
+                <div class="claw-acts"><button type="button" data-act="play" aria-pressed="false">Watch it play</button><button type="button" data-act="reset">Reset</button></div>
+              </div>
+              <p class="claw-note">The claw parts come straight from our SolidWorks file and move on their real pivots. Frame size, string routing, crank pulleys and winch speed come from our report and manual. Grip per pump and the smaller details are my estimates.<span class="claw-keys"> Keys: <kbd>A</kbd><kbd>D</kbd> crank A, <kbd>←</kbd><kbd>→</kbd> crank B, <kbd>↑</kbd><kbd>↓</kbd> winch, <kbd>Space</kbd> pump, <kbd>O</kbd> open.</span></p>
             </div>
-<div class="figure-row">
+
+            <div class="figure-row">
               <figure class="fig">
                 <button type="button" data-zoom><img class="contain" src="../assets/img/claw-corexy.png" alt="CoreXY string routing diagram with equations of motion: delta X equals half of delta A plus delta B, delta Y equals half of delta A minus delta B" loading="lazy"></button>
                 <figcaption>String routing and equations of motion (from our design report).</figcaption>
@@ -342,5 +308,6 @@
 
   <script src="../assets/site.js"></script>
   <script src="../assets/motion.js"></script>
+  <script src="../assets/claw3d.js" defer></script>
 </body>
 </html>
