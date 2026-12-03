@@ -308,6 +308,36 @@ a = Q*D*Q'</code></pre>
               Balancing the forces at every joint of a truss gives one equation per unknown, 17 here. Gauss elimination clears them out one
               column at a time, but it fails if it ever has to divide by zero, so the code has to look for that and swap rows.
             </p>
+            <figure class="mcode wide">
+              <figcaption><b>The 17 equations</b><span>One row per equation, one column per force</span></figcaption>
+              <pre tabindex="0"><code>A = [
+-1  0 -0.342  0  0  0       0  0      0  0      0  0      0  0      0  0      0;
+ 0  0  0.342  0  1  0       0  0      0  0      0  0      0  0      0  0      0;
+ 0  0      0  0 -1  0 -0.7071  0      0  0      0  0      0  0      0  0      0;
+ 0  0   0.94  1  0  0       0  0      0  0      0  0      0  0      0  0      0;
+ 0 -1  -0.94  0  0  1       0  0      0  0      0  0      0  0      0  0      0;
+ 0  0      0 -1  0  0   0.707  1      0  0      0  0      0  0      0  0      0;
+ 0  0      0  0  0  0   0.707  0  0.707  0   -0.5 -1      0  0      0  0      0;
+ 0  0      0  0  0 -1  -0.707  0 0.7071  0  0.866  0      0  0      0  0      0;
+ 0  0      0  0  0  0       0  0 -0.707 -1      0  0      0  0      0  0      0;
+ 0  0      0  0  0  0       0 -1 -0.707  0      0  0      0  0      0  0      0;
+ 0  0      0  0  0  0       0  0      0  1    0.5  0   -0.5 -1      0  0      0;
+ 0  0      0  0  0  0       0  0      0  0 -0.866  0 -0.866  0      0  0      0;
+ 0  0      0  0  0  0       0  0      0  0      0  1    0.5  0   -0.5 -1      0;
+ 0  0      0  0  0  0       0  0      0  0      0  0  0.866  0  0.866  0      0;
+ 0  0      0  0  0  0       0  0      0  0      0  0      0  0      0  1    0.5;
+ 0  0      0  0  0  0       0  0      0  0      0  0      0  1    0.5  0   -0.5;
+ 0  0      0  0  0  0       0  0      0  0      0  0      0  0 -0.866  0 -0.866;
+];
+
+b = [0 0 0 54000 0 0 0 0 -2000 0 0 5000 0 6000 0 0 0]';</code></pre>
+              <ol>
+                <li><button type="button" data-l="8">Row 7 balances the sideways forces at one joint: 0.707·F7 + 0.707·F9 − 0.5·F11 − F12 = 0.</button></li>
+                <li><button type="button" data-l="2-18">Most entries are zero, because only a few members meet at each joint.</button></li>
+                <li><button type="button" data-l="21">The loads on the truss go on the right-hand side.</button></li>
+              </ol>
+            </figure>
+
             <figure class="mcode">
               <figcaption><b>Gauss elimination with row swaps</b><span>Then back substitution</span></figcaption>
               <pre tabindex="0"><code>ab=[A b];
@@ -344,11 +374,33 @@ end</code></pre>
               </ol>
             </figure>
             <h3>The result</h3>
+            <div class="viz-root">
+              <div class="viz-head"><div><h3>All 17 forces</h3><p>Same units as the loads. The sign shows which way each force acts.</p></div></div>
+              <ol class="fbars" aria-label="The 17 forces">
+              <li><b>F1</b><i class="pos" style="--w:2.1%"></i><span>2,000</span></li>
+              <li><b>F2</b><i class="neg" style="--w:94.1%"></i><span>−88,253</span></li>
+              <li><b>F3</b><i class="neg" style="--w:6.2%"></i><span>−5,849</span></li>
+              <li><b>F4</b><i class="pos" style="--w:63.5%"></i><span>59,498</span></li>
+              <li><b>F5</b><i class="pos" style="--w:2.1%"></i><span>2,000</span></li>
+              <li><b>F6</b><i class="neg" style="--w:100.0%"></i><span>−93,751</span></li>
+              <li><b>F7</b><i class="neg" style="--w:3.0%"></i><span>−2,829</span></li>
+              <li><b>F8</b><i class="pos" style="--w:65.6%"></i><span>61,498</span></li>
+              <li><b>F9</b><i class="neg" style="--w:92.8%"></i><span>−86,984</span></li>
+              <li><b>F10</b><i class="pos" style="--w:67.7%"></i><span>63,498</span></li>
+              <li><b>F11</b><i class="neg" style="--w:42.2%"></i><span>−39,543</span></li>
+              <li><b>F12</b><i class="neg" style="--w:46.6%"></i><span>−43,726</span></li>
+              <li><b>F13</b><i class="pos" style="--w:36.0%"></i><span>33,770</span></li>
+              <li><b>F14</b><i class="pos" style="--w:28.6%"></i><span>26,841</span></li>
+              <li><b>F15</b><i class="neg" style="--w:28.6%"></i><span>−26,841</span></li>
+              <li><b>F16</b><i class="neg" style="--w:14.3%"></i><span>−13,421</span></li>
+              <li><b>F17</b><i class="pos" style="--w:28.6%"></i><span>26,841</span></li>
+              </ol>
+            </div>
             <div class="data-table-wrap"><table class="data">
               <thead><tr><th>Check</th><th>Result</th></tr></thead>
-              <tbody><tr><td>Unknown forces solved</td><td class="num">17</td></tr><tr><td>Row swaps needed</td><td class="num">5</td></tr><tr><td>Largest difference from MATLAB’s built-in solver</td><td class="num">4 × 10<sup>−11</sup></td></tr></tbody>
+              <tbody><tr><td>Unknown forces solved</td><td class="num">17</td></tr><tr><td>Row swaps needed</td><td class="num">5</td></tr><tr><td>Largest difference from MATLAB’s built-in solver</td><td class="num">9 × 10<sup>−11</sup></td></tr></tbody>
             </table></div>
-            <p><b>How I checked it:</b> I solved the same system with MATLAB’s built-in solver, <code>A\b</code>. The difference is only rounding. Without the five row swaps, the code would have divided by zero.</p>
+            <p><b>How I checked it:</b> I solved the same system with MATLAB’s built-in solver, <code>A\b</code>. The difference is only rounding. Without the five row swaps, the code would have divided by zero. The forces also balance by hand: the only sideways load is 2,000, and the one sideways support force, F1, comes out to 2,000.</p>
           </section>
 
           <section id="heat" class="reveal">
