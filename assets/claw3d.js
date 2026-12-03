@@ -9,6 +9,22 @@
   // start only when the visitor gets near it
   const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); boot(el); } }, { rootMargin: "900px 0px" });
   io.observe(el);
+
+  // on desktop the game sits in a taller track: it grows to fill the window as you reach it, holds, then shrinks as you leave
+  const pin = document.querySelector("[data-claw-pin]"), big = matchMedia("(min-width: 900px)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let asked = false;
+  function place() {
+    asked = false; if (!pin) return;
+    const on = big.matches && !calm.matches && !el.classList.contains("no-3d"); pin.classList.toggle("pinned", on);
+    const r = pin.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = innerHeight, nav = 64, ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+    document.documentElement.classList.toggle("claw-on", r.top < vh * .45 && r.bottom > vh * .55);
+    if (!on) return;
+    pin.style.setProperty("--full", vw + "px"); pin.style.setProperty("--off", -r.left + "px");
+    const into = ease(1 - (r.top - nav) / (vh * .75)), away = ease((r.bottom - vh * .2) / (vh * .8)); pin.style.setProperty("--s", (.62 + .38 * Math.min(into, away)).toFixed(4));
+  }
+  const ask = () => { if (!asked) { asked = true; requestAnimationFrame(place); } };
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); big.addEventListener("change", ask); calm.addEventListener("change", ask); place();
+
   function boot(root) {
   const $ = q => root.querySelector(q), $$ = q => [...root.querySelectorAll(q)];
   const canvas = $("canvas"), stage = $(".claw-stage");
@@ -363,7 +379,14 @@
   $$("[data-hold]").forEach(b => { const d = +b.dataset.hold, on = e => { S.winch = d; b.classList.add("on"); if (e.pointerId !== undefined) try { b.setPointerCapture(e.pointerId); } catch (x) { /* optional */ } }, off = () => { S.winch = 0; b.classList.remove("on"); }; b.addEventListener("pointerdown", on); ["pointerup", "pointercancel", "lostpointercapture"].forEach(n => b.addEventListener(n, off)); b.addEventListener("contextmenu", e => e.preventDefault());
     b.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); if (!e.repeat) on(e); } }); b.addEventListener("keyup", off); b.addEventListener("blur", off); });
   $("[data-act=pump]").addEventListener("click", pumpIt); $("[data-act=vent]").addEventListener("click", vent);
-  $("[data-act=reset]").addEventListener("click", () => { S.A = S.B = 0; S.valve = 0; S.rope = ROPE0; prizes.forEach(spawn); });
+  $("[data-act=reset]").addEventListener("click", reset);
+  function reset() {
+    stopAuto(); if (driving) { driving.job.stop = true; driving.done(); } hold.clear();
+    Object.assign(S, { A: 0, B: 0, x: 0, z: 0, pvx: 0, pvz: 0, ax: 0, az: 0, wx: 0, wz: 0, rope: ROPE0, slack: 0, P: 0, valve: 0, phi: LK.open, winch: 0, drum: 0, pump: 0, jam: 0, won: 0 });
+    S.L = linkage(S.phi); S.O = S.prev = [0, WY - ROPE0 - LK.top, 0]; prizes.forEach(spawn);
+    link = 0; $$("[data-link]").forEach(o => o.setAttribute("aria-pressed", o.dataset.link === "0")); $$("[data-hold]").forEach(o => o.classList.remove("on"));
+    $(".claw-score b").textContent = 0; stage.classList.remove("win"); setView("machine"); say("Reset. Everything is back at the start.", 2200);
+  }
   $$("[data-view]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
   function setView(v) { cam.view = v; cam.goal = { ...VIEW[v] }; cam.goal.yaw += Math.round((cam.yaw - cam.goal.yaw) / (2 * Math.PI)) * 2 * Math.PI; $$("[data-view]").forEach(o => o.setAttribute("aria-pressed", o.dataset.view === v)); }
   // keys work while the machine has focus
@@ -374,7 +397,7 @@
   let drag = null;
   canvas.addEventListener("pointerdown", e => { drag = { id: e.pointerId, x: e.clientX, y: e.clientY, m: 0 }; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.m += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; if (drag.m > 5) { cam.goal.yaw -= dx * .008; cam.goal.pitch = clamp(cam.goal.pitch + dy * .006, .04, 1.45); } });
-  const drop = e => { if (!drag || e.pointerId !== drag.id) return; const tap = drag.m <= 5 && e.type === "pointerup"; drag = null; if (!tap) return; const r = canvas.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * 2 - 1, py = 1 - (e.clientY - r.top) / r.height * 2; let hit = null, bd = 1e9; for (const p of prizes) { if (p.won) continue; const c = M4.mul(vp, M4.t(...p.p)), w = c[15], sx = c[12] / w, sy = c[13] / w, d = Math.hypot((sx - px) * r.width / 2, (sy - py) * r.height / 2), R = p.r / w / Math.tan(rad(15)) * r.height / 2 * 1.25; if (d < R && w < bd) { bd = w; hit = p; } } if (hit) go(hit.p[0], -hit.p[2], { stop: false }).then(() => say("Lined up. Now lower the claw.", 2500)); };
+  const drop = e => { if (!drag || e.pointerId !== drag.id) return; const tap = drag.m <= 5 && e.type === "pointerup"; drag = null; if (!tap) return; const r = canvas.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * 2 - 1, py = 1 - (e.clientY - r.top) / r.height * 2; let hit = null, bd = 1e9; for (const p of prizes) { if (p.won) continue; const c = M4.mul(vp, M4.t(...p.p)), w = c[15], sx = c[12] / w, sy = c[13] / w, d = Math.hypot((sx - px) * r.width / 2, (sy - py) * r.height / 2), R = p.r / w / Math.tan(rad(15)) * r.height / 2 * 1.25; if (d < R && w < bd) { bd = w; hit = p; } } if (hit) { const job = { stop: false }; go(hit.p[0], -hit.p[2], job).then(() => { if (!job.stop) say("Lined up. Now lower the claw.", 2500); }); } };
   canvas.addEventListener("pointerup", drop); canvas.addEventListener("pointercancel", drop);
 
   /* ---------- automatic play ---------- */
@@ -426,7 +449,6 @@
   }
   for (let k = 0; k < 500; k++) solve();                     // let the prizes settle before anyone looks
   new IntersectionObserver(es => { inView = es[es.length - 1].isIntersecting; if (inView && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); if (!still && !touched) setTimeout(() => { if (!touched && inView && !auto) play(); }, 1200); } else if (!inView && raf) { cancelAnimationFrame(raf); raf = 0; stopAuto(); } }, { threshold: .15 }).observe(stage);
-  new IntersectionObserver(es => document.documentElement.classList.toggle("claw-on", es[es.length - 1].isIntersecting), { threshold: .3 }).observe($(".claw-panel"));
   canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); cancelAnimationFrame(raf); root.classList.add("no-3d"); });
   root.classList.add("ready"); root.clawState = { scene, quality: () => quality, draw, S, prizes, cam, go, play, turn, pumpIt, vent, solve, setView };
   }

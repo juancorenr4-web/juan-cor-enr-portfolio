@@ -135,7 +135,8 @@
               Play it below.
             </p>
 
-            <div class="claw reveal" data-claw data-base="../assets/" tabindex="0" aria-label="Playable 3D model of the claw machine. Keys: A and D turn crank A, left and right arrows turn crank B, up and down arrows run the winch, space pumps air, O opens the claw.">
+            <div class="claw-pin" data-claw-pin>
+            <div class="claw" data-claw data-base="../assets/" tabindex="0" aria-label="Playable 3D model of the claw machine. Keys: A and D turn crank A, left and right arrows turn crank B, up and down arrows run the winch, space pumps air, O opens the claw.">
               <div class="claw-stage">
                 <img class="claw-still" src="../assets/img/claw-cad.jpg" alt="SolidWorks assembly of the claw machine" width="1400" height="674" loading="lazy">
                 <canvas></canvas>
@@ -146,6 +147,7 @@
                 </div>
                 <div class="claw-score">Prizes <b>0</b></div>
               </div>
+              <div class="claw-side">
               <p class="claw-tip" aria-live="polite">Line up with a prize, or tap one, then lower the claw.</p>
               <div class="claw-panel">
                 <div class="claw-wheel a" data-wheel="a" role="slider" tabindex="0" aria-label="Crank A, left player" aria-valuemin="-410" aria-valuemax="410" aria-valuenow="0">
@@ -171,8 +173,10 @@
                 <div class="claw-eq"><span>ΔX = ½(ΔA + ΔB)</span><span>ΔY = ½(ΔA − ΔB)</span></div>
                 <div class="claw-acts"><button type="button" data-act="play" aria-pressed="false">Watch it play</button><button type="button" data-act="reset">Reset</button></div>
               </div>
-              <p class="claw-note">The claw parts come straight from our SolidWorks file and move on their real pivots. Frame size, string routing, crank pulleys and winch speed come from our report and manual. Grip per pump and the smaller details are my estimates.<span class="claw-keys"> Keys: <kbd>A</kbd><kbd>D</kbd> crank A, <kbd>←</kbd><kbd>→</kbd> crank B, <kbd>↑</kbd><kbd>↓</kbd> winch, <kbd>Space</kbd> pump, <kbd>O</kbd> open.</span></p>
+              </div>
             </div>
+            </div>
+            <p class="claw-note">The claw parts come straight from our SolidWorks file and move on their real pivots. Frame size, string routing, crank pulleys and winch speed come from our report and manual. Grip per pump and the smaller details are my estimates.<span class="claw-keys"> Keys: <kbd>A</kbd><kbd>D</kbd> crank A, <kbd>←</kbd><kbd>→</kbd> crank B, <kbd>↑</kbd><kbd>↓</kbd> winch, <kbd>Space</kbd> pump, <kbd>O</kbd> open.</span></p>
 
             <div class="figure-row">
               <figure class="fig">
