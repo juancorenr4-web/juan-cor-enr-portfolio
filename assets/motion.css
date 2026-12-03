@@ -1,0 +1,71 @@
+/* Second motion layer. Everything here is skipped for visitors who prefer reduced motion,
+   and starting states only apply once motion.js has tagged the page (html.motion). */
+
+@media (prefers-reduced-motion: no-preference) {
+
+  /* ---------- Headings assemble word by word ---------- */
+  .motion .split .w { display: inline-block; opacity: 0; transform: translateY(.55em) rotate(2.5deg); transform-origin: 0 100%; transition: opacity .55s var(--ease), transform .75s var(--ease); transition-delay: calc(120ms + var(--w) * 60ms); }
+  .motion .in .split .w, .motion .split.in .w { opacity: 1; transform: none; }
+
+  .motion .prose h3.split:not(.in) .w { opacity: 0; transform: translateY(.55em) rotate(2.5deg); }
+
+  /* ---------- Hero name lifts out from behind a line ---------- */
+  .hero h1 { animation-name: lift-name !important; animation-duration: 1.1s !important; }
+  @keyframes lift-name { from { clip-path: inset(0 0 100% 0); transform: translateY(45%); } to { clip-path: inset(-10% -5% -15% -5%); transform: none; } }
+
+  /* ---------- Project cards arrive from alternating sides ---------- */
+  .motion main { overflow-x: clip; }
+  .motion .project-card.reveal:not(.in) { transform: translateX(var(--from, 0)) translateY(26px) scale(.975); }
+
+  /* ---------- Table rows cascade, drawing their rule as they land ---------- */
+  .motion tbody.rows > tr { opacity: 0; transform: translateX(-14px); transition: opacity .5s var(--ease), transform .6s var(--ease), background .2s; transition-delay: calc(var(--r) * 45ms); }
+  .motion tbody.rows.in > tr { opacity: 1; transform: none; }
+  .motion tbody.rows.done > tr { transition-delay: 0s; }
+
+  /* ---------- Callouts: the gold bar grows down ---------- */
+  .motion .callout { position: relative; border-left-color: transparent; }
+  .motion .callout::before { content: ""; position: absolute; left: -3px; top: 0; bottom: 0; width: 3px; background: var(--gold); transform: scaleY(0); transform-origin: top; transition: transform .9s var(--ease) .35s; }
+  .motion .in .callout::before, .motion .callout.in::before { transform: none; }
+
+  /* ---------- Number tiles settle into place ---------- */
+  .motion .kpi.reveal:not(.in) { transform: translateY(16px) scale(.93); }
+
+  /* ---------- Footer title block is filled in cell by cell ---------- */
+  .motion .title-sheet .ts-cell > * { opacity: 0; transform: translateY(8px); transition: opacity .45s, transform .5s var(--ease); transition-delay: calc(var(--c) * 80ms + .1s); }
+  .motion .title-sheet.in .ts-cell > * { opacity: 1; transform: none; }
+
+  /* ---------- Switching views and opening tables ---------- */
+  [data-view]:not([hidden]) { animation: view-in .55s var(--ease); }
+  @keyframes view-in { from { opacity: 0; transform: scale(1.025); } }
+  details { interpolate-size: allow-keywords; }
+  details::details-content { height: 0; overflow: clip; opacity: 0; transition: height .45s var(--ease), opacity .35s, content-visibility .45s allow-discrete; }
+  details[open]::details-content { height: auto; opacity: 1; }
+
+  /* ---------- Next project: gold sweeps across, arrow runs on ---------- */
+  .next-project { position: relative; overflow: hidden; isolation: isolate; }
+  .next-project::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #dfb45d38, #dfb45d12); transform: scaleX(0); transform-origin: left; transition: transform .55s var(--ease); }
+  .next-project:hover::before, .next-project:focus-visible::before { transform: none; }
+  .next-project svg { transition: transform .45s var(--ease); }
+  .next-project:hover svg { transform: translateX(8px); }
+
+  /* ---------- Small touches ---------- */
+  .toc a { transition: color .25s, border-color .25s, padding-left .35s var(--ease); }
+  .toc a.active { padding-left: 18px; }
+  .btn:active, .theme-btn:active, .syr-buttons button:active, .viz-controls button:active, .view-tabs button:active { transform: scale(.96); }
+  .theme-btn svg { animation: icon-turn .5s var(--ease); }
+  @keyframes icon-turn { from { transform: rotate(-90deg) scale(.4); opacity: 0; } }
+  .viz-controls button, .view-tabs button, .viz-toggle button, .link-toggle button { transition: background .3s, color .3s; }
+
+  /* ---------- Linked to scrolling (browsers that support it) ---------- */
+  @supports (animation-timeline: view()) {
+    .band .hero { animation: hero-leave linear both; animation-timeline: scroll(root); animation-range: 12vh 95vh; }
+    @keyframes hero-leave { to { opacity: .2; transform: translateY(70px) scale(.965); } }
+    .detail-hero { animation: detail-leave linear both; animation-timeline: scroll(root); animation-range: 18vh 85vh; }
+    @keyframes detail-leave { to { opacity: .25; transform: translateY(46px); } }
+    .fig:not(.clip-fig) img:not(.contain), .hero-figure img { animation: photo-settle linear both; animation-timeline: view(); animation-range: entry 0% cover 48%; }
+    @keyframes photo-settle { from { scale: 1.13; } to { scale: 1; } }
+    .hero-figure { overflow: hidden; }
+    .section-num { animation: num-slide linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+    @keyframes num-slide { from { letter-spacing: 9px; opacity: .2; } to { letter-spacing: 2px; opacity: 1; } }
+  }
+}

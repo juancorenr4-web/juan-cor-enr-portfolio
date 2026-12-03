@@ -21,6 +21,8 @@
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/theme.css">
   <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/motion.css">
+  <link rel="stylesheet" href="assets/timeline.css">
 </head>
 
 <body>
@@ -37,6 +39,7 @@
       </button>
       <ul class="nav-links" id="nav-links">
         <li><a href="#projects">Projects</a></li>
+        <li><a href="timeline.html">Timeline</a></li>
         <li><a href="#skills">Skills</a></li>
         <li><a href="#experience">Experience</a></li>
         <li><a href="#contact">Contact</a></li>
@@ -214,7 +217,7 @@
               <span class="tag award">1st of 25 teams</span>
             </div>
             <div class="project-body">
-              <p class="project-meta">Engineering challenge · Colorado Mesa University · Spring 2024</p>
+              <p class="project-meta">Engineering challenge · Colorado Mesa University · Feb 2025</p>
               <h3>Trebuchet Engineering Challenge</h3>
               <p>Designed, built and tested a mechanical launching system using physics-based analysis, refining it as the competition constraints changed. Placed first out of 25 teams.</p>
               <ul class="metrics">
@@ -238,7 +241,7 @@
         </div>
 
         <div class="bom reveal">
-          <div class="bom-head"><span>BILL OF MATERIALS</span><span>JCE-SKL · 12 items</span></div>
+          <div class="bom-head"><span>BILL OF MATERIALS</span><span>JCE-SKL · 13 items</span></div>
           <div class="data-table-wrap">
             <table class="data bom-table">
               <thead><tr><th>Item</th><th>Part</th><th>Description</th><th>Used in</th></tr></thead>
@@ -254,7 +257,7 @@
                 <tr><td><span class="balloon">9</span></td><td><b>Physics-based analysis</b></td><td>Physics-based design analysis; drag and Reynolds-number calculations</td><td class="bom-used"><a class="bom-tag" href="case-studies/trebuchet.html">Trebuchet</a> <a class="bom-tag" href="case-studies/mustang-aerodynamics.html">Mustang</a></td></tr>
                 <tr><td><span class="balloon">10</span></td><td><b>Technical writing</b></td><td>Lab reports, design reports, posters</td><td class="bom-used"><a class="bom-tag" href="case-studies/claw-machine.html">Claw</a> <a class="bom-tag" href="case-studies/mustang-aerodynamics.html">Mustang</a> <a class="bom-tag" href="case-studies/carburizing.html">Carburizing</a></td></tr>
                 <tr><td><span class="balloon">11</span></td><td><b>Programming</b></td><td>C++, HTML, CSS, JavaScript</td><td class="bom-used"><span class="bom-none">—</span></td></tr>
-                <tr><td><span class="balloon">12</span></td><td><b>Languages</b></td><td>Spanish (native), English</td><td class="bom-used"><span class="bom-none">—</span></td></tr>
+                <tr><td><span class="balloon">12</span></td><td><b>MATLAB &amp; Excel</b></td><td>Engineering calculations, numerical methods, data analysis and plotting</td><td class="bom-used"><a class="bom-tag" href="case-studies/mustang-aerodynamics.html">Mustang</a></td></tr>                <tr><td><span class="balloon">13</span></td><td><b>Languages</b></td><td>Spanish (native), English</td><td class="bom-used"><span class="bom-none">—</span></td></tr>
               </tbody>
             </table>
           </div>
@@ -277,9 +280,19 @@
           <p>Work that taught me precision, procedure and teamwork.</p>
         </div>
 
+        <div class="in-order reveal">
+
+          <p>I’ve worked at the hospital the whole way through my degree. Here’s how it all overlaps.</p>
+
+          <a class="btn" href="timeline.html">Open the full timeline</a>
+
+        </div>
+
+        <div class="gantt reveal" data-gantt="timeline.html"></div>
+
         <ol class="timeline">
           <li class="reveal" data-rev="D">
-            <span class="when">JUN 2026 – PRESENT</span>
+            <span class="when">JUL 2022 – PRESENT</span>
             <h3>Certified Pharmacy Technician</h3>
             <p class="where">Intermountain Health St. Mary’s Hospital · Grand Junction, CO</p>
             <ul>
@@ -305,6 +318,8 @@
             <p class="where">Palisade High School</p>
           </li>
         </ol>
+
+        <div class="coursework reveal"><b>Outside of work and class</b> Formula 1 (mostly the aerodynamics), fútbol, fishing, hiking and rafting</div>
       </section>
 
       <!-- Contact -->
@@ -332,7 +347,7 @@
               </a>
               <a href="assets/docs/Juan-Corona-Enriquez-Portfolio.pdf" download>
                 <svg class="icon" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
-                <div><small>Download</small><span>Portfolio summary (PDF, 6 pages)</span></div>
+                <div><small>Download</small><span>Portfolio summary (PDF, 7 pages)</span></div>
               </a>
               <a href="connect.html">
                 <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v7h-7M17 21v-4"/></svg>
@@ -359,6 +374,8 @@
   </footer>
 
   <script src="assets/site.js"></script>
+  <script src="assets/motion.js"></script>
+  <script src="assets/timeline.js"></script>
   <script src="assets/car-flow.js" defer></script>
 </body>
 </html>

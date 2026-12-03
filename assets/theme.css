@@ -122,3 +122,11 @@
 /* slightly stronger footer labels in light mode */
 html:not([data-theme="dark"]) .ts-cell small { color: #74602f; }
 html:not([data-theme="dark"]) .bom-none { color: #8d8470; }
+
+/* theme switch: circular wipe from the button */
+.theme-wipe .nav, .theme-wipe [style*="view-transition-name"] { view-transition-name: none !important; }
+.theme-wipe::view-transition-old(root) { animation: none; z-index: 0; }
+.theme-wipe::view-transition-new(root) { z-index: 1; animation: theme-open .65s cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes theme-open { from { clip-path: circle(0 at var(--tx) var(--ty)); opacity: 1; transform: none; } to { clip-path: circle(var(--tr) at var(--tx) var(--ty)); } }
+/* six menu links need the room on small laptops and tablets */
+@media (min-width: 761px) and (max-width: 920px) { .nav-brand span { display: none; } }

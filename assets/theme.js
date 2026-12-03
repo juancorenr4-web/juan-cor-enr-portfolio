@@ -24,10 +24,19 @@
     };
     btn.addEventListener("click", () => {
       const next = current() === "dark" ? "light" : "dark";
-      html.classList.add("theme-fade");
-      apply(next); paint();
       try { localStorage.setItem("theme", next); } catch (e) { /* private mode: lasts for this page */ }
-      setTimeout(() => html.classList.remove("theme-fade"), 400);
+      const swap = () => { apply(next); paint(); };
+      if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        html.classList.add("theme-fade"); swap();
+        setTimeout(() => html.classList.remove("theme-fade"), 400);
+        return;
+      }
+      // the new mode opens as a circle from the button
+      const r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      html.style.setProperty("--tx", x + "px"); html.style.setProperty("--ty", y + "px");
+      html.style.setProperty("--tr", Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + "px");
+      html.classList.add("theme-wipe");
+      document.startViewTransition(swap).finished.finally(() => html.classList.remove("theme-wipe"));
     });
     paint();
     const menu = document.querySelector(".nav .menu-btn");
