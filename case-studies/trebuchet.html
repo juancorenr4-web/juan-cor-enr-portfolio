@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <title>Trebuchet Engineering Challenge | Juan Corona Enriquez</title>
+  <meta name="description" content="Designing, building and testing a counterweight trebuchet at Colorado Mesa University. First place out of 25 teams.">
+  <meta property="og:title" content="Trebuchet Engineering Challenge | Juan Corona Enriquez">
+  <link rel="icon" href="../jce-logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <nav class="nav" aria-label="Main">
+    <div class="wrap">
+      <a class="nav-brand" href="../index.html">
+        <img src="../jce-logo.png" alt="JCE logo" width="38" height="35">
+        <span>Juan Corona Enriquez</span>
+      </a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="../index.html#projects" aria-current="page">Projects</a></li>
+        <li><a href="../index.html#skills">Skills</a></li>
+        <li><a href="../index.html#experience">Experience</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+        <li><a class="nav-cta" href="../Resumejce.pdf" target="_blank" rel="noopener">Résumé ↗</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="band">
+    <div class="wrap">
+      <p class="crumbs"><a href="../index.html#projects">Projects</a> / Trebuchet</p>
+      <div class="detail-hero">
+        <p class="eyebrow">Engineering challenge · Spring 2024</p>
+        <h1>Trebuchet Engineering Challenge</h1>
+        <p class="lede">
+          A design-build-test competition at Colorado Mesa University. We designed and built a counterweight
+          trebuchet, used physics-based analysis to tune it, and kept refining it as the competition constraints
+          changed. It placed first out of 25 teams.
+        </p>
+        <ul class="facts">
+          <li>School<b>Colorado Mesa University</b></li>
+          <li>Type<b>Design · build · test</b></li>
+          <li>Approach<b>Physics-based analysis</b></li>
+          <li>Result<b>1st of 25 teams</b></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <div class="viz-stage clip-stage" style="view-transition-name: media-treb">
+        <div class="project-media clip-pair">
+          <figure class="clip">
+            <video src="../assets/video/trebuchet-launch.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="Our trebuchet firing at the competition, with spectators along the field"></video>
+            <figcaption>Competition launch</figcaption>
+          </figure>
+          <figure class="clip">
+            <video src="../assets/video/trebuchet-test.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="Indoor test firing of the trebuchet"></video>
+            <figcaption>Indoor test fire</figcaption>
+          </figure>
+          <span class="tag award">1st of 25 teams</span>
+        </div>
+      </div>
+
+      <div class="prose">
+        <aside>
+          <ul class="toc">
+            <li><a href="#challenge">The challenge</a></li>
+            <li><a href="#physics">The physics</a></li>
+            <li><a href="#testing">Build &amp; test</a></li>
+            <li><a href="#takeaways">Takeaways</a></li>
+          </ul>
+        </aside>
+
+        <article>
+          <section id="challenge" class="reveal">
+            <h2><span class="n">01</span>The challenge</h2>
+            <p>
+              Each team had to design, build and test a mechanical launching system, then compete against the other
+              teams. The constraints changed during the challenge, so the design couldn’t just be built once.
+              It had to be analyzed, tested and adjusted along the way.
+            </p>
+            <div class="kpis">
+              <div class="kpi"><b data-count="25">25</b><span>Teams competing</span></div>
+              <div class="kpi"><b>1st</b><span>Final placing</span></div>
+              <div class="kpi"><b>3</b><span>Phases: design, build, test</span></div>
+            </div>
+          </section>
+
+          <section id="physics" class="reveal">
+            <h2><span class="n">02</span>The physics</h2>
+            <p>
+              A counterweight trebuchet is an energy converter. The falling counterweight trades gravitational
+              potential energy for the projectile’s kinetic energy, and the release angle decides how far that speed
+              carries it. Some energy is always lost to the arm, the sling and friction, which is captured below as
+              an efficiency.
+            </p>
+            <div class="callout">
+              <p>
+                <b>Energy balance:</b> η · M g h = ½ m v² &nbsp;→&nbsp; v = √(2 η M g h / m)<br>
+                <b>Range on flat ground:</b> R = v² sin(2θ) / g
+              </p>
+            </div>
+
+            <div class="treb-calc reveal" data-treb>
+              <div class="treb-head">
+                <h3>Try it: counterweight trebuchet model</h3>
+                <p>A simplified textbook model to show the trade-offs, not our team’s measured data.</p>
+              </div>
+              <svg viewBox="0 0 640 230" role="img" aria-label="Projectile path for the chosen settings">
+                <rect width="640" height="230" rx="10" fill="#0b0b0b"/>
+                <g stroke="#dfb45d1f"><path d="M40 20v180M140 20v180M240 20v180M340 20v180M440 20v180M540 20v180M40 200h580M40 150h580M40 100h580M40 50h580"/></g>
+                <g fill="#8f8875" font-family="IBM Plex Mono, monospace" font-size="10">
+                  <text x="40" y="216">0</text><text x="132" y="216">20 m</text><text x="232" y="216">40 m</text><text x="332" y="216">60 m</text><text x="432" y="216">80 m</text><text x="528" y="216">100 m</text>
+                </g>
+                <path d="M30 200h600" stroke="#b9ab88" stroke-width="1"/>
+                <!-- small trebuchet glyph -->
+                <g fill="none" stroke="#f0cf89" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+                  <path d="M28 200l12-34 12 34M33 186h14"/>
+                  <path d="M40 166l-14-12M40 166l8 6"/>
+                  <rect x="45" y="170" width="8" height="9" rx="1"/>
+                </g>
+                <path id="treb-path" fill="none" stroke="#dfb45d" stroke-width="2" stroke-dasharray="6 5"/>
+                <circle id="treb-ball" r="5" fill="#eb6834" stroke="#0b0b0b" stroke-width="2"/>
+                <g id="treb-land"><path d="M0 0v-14" stroke="#f0cf89" stroke-width="1.5"/><text id="treb-land-text" y="-18" text-anchor="middle" fill="#f0cf89" font-family="IBM Plex Mono, monospace" font-size="11"></text></g>
+              </svg>
+              <div class="treb-controls">
+                <label>Counterweight mass <span data-out="M"></span><input type="range" data-in="M" min="2" max="40" step="1" value="10"></label>
+                <label>Counterweight drop <span data-out="h"></span><input type="range" data-in="h" min="0.2" max="2" step="0.05" value="0.8"></label>
+                <label>Projectile mass <span data-out="m"></span><input type="range" data-in="m" min="0.05" max="0.5" step="0.01" value="0.15"></label>
+                <label>Efficiency <span data-out="eta"></span><input type="range" data-in="eta" min="0.1" max="0.6" step="0.01" value="0.25"></label>
+                <label>Release angle <span data-out="th"></span><input type="range" data-in="th" min="15" max="75" step="1" value="45"></label>
+              </div>
+              <div class="readout treb-readout" aria-live="polite"></div>
+            </div>
+            <p>
+              The model shows why tuning matters: range grows with counterweight mass and drop height, falls with a
+              heavier projectile, and peaks near a 45° release on flat ground. In practice the efficiency term is
+              where most of the engineering goes: arm stiffness, sling length and release timing all decide how much
+              of the counterweight’s energy actually reaches the projectile.
+            </p>
+          </section>
+
+          <section id="testing" class="reveal">
+            <h2><span class="n">03</span>Build &amp; test</h2>
+            <p>
+              We test-fired the trebuchet indoors to check the arm’s swing and the release.
+              At the competition it fired across an open field. A smaller A-frame build was also tested outdoors.
+            </p>
+            <div class="figure-row">
+              <figure class="fig clip-fig">
+                <video src="../assets/video/trebuchet-test.mp4" controls muted playsinline preload="metadata" aria-label="Indoor test firing of the trebuchet"></video>
+                <figcaption>Indoor test fire: checking the arm swing and release.</figcaption>
+              </figure>
+              <figure class="fig clip-fig">
+                <video src="../assets/video/trebuchet-launch.mp4" controls muted playsinline preload="metadata" aria-label="Competition launch of the trebuchet on an open field"></video>
+                <figcaption>Competition launch on the field.</figcaption>
+              </figure>
+            </div>
+            <figure class="fig clip-fig wide">
+              <video src="../assets/video/trebuchet-outdoor.mp4" controls muted playsinline preload="metadata" aria-label="Outdoor test fire of a small A-frame trebuchet"></video>
+              <figcaption>Outdoor test fire of the A-frame trebuchet.</figcaption>
+            </figure>
+          </section>
+
+          <section id="takeaways" class="reveal">
+            <h2><span class="n">04</span>Takeaways</h2>
+            <ul>
+              <li><b>Analysis first, then test:</b> a quick energy model narrows the design choices before anything gets cut.</li>
+              <li><b>Plan for changing requirements:</b> when the constraints moved, being able to adjust the design quickly mattered more than a perfect first build.</li>
+              <li><b>Losses are the real design problem:</b> the gap between the ideal model and a real launch is where tuning and iteration pay off.</li>
+            </ul>
+
+            <a class="next-project" href="claw-machine.html">
+              <div><small>Next project</small><b>MST Claw Machine</b></div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </section>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer" style="margin-top:80px">
+    <div class="wrap">
+      <div><strong>Juan Corona Enriquez</strong> · <a href="mailto:juancorenr4@gmail.com">juancorenr4@gmail.com</a> · <a href="tel:+19706973511">(970) 697-3511</a></div>
+      <div class="mono">© 2026</div>
+    </div>
+  </footer>
+
+  <script src="../assets/site.js"></script>
+  <script>
+    // Simplified counterweight trebuchet model (illustration only)
+    (() => {
+      const root = document.querySelector("[data-treb]");
+      const g = 9.81;
+      const X0 = 40, Y0 = 200, PX_PER_M = 5; // 100 m = 500 px
+      const path = document.getElementById("treb-path");
+      const ball = document.getElementById("treb-ball");
+      const land = document.getElementById("treb-land");
+      const landText = document.getElementById("treb-land-text");
+      const out = root.querySelector(".treb-readout");
+      const fmt = { M: v => v + " kg", h: v => v.toFixed(2) + " m", m: v => (v * 1000).toFixed(0) + " g", eta: v => Math.round(v * 100) + "%", th: v => v + "°" };
+      let anim = 0;
+      function update() {
+        const p = {};
+        root.querySelectorAll("[data-in]").forEach(i => { p[i.dataset.in] = +i.value; root.querySelector(`[data-out="${i.dataset.in}"]`).textContent = fmt[i.dataset.in](+i.value); });
+        const v = Math.sqrt(2 * p.eta * p.M * g * p.h / p.m);
+        const th = p.th * Math.PI / 180;
+        const R = v * v * Math.sin(2 * th) / g;
+        const H = Math.pow(v * Math.sin(th), 2) / (2 * g);
+        const T = 2 * v * Math.sin(th) / g;
+        // draw path (clip to the chart)
+        const pts = [];
+        for (let i = 0; i <= 60; i++) {
+          const t = T * i / 60;
+          const x = v * Math.cos(th) * t, y = v * Math.sin(th) * t - 0.5 * g * t * t;
+          pts.push(`${(X0 + x * PX_PER_M).toFixed(1)},${(Y0 - Math.max(0, y) * PX_PER_M).toFixed(1)}`);
+        }
+        path.setAttribute("d", "M" + pts.join("L"));
+        const lx = Math.min(625, X0 + R * PX_PER_M);
+        land.setAttribute("transform", `translate(${lx.toFixed(1)},${Y0})`);
+        landText.textContent = R > 117 ? `${R.toFixed(0)} m →` : `${R.toFixed(1)} m`;
+        out.innerHTML = `Launch speed <b>${v.toFixed(1)} m/s</b> · Range <b>${R.toFixed(1)} m</b> · Peak height <b>${H.toFixed(1)} m</b> · Flight time <b>${T.toFixed(2)} s</b>`;
+        // animate the projectile along the path
+        cancelAnimationFrame(anim);
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const t0 = performance.now(), dur = reduce ? 0 : 900;
+        const step = now => {
+          const k = dur ? Math.min(1, (now - t0) / dur) : 1;
+          const t = T * k;
+          const x = v * Math.cos(th) * t, y = v * Math.sin(th) * t - 0.5 * g * t * t;
+          ball.setAttribute("cx", Math.min(625, X0 + x * PX_PER_M));
+          ball.setAttribute("cy", Math.max(18, Y0 - Math.max(0, y) * PX_PER_M));
+          if (k < 1) anim = requestAnimationFrame(step);
+        };
+        anim = requestAnimationFrame(step);
+      }
+      root.querySelectorAll("[data-in]").forEach(i => i.addEventListener("input", update));
+      update();
+    })();
+  </script>
+</body>
+</html>

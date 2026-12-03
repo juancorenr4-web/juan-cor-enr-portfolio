@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <title>MST Claw Machine | Juan Corona Enriquez</title>
+  <meta name="description" content="A fully mechanical, two-player claw machine with a hand-cranked CoreXY gantry and a pneumatic claw, built at Colorado Mesa University.">
+  <meta property="og:title" content="MST Claw Machine | Juan Corona Enriquez">
+  <meta property="og:image" content="../assets/img/claw-cad.jpg">
+  <link rel="icon" href="../jce-logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <nav class="nav" aria-label="Main">
+    <div class="wrap">
+      <a class="nav-brand" href="../index.html">
+        <img src="../jce-logo.png" alt="JCE logo" width="38" height="35">
+        <span>Juan Corona Enriquez</span>
+      </a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="../index.html#projects" aria-current="page">Projects</a></li>
+        <li><a href="../index.html#skills">Skills</a></li>
+        <li><a href="../index.html#experience">Experience</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+        <li><a class="nav-cta" href="../Resumejce.pdf" target="_blank" rel="noopener">Résumé ↗</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="band">
+    <div class="wrap">
+      <p class="crumbs"><a href="../index.html#projects">Projects</a> / Claw machine</p>
+      <div class="detail-hero">
+        <p class="eyebrow">Engineering Design · Spring 2025</p>
+        <h1>MST Claw Machine</h1>
+        <p class="lede">
+          A two-player claw machine with no hidden electronics. Players turn hand cranks to steer a CoreXY
+          string gantry, a 9&nbsp;V motor lowers the claw, and a hand-pumped LEGO pneumatic cylinder grabs the prize.
+          Built for Colorado Mesa University Engineering as a recruiting and outreach demo.
+        </p>
+        <ul class="facts">
+          <li>Client<b>CMU Engineering Dept.</b></li>
+          <li>Team<b>5 students</b></li>
+          <li>My role<b>Frame &amp; gantry base lead</b></li>
+          <li>Tools<b>SolidWorks · 3D printing</b></li>
+          <li>Result<b>1st place</b></li>
+        </ul>
+        <div class="doc-actions"><a class="btn ghost" href="../assets/docs/claw-machine-poster.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15l3 3 3-3"/></svg> View the project poster <small>PDF · 1.5 MB</small></a></div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <figure class="hero-figure reveal" style="view-transition-name: media-claw">
+        <img src="../assets/img/claw-cad.jpg" alt="SolidWorks assembly render of the claw machine: aluminum extrusion frame, plexiglass enclosure, CoreXY gantry, pneumatic claw and two hand cranks on a wooden base" width="1400" height="674">
+        <figcaption>SolidWorks assembly: 20×20&nbsp;mm aluminum frame, plexiglass enclosure, crank-driven gantry, pneumatic claw and prize chute.</figcaption>
+      </figure>
+
+      <div class="prose">
+        <aside>
+          <ul class="toc">
+            <li><a href="#problem">The problem</a></li>
+            <li><a href="#role">My role</a></li>
+            <li><a href="#design">How it works</a></li>
+            <li><a href="#prototyping">Prototyping</a></li>
+            <li><a href="#testing">Testing &amp; results</a></li>
+            <li><a href="#build">Build gallery</a></li>
+            <li><a href="#lessons">What I’d improve</a></li>
+          </ul>
+        </aside>
+
+        <article>
+          <section id="problem" class="reveal">
+            <h2><span class="n">01</span>The problem</h2>
+            <p>
+              Commercial claw machines hide everything behind stepper motors, controllers and opaque cabinets, and cost
+              $1,500 to $2,500. CMU’s engineering department wanted the opposite: a device for recruiting events that
+              <b>shows</b> mechanical engineering at work, so visitors can see energy, motion and force move through the machine.
+            </p>
+            <div class="kpis">
+              <div class="kpi"><b>$500</b><span>Total budget ($250 out of pocket)</span></div>
+              <div class="kpi"><b>1 × 9&nbsp;V</b><span>Only electrical power allowed</span></div>
+              <div class="kpi"><b>&gt;90%</b><span>Required grab success for 100–150&nbsp;g prizes</span></div>
+              <div class="kpi"><b>100+</b><span>Gameplay cycles without failure</span></div>
+            </div>
+          </section>
+
+          <section id="role" class="reveal">
+            <h2><span class="n">02</span>My role</h2>
+            <p>This was a five-person team project. Each of us owned a subsystem and helped with the others.</p>
+            <div class="role">
+              <h3>
+                <svg class="icon" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></svg>
+                What I did
+              </h3>
+              <ul>
+                <li><b>Led construction of the frame and gantry base</b>, making sure the structure was square, stable and mounted precisely.</li>
+                <li>Helped install the <b>pneumatic subsystem</b>, routing and fitting the tubing between pump, valve and cylinder.</li>
+                <li>Sourced the <b>plexiglass panels</b> (donated through True Value) and the actuation string.</li>
+                <li>Worked through design, fabrication, assembly and testing with the team, carrying the machine from CAD to the finished build.</li>
+              </ul>
+            </div>
+            <figure class="fig team-photo">
+              <button type="button" data-zoom><img src="../assets/img/claw-team-stringing.jpg" alt="The team stringing the CoreXY gantry on the aluminum frame, mounted on the wooden base in the CMU engineering lab" width="1050" height="1400" loading="lazy"></button>
+              <figcaption>The team routing and tensioning the CoreXY string on the frame in the CMU engineering lab.</figcaption>
+            </figure>
+          </section>
+
+          <section id="design" class="reveal">
+            <h2><span class="n">03</span>How it works</h2>
+            <p>The machine has three subsystems on an aluminum-extrusion frame:</p>
+
+            <h3>Crank-driven CoreXY gantry (X–Y)</h3>
+            <p>
+              Two players each turn a hand crank. Both cranks pull on one continuous string loop routed around pulleys,
+              the same CoreXY layout many 3D printers use. Turning the cranks the same way or opposite ways moves the
+              carriage along X or Y; turning just one moves it diagonally. Testing showed less than 2&nbsp;mm of backlash.
+              Try it below.
+            </p>
+
+            <div class="corexy reveal" data-corexy tabindex="0" aria-label="CoreXY demo. Hold A or D for crank A and the left or right arrow for crank B.">
+              <svg viewBox="0 0 400 400" role="img" aria-label="Interactive top view of the CoreXY gantry. The carriage moves as the two crank wheels turn.">
+                <rect x="20" y="20" width="360" height="360" rx="10" fill="#f7f3ea" stroke="#cbb989"/>
+                <g stroke="#e3dccb"><path d="M60 60v280M130 60v280M200 60v280M270 60v280M340 60v280M60 60h280M60 130h280M60 200h280M60 270h280M60 340h280"/></g>
+                <rect x="60" y="60" width="280" height="280" fill="none" stroke="#b9ab88" stroke-dasharray="5 5"/>
+                <!-- side rails -->
+                <rect x="34" y="40" width="10" height="320" rx="3" fill="#2b2a25"/>
+                <rect x="356" y="40" width="10" height="320" rx="3" fill="#2b2a25"/>
+                <polyline id="trail" fill="none" stroke="#dfb45d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+                <g id="gantry">
+                  <rect x="34" y="194" width="332" height="12" rx="3" fill="#171717"/>
+                </g>
+                <g id="carriage">
+                  <rect x="-18" y="-16" width="36" height="32" rx="5" fill="#b4532c" stroke="#fffdf9" stroke-width="2"/>
+                  <circle r="5" fill="#fffdf9"/>
+                </g>
+                <!-- crank markers -->
+                <g font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">
+                  <circle cx="39" cy="372" r="12" fill="#eb6834"/><text x="39" y="376" text-anchor="middle" fill="#0b0b0b">A</text>
+                  <circle cx="361" cy="372" r="12" fill="#2a78d6"/><text x="361" y="376" text-anchor="middle" fill="#fff">B</text>
+                </g>
+                <text x="200" y="14" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#7d5d1e" letter-spacing="1">TOP VIEW · PLAY AREA</text>
+              </svg>
+              <div class="ctrl">
+                <div class="cranks">
+                  <div class="crank" data-crank="a" role="slider" tabindex="0" aria-label="Crank A, left player" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                      <circle cx="60" cy="60" r="54" fill="#fffdf9" stroke="#eb6834" stroke-width="3"/>
+                      <g class="wheel">
+                        <circle cx="60" cy="60" r="44" fill="none" stroke="#2b2a25" stroke-width="6"/>
+                        <path d="M60 16v88M16 60h88M29 29l62 62M91 29 29 91" stroke="#2b2a25" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="60" cy="60" r="10" fill="#2b2a25"/>
+                        <circle cx="60" cy="22" r="11" fill="#eb6834" stroke="#fffdf9" stroke-width="3"/>
+                      </g>
+                    </svg>
+                    <span class="crank-name">Crank A</span>
+                    <span class="crank-val" data-val="a">0 mm</span>
+                  </div>
+                  <div class="crank" data-crank="b" role="slider" tabindex="0" aria-label="Crank B, right player" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                      <circle cx="60" cy="60" r="54" fill="#fffdf9" stroke="#2a78d6" stroke-width="3"/>
+                      <g class="wheel">
+                        <circle cx="60" cy="60" r="44" fill="none" stroke="#2b2a25" stroke-width="6"/>
+                        <path d="M60 16v88M16 60h88M29 29l62 62M91 29 29 91" stroke="#2b2a25" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="60" cy="60" r="10" fill="#2b2a25"/>
+                        <circle cx="60" cy="22" r="11" fill="#2a78d6" stroke="#fffdf9" stroke-width="3"/>
+                      </g>
+                    </svg>
+                    <span class="crank-name">Crank B</span>
+                    <span class="crank-val" data-val="b">0 mm</span>
+                  </div>
+                </div>
+                <div class="link-row">
+                  <span id="link-label">Turn together</span>
+                  <div class="link-toggle" role="radiogroup" aria-labelledby="link-label">
+                    <button type="button" role="radio" aria-checked="true" data-link="0">Off</button>
+                    <button type="button" role="radio" aria-checked="false" data-link="1">Same way</button>
+                    <button type="button" role="radio" aria-checked="false" data-link="-1">Opposite</button>
+                  </div>
+                </div>
+                <p class="crank-hint">
+                  <span class="touch-only">Spin both wheels with two thumbs.</span>
+                  <span class="mouse-only">Drag a wheel to spin it, or click here and hold <kbd>A</kbd>/<kbd>D</kbd> and <kbd>←</kbd>/<kbd>→</kbd> together.</span>
+                </p>
+                <div class="readout" aria-live="polite"></div>
+                <div class="presets" aria-label="Presets">
+                  <button type="button" data-preset="80,80">Same way → X</button>
+                  <button type="button" data-preset="80,-80">Opposite → Y</button>
+                  <button type="button" data-preset="80,0">Only A → diagonal</button>
+                  <button type="button" data-preset="0,0">Reset</button>
+                </div>
+              </div>
+            </div>
+<div class="figure-row">
+              <figure class="fig">
+                <button type="button" data-zoom><img class="contain" src="../assets/img/claw-corexy.png" alt="CoreXY string routing diagram with equations of motion: delta X equals half of delta A plus delta B, delta Y equals half of delta A minus delta B" loading="lazy"></button>
+                <figcaption>String routing and equations of motion (from our design report).</figcaption>
+              </figure>
+              <figure class="fig">
+                <button type="button" data-zoom><img class="contain" src="../assets/img/claw-crank-exploded.png" alt="Exploded SolidWorks view of the crank and pulley assembly" loading="lazy"></button>
+                <figcaption>Exploded view of the crank and pulley assembly.</figcaption>
+              </figure>
+            </div>
+
+            <h3>Motorized winch (Z)</h3>
+            <p>
+              A low-RPM DC motor on the moving carriage, powered by a single 9&nbsp;V battery, winds a braided string to raise and
+              lower the claw. A simple switch gives players direct control. Full travel takes about 4 seconds each way.
+            </p>
+
+            <h3>Pneumatic claw</h3>
+            <p>
+              The claw runs on fluid power with no electricity at all. A LEGO pneumatic hand pump builds pressure, a switch valve
+              sends air to a cylinder that closes the claw, and a rubber band opens it again when the valve vents.
+              The tubing is IV-grade surgical tubing chosen because it doesn’t deform under repeated pressurization.
+            </p>
+
+            <h3>Frame</h3>
+            <p>
+              Eight 600&nbsp;mm lengths of 20×20&nbsp;mm aluminum extrusion form a cube, joined at the corners by custom
+              3D-printed PETG-CF brackets and enclosed in clear plexiglass so every mechanism stays visible.
+              The frame bolts to a plywood and 2×4 base that houses the controls.
+            </p>
+          </section>
+
+          <section id="prototyping" class="reveal">
+            <h2><span class="n">04</span>Prototyping</h2>
+            <h3>The claw: four iterations</h3>
+            <p>
+              The first 3D-printed claw worked but lacked precision and grip. We adjusted the arm geometry and added knurled
+              tips, then scaled the design down to fit the play area, and finally improved the actuation after consulting
+              Professor Penick. The final version is the right size, grabs reliably and pairs cleanly with the pneumatic cylinder.
+            </p>
+            <div class="figure-row">
+              <figure class="fig tall"><button type="button" data-zoom><img src="../assets/img/claw-proto-1.jpg" alt="Early white 3D-printed claw prototype with syringe actuator" loading="lazy"></button><figcaption>Early prototype with a syringe actuator.</figcaption></figure>
+              <figure class="fig tall"><button type="button" data-zoom><img src="../assets/img/claw-proto-3.jpg" alt="Black 3D-printed claw prototype with knurled tips" loading="lazy"></button><figcaption>Later version with knurled grip tips.</figcaption></figure>
+              <figure class="fig tall"><button type="button" data-zoom><img src="../assets/img/claw-pneumatic-kit.jpg" alt="Final claw connected to LEGO pneumatic pump, valve and tubing" loading="lazy"></button><figcaption>Final claw with pump, valve and tubing.</figcaption></figure>
+            </div>
+
+            <h3>Corner brackets: fixing a part that broke</h3>
+            <p>Each bracket joins three pieces of extrusion, so it carries real load. It took three tries:</p>
+            <ul>
+              <li><b>PLA:</b> tolerances were too tight and print settings were imprecise. We loosened the fit.</li>
+              <li><b>PETG:</b> more durable, but it broke soon after installation.</li>
+              <li><b>Final:</b> 100% infill, added fillets at the stress points, and printed at a 45° orientation so layer lines don’t line up with the load. The brackets held up through all of testing.</li>
+            </ul>
+            <div class="figure-row">
+              <figure class="fig"><button type="button" data-zoom><img src="../assets/img/claw-bracket-iterations.jpg" alt="Three corner bracket iterations side by side" loading="lazy"></button><figcaption>Bracket iterations.</figcaption></figure>
+              <figure class="fig"><button type="button" data-zoom><img src="../assets/img/claw-bracket.jpg" alt="Final printed corner bracket bolted to aluminum extrusion" loading="lazy"></button><figcaption>Final bracket installed on the frame.</figcaption></figure>
+              <figure class="fig"><button type="button" data-zoom><img style="object-position:50% 47%" src="../assets/img/claw-corner-bracket.jpg" alt="Printed corner bracket joining three aluminum extrusions at the base of the frame" loading="lazy"></button><figcaption>One bracket joining three extrusions.</figcaption></figure>
+            </div>
+          </section>
+
+          <section id="testing" class="reveal">
+            <h2><span class="n">05</span>Testing &amp; results</h2>
+            <p>We tested the machine against seven design criteria. The key numbers:</p>
+            <div class="kpis">
+              <div class="kpi"><b data-count="93" data-suffix="%">93%</b><span>Grab success over 30 trials (80–150&nbsp;g prizes)</span></div>
+              <div class="kpi"><b data-count="9.6">9.6</b><span>Average pumps per grab, no air leakage</span></div>
+              <div class="kpi"><b>4.1 / 4.3&nbsp;s</b><span>Average claw descent / ascent</span></div>
+              <div class="kpi"><b data-count="50" data-suffix="+">50+</b><span>Lift cycles on one 9&nbsp;V battery</span></div>
+            </div>
+
+            <div class="data-table-wrap">
+              <table class="data">
+                <thead><tr><th>Test</th><th>Method</th><th>Result</th></tr></thead>
+                <tbody>
+                  <tr><td>Power independence</td><td>Ran full games in 3 locations with no outlet</td><td class="pass">Pass</td></tr>
+                  <tr><td>Range of motion</td><td>Steered to all 25 points on a 10&nbsp;cm grid</td><td class="pass">Pass · &lt;2&nbsp;mm backlash</td></tr>
+                  <tr><td>Z-axis control</td><td>Stopwatch over 10 cycles; checked motor heat and string wear</td><td class="pass">Pass · 4.1&nbsp;s / 4.3&nbsp;s</td></tr>
+                  <tr><td>Claw performance</td><td>30 trials, random prizes, 8–12 pumps</td><td class="pass">Pass · 93% success</td></tr>
+                  <tr><td>Durability</td><td>8 load and gameplay-cycle runs, 3–5&nbsp;kg</td><td class="pass">7 pass, 1 marginal · 100–130 cycles</td></tr>
+                  <tr><td>Transparency</td><td>Reviewers checked visibility from every side</td><td class="pass">Pass</td></tr>
+                  <tr><td>User experience</td><td>QR-code survey at a public demo</td><td class="pass">85% rated enjoyment 4–5 of 5</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout">
+              <p><b>Budget:</b> $464.79 total, with $238.74 from the team and $226.05 covered by donations from True Value, eBricks and Alpine Lumber, finishing under the $500 limit.</p>
+            </div>
+          </section>
+
+          <section id="build" class="reveal">
+            <h2><span class="n">06</span>Build gallery</h2>
+            <p>Photos from the frame, gantry and controls build. Click any photo to enlarge it.</p>
+            <div class="figure-row">
+              <figure class="fig"><button type="button" data-zoom><img src="../assets/img/claw-frame.jpg" alt="Assembled aluminum extrusion frame with printed corner brackets" loading="lazy"></button><figcaption>Frame with printed corner brackets.</figcaption></figure>
+              <figure class="fig"><button type="button" data-zoom><img src="../assets/img/claw-frame-strings.jpg" alt="Frame on the wooden base with gantry strings routed" loading="lazy"></button><figcaption>Frame on the base, strings routed.</figcaption></figure>
+              <figure class="fig"><button type="button" data-zoom><img src="../assets/img/claw-carriage.jpg" alt="3D-printed gantry carriage riding on the string" loading="lazy"></button><figcaption>Gantry carriage.</figcaption></figure>
+              <figure class="fig"><button type="button" data-zoom><img src="../assets/img/claw-crank.jpg" alt="3D-printed hand crank wheel" loading="lazy"></button><figcaption>Hand crank.</figcaption></figure>
+              <figure class="fig"><button type="button" data-zoom><img src="../assets/img/claw-controls.jpg" alt="Pneumatic pump and open/close valve mounted on the base" loading="lazy"></button><figcaption>Pneumatic controls on the base.</figcaption></figure>
+              <figure class="fig"><button type="button" data-zoom><img src="../assets/img/claw-corner.jpg" alt="Top corner of the enclosure showing plexiglass, bracket and pulleys" loading="lazy"></button><figcaption>Enclosure corner with pulleys.</figcaption></figure>
+              <figure class="fig"><button type="button" data-zoom><img src="../assets/img/claw-whiteboard.jpg" alt="Whiteboard checklist for the frame build" loading="lazy"></button><figcaption>Our frame build checklist.</figcaption></figure>
+            </div>
+          </section>
+
+          <section id="lessons" class="reveal">
+            <h2><span class="n">07</span>What I’d improve</h2>
+            <ul>
+              <li><b>Frame squareness and panel cutouts:</b> tighter tolerances would improve alignment and fit.</li>
+              <li><b>Stronger string</b> to extend the gantry’s service life.</li>
+              <li><b>Metal brackets and claw parts</b> in place of plastic for long-term durability.</li>
+              <li><b>Hinged access panels</b> to make maintenance easier.</li>
+              <li><b>Claw geometry</b> tuned for irregularly shaped prizes.</li>
+            </ul>
+            <p>The biggest lesson: a claw machine has far more parts than it looks like it does. Keeping a Gantt chart and splitting ownership by subsystem is what got us to a working, tested machine on time.</p>
+
+            <div class="doc-callout"><div><b>See the full project poster</b><span>The original document, as submitted.</span></div><a class="btn gold" href="../assets/docs/claw-machine-poster.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15l3 3 3-3"/></svg> Open PDF</a></div>
+
+            <a class="next-project" href="mustang-aerodynamics.html">
+              <div><small>Next project</small><b>1965 vs 2022 Mustang: drag study</b></div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </section>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer" style="margin-top:80px">
+    <div class="wrap">
+      <div><strong>Juan Corona Enriquez</strong> · <a href="mailto:juancorenr4@gmail.com">juancorenr4@gmail.com</a> · <a href="tel:+19706973511">(970) 697-3511</a></div>
+      <div class="mono">© 2026</div>
+    </div>
+  </footer>
+
+  <script src="../assets/site.js"></script>
+</body>
+</html>
