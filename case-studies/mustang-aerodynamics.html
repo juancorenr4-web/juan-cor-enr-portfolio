@@ -12,6 +12,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/theme.css">
+  <script src="../assets/theme.js"></script>
 </head>
 
 <body>
@@ -172,8 +174,7 @@
             </div>
 
             <p>
-              The simulation predicted lower drag than the tunnel for both cars. That’s expected: CFD doesn’t fully capture
-              real surface roughness from 3D printing or the turbulence in a physical tunnel. What matters is that
+              The simulation predicted lower drag than the tunnel for both cars. That’s expected: CFD can’t fully replicate real-world conditions such as surface roughness and turbulence. What matters is that
               <b>both methods showed the same trend</b>.
             </p>
           </section>
@@ -217,7 +218,7 @@
   <footer class="footer" style="margin-top:80px">
     <div class="wrap">
       <div><strong>Juan Corona Enriquez</strong> · <a href="mailto:juancorenr4@gmail.com">juancorenr4@gmail.com</a> · <a href="tel:+19706973511">(970) 697-3511</a></div>
-      <div class="mono">© 2026</div>
+      <div><a href="../assets/docs/Juan-Corona-Enriquez-Portfolio.pdf" download>Download portfolio PDF</a> · <span class="mono">© 2026</span></div>
     </div>
   </footer>
 
@@ -235,7 +236,7 @@
       x: v, y: cd, key: Math.round(v / 10) * 10,
       extra: `${v.toFixed(1)} mph · Re ${(re / 1e5).toFixed(2)}×10⁵`
     }));
-    const c1 = "#2a78d6", c2 = "#eb6834";
+    const c1 = "var(--series-1)", c2 = "var(--series-2)";
     const chart = lineChart(document.getElementById("cd-chart"), {
       aria: "Drag coefficient versus airspeed for both Mustang models. The 2022 model is lower in both the wind tunnel and simulation.",
       x: { label: "Airspeed (mph)", min: 15, max: 125, ticks: [20, 40, 60, 80, 100, 120] },
