@@ -3,8 +3,9 @@
 (() => {
   // [id, label, kind, start, end, tags]; end null = still going. Months are 1-12.
   const ROWS = [
-    ["next", "Engineering internship", "open", [2027, 1], [2028, 5], ""],
+    ["next", "Internship: open", "open", [2027, 5], [2027, 9], ""],
     ["mustang", "Mustang drag study", "", [2026, 8], [2026, 12], "cad testing analysis"],
+    ["shpe", "SHPE convention", "", [2026, 10], [2026, 11], ""],
     ["steel", "Carburized steel", "", [2025, 11], [2025, 12], "testing analysis"],
     ["claw", "Claw machine", "", [2025, 3], [2025, 6], "cad build testing"],
     ["trebuchet", "Trebuchet", "", [2025, 2], [2025, 3], "build testing analysis"],

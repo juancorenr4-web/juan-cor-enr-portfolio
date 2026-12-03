@@ -2049,3 +2049,52 @@ table.data td.num { font-variant-numeric: tabular-nums; }
   .claw-wheel svg { max-width: 108px; }
 }
 @media (max-width: 1100px) { .claw-on .to-top { opacity: 0; pointer-events: none; } }
+
+/* ---------- Internship search ---------- */
+.seeking { display: inline-block; margin: 0 0 18px; padding: 9px 16px; border-radius: 7px; background: linear-gradient(120deg, #f1d491, #dbad50); color: #0b0b0b; font-size: clamp(15px, 1.75vw, 19px); font-weight: 800; line-height: 1.25; letter-spacing: -.1px; }
+.seek-note { max-width: 560px; margin: 20px 0 0; color: #d6d2c8; font-size: 15.5px; line-height: 1.5; }
+.hire { display: grid; grid-template-columns: 1fr 1.15fr; margin: 64px 0 0; overflow: hidden; scroll-margin-top: 90px; border-radius: var(--radius); background: #dfb45d; color: #0b0b0b; }
+.hire-lead { padding: 38px 36px; }
+.hire-lead h2 { margin: 0 0 14px; color: #0b0b0b; font-size: clamp(30px, 3.9vw, 46px); font-weight: 900; line-height: 1.02; letter-spacing: -1.2px; text-wrap: balance; }
+.hire-lead p { margin: 0; font-size: 17px; line-height: 1.55; }
+.hire-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 24px; }
+.hire .btn.line { border-color: #0b0b0b; background: none; color: #0b0b0b; } .hire .btn.line:hover { background: #0b0b0b14; }
+.hire-list { display: grid; margin: 0; padding: 12px 0; background: #0b0b0b; color: #fff; list-style: none; }
+.hire-list li + li { border-top: 1px solid #dfb45d2e; }
+.hire-list a { display: block; height: 100%; padding: 15px 30px; color: inherit; text-decoration: none; transition: background .25s, padding-left .35s var(--ease); }
+.hire-list a:hover, .hire-list a:focus-visible { padding-left: 38px; background: #dfb45d1f; }
+.hire-list b { display: block; color: #f0cf89; font-size: 18px; font-weight: 800; line-height: 1.3; }
+.hire-list span { display: block; margin-top: 2px; color: #d6d2c8; font-size: 15px; line-height: 1.45; }
+@media (max-width: 860px) { .hire { grid-template-columns: 1fr; margin-top: 40px; } .hire-lead { padding: 28px 22px; } .hire-list a { padding: 14px 22px; } }
+.hire-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 18px; margin: 0; padding: 8px 16px; background: #dfb45d; color: #0b0b0b; font-size: 14.5px; font-weight: 700; line-height: 1.4; text-align: center; }
+.hire-bar a { padding: 3px 0; text-underline-offset: 3px; }
+@media print { .hire-bar { display: none; } }
+
+/* ---------- Pharmacy to medical devices ---------- */
+.med { margin: 56px 0 0; scroll-margin-top: 90px; }
+.med-head { display: grid; grid-template-columns: 1.1fr 1fr; align-items: end; gap: 14px 44px; }
+.med-head h2 { margin: 0; font-size: clamp(27px, 3.4vw, 40px); font-weight: 900; line-height: 1.05; letter-spacing: -1px; text-wrap: balance; }
+.med-head p { margin: 0; color: var(--muted); font-size: 17.5px; line-height: 1.55; }
+.med-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 34px; margin: 28px 0 0; padding: 0; list-style: none; }
+.med-steps li { padding: 18px 0 0; border-top: 4px solid #dfb45d; }
+.med-steps b { font-size: 20px; font-weight: 800; letter-spacing: -.2px; }
+.med-steps p { margin: 5px 0 8px; color: var(--muted); font-size: 16px; line-height: 1.55; }
+.med-steps a { color: var(--gold-text); font-weight: 700; text-underline-offset: 3px; }
+@media (max-width: 860px) { .med-head, .med-steps { grid-template-columns: 1fr; } .med-steps { gap: 24px; } }
+
+/* ---------- SHPE convention ---------- */
+.shpe { display: grid; grid-template-columns: 1fr 1fr; margin: 84px 0 0; overflow: hidden; scroll-margin-top: 90px; border-radius: var(--radius); background: #10264b; color: #fff; }
+.shpe figure { margin: 0; } .shpe button { display: block; width: 100%; height: 100%; padding: 0; overflow: hidden; border: 0; background: none; cursor: zoom-in; }
+.shpe img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease); } .shpe button:hover img { transform: scale(1.04); }
+.shpe-main { grid-column: 1 / -1; aspect-ratio: 1600 / 640; }
+.shpe-text { display: grid; grid-column: 1 / -1; grid-template-columns: .8fr 1fr 1fr; gap: 8px 34px; padding: 30px 34px 28px; }
+.shpe-text h2 { margin: 0; color: #fff; font-size: clamp(26px, 3.1vw, 36px); font-weight: 900; line-height: 1.05; letter-spacing: -.8px; } .shpe-text p { margin: 0; color: #dbe3f0; font-size: 16.5px; line-height: 1.6; }
+.shpe-strip { display: grid; grid-column: 1 / -1; grid-template-columns: 1.45fr 1.45fr 1.3fr .8fr .8fr; gap: 3px; }
+.shpe-strip figure { position: relative; height: 200px; overflow: hidden; }
+.shpe-strip figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 13px 10px; background: linear-gradient(transparent, #000000c4); color: #fff; font: 600 14px/1.3 var(--sans); pointer-events: none; }
+@media (max-width: 860px) { .shpe { margin-top: 56px; } .shpe-main { aspect-ratio: 4 / 3; } .shpe-text { grid-template-columns: 1fr; padding: 24px 22px; gap: 12px; } .shpe-strip { grid-template-columns: 1fr 1fr; } .shpe-strip figure { height: 150px; } .shpe-strip figure:nth-child(2) { grid-column: 1 / -1; grid-row: 1; height: 190px; } }
+.shpe-strip { grid-template-columns: repeat(6, 1fr); }
+.shpe-strip figure { grid-column: span 2; height: 215px; }
+.shpe-strip figure:nth-child(-n+2) { grid-column: span 3; height: auto; aspect-ratio: 1400 / 654; }
+.shpe-strip figcaption { border: 0; }
+@media (max-width: 860px) { .shpe-strip figure, .shpe-strip figure:nth-child(-n+2) { grid-column: 1 / -1; height: auto; aspect-ratio: 1400 / 654; grid-row: auto; } .shpe-strip figure:nth-child(n+4) { grid-column: span 3; aspect-ratio: 1; } }
