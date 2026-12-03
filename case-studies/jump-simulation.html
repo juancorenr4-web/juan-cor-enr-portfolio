@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080808">
-  <title>Simulating a Jump from 39 km | Juan Corona Enriquez</title>
-  <meta name="description" content="A MATLAB model of a stratosphere jump, checked against the real one, plus tensile test analysis and a stress solver checked against SolidWorks.">
-  <meta property="og:title" content="Simulating a Jump from 39 km | Juan Corona Enriquez">
+  <title>Engineering Problems in MATLAB | Juan Corona Enriquez</title>
+  <meta name="description" content="MATLAB code and results: a stratosphere jump checked against the real one, tensile test analysis, principal stresses checked against SolidWorks, a truss and a heat transfer problem.">
+  <meta property="og:title" content="Engineering Problems in MATLAB | Juan Corona Enriquez">
   <link rel="icon" href="../jce-logo.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,20 +45,19 @@
 
   <header class="band">
     <div class="wrap">
-      <p class="crumbs"><a href="../index.html#projects">Projects</a> / Jump simulation</p>
+      <p class="crumbs"><a href="../index.html#projects">Projects</a> / MATLAB</p>
       <div class="detail-hero">
         <p class="eyebrow">Computational Methods · MCEN 3030 · Fall 2026</p>
-        <h1>Simulating a jump from 39 km</h1>
+        <h1>Engineering problems solved in MATLAB</h1>
         <p class="lede">
-          In 2012, Felix Baumgartner jumped from a balloon in the stratosphere and broke the sound barrier on the way down.
-          I wrote a MATLAB model of that fall and checked it against what really happened. It’s the best of a semester of
-          solving engineering problems with code.
+          Five problems from my computational methods class: the code that does the work, the result it gives, and how I
+          checked it. The biggest one models a jump from 39&nbsp;km up and compares it with the real jump.
         </p>
         <ul class="facts">
           <li>School<b>CU Boulder</b></li>
           <li>Type<b>My coursework</b></li>
           <li>Tool<b>MATLAB</b></li>
-          <li>Method<b>Euler’s method, 0.01 s steps</b></li>
+          <li>Checked against<b>Real data, SolidWorks, built-in solvers</b></li>
         </ul>
       </div>
     </div>
@@ -66,69 +65,126 @@
 
   <main id="main">
     <div class="wrap">
-      <section class="jump" data-jump aria-label="Jump simulator">
-        <div class="jump-scene" style="view-transition-name: media-jump">
-          <canvas role="img" aria-label="Animated skydiver falling from the stratosphere to the ground"></canvas>
-          <div class="jump-hud"><div class="jump-v"><b data-o="v">0</b> m/s<small data-o="mph">0 mph</small></div><dl><div><dt>Time</dt><dd data-o="t">0:00</dd></div><div><dt>Air density, vs sea level</dt><dd data-o="rho">0%</dd></div><div><dt>Drag on the body</dt><dd data-o="g">0 g</dd></div></dl></div>
-        </div>
-        <div class="jump-bar"><button type="button" class="btn gold" data-act="play" aria-pressed="false">Play</button><input type="range" data-in="t" min="0" max="406" step="0.25" value="0" aria-label="Time in the jump"></div>
-        <div class="jump-set">
-          <label>Exit altitude <output data-v="alt">39.0 km</output><input type="range" data-in="alt" min="4" max="39" step="0.5" value="39"></label>
-          <label>Mass with gear <output data-v="mass">118 kg</output><input type="range" data-in="mass" min="60" max="180" step="2" value="118"></label>
-          <label>Parachute opens at <output data-v="open">4:20</output><input type="range" data-in="open" min="20" max="320" step="2" value="260"></label>
-          <button type="button" class="btn" data-act="real">Back to the real jump</button>
-        </div>
-        <div class="jump-out">
-          <div><span>Top speed</span><b data-r="top"></b><small data-r="when"></small></div>
-          <div><span>Hardest pull</span><b data-r="pull"></b><small data-r="pullnote"></small></div>
-          <div><span>Landing speed</span><b data-r="land"></b><small data-r="landnote"></small></div>
-        </div>
-        <div class="jump-chart"></div>
-      </section>
-      <p class="jump-note">This runs the same equations as my MATLAB script, step for step, in your browser. The picture is an illustration.</p>
+      <nav class="mindex" aria-label="The five problems">
+        <a href="#model"><span>Jump from 39 km</span><b>4.4%</b><small>below the real top speed</small></a>
+        <a href="#tensile"><span>Tensile test</span><b>72.7 GPa</b><small>stiffness of a mystery metal</small></a>
+        <a href="#stress"><span>Principal stresses</span><b>0.1%</b><small>or less from SolidWorks</small></a>
+        <a href="#truss"><span>Truss</span><b>17</b><small>equations solved at once</small></a>
+        <a href="#heat"><span>Heat transfer</span><b>7 steps</b><small>instead of 25</small></a>
+      </nav>
 
       <div class="prose">
         <aside>
           <ul class="toc">
-            <li><a href="#model">The model</a></li>
-            <li><a href="#check">Checking it</a></li>
-            <li><a href="#tensile">Reading a tensile test</a></li>
-            <li><a href="#stress">Checking SolidWorks</a></li>
+            <li><a href="#model">Jump from 39 km</a></li>
+            <li><a href="#tensile">Tensile test</a></li>
+            <li><a href="#stress">Principal stresses</a></li>
+            <li><a href="#truss">Truss</a></li>
+            <li><a href="#heat">Heat transfer</a></li>
             <li><a href="#more">Other problems</a></li>
-            <li><a href="#files">My code</a></li>
           </ul>
         </aside>
 
         <article>
           <section id="model" class="reveal">
-            <h2><span class="n">01</span>The model</h2>
+            <h2><span class="n">01</span>A jump from 39&nbsp;km</h2>
             <p>
-              An ordinary skydive can treat gravity and air density as constant. From 39 km you can’t. The air up there is about
-              0.4% as dense as at sea level, so there’s almost nothing to slow you down, and then it thickens quickly.
+              In 2012, Felix Baumgartner jumped from a balloon in the stratosphere and broke the sound barrier on the way down.
+              An ordinary skydive can treat gravity and air density as constant. From 39 km you can’t: the air up there is about
+              0.4% as dense as at sea level, and it thickens quickly as you fall.
             </p>
             <div class="eqs">
               <p><b>Horizontal</b> m · dv<sub>x</sub>/dt = −c(z,t) · V · (v<sub>x</sub> − wind)</p>
               <p><b>Vertical</b> m · dv<sub>y</sub>/dt = −m · g(z) − c(z,t) · V · v<sub>y</sub></p>
               <p><b>Drag term</b> c = ½ · ρ(z) · C<sub>D</sub> · A</p>
             </div>
-            <ul>
-              <li><b>Air density</b> comes from a table every 5 km, with straight lines in between.</li>
-              <li><b>Gravity</b> gets weaker with height. At the exit it’s about 1.2% lower than at sea level.</li>
-              <li><b>The parachute</b> opens over three seconds, starting 4 minutes 20 seconds into the fall, which I read from the video.</li>
-              <li><b>The solver</b> takes 100 steps per second, updating speed first and then position.</li>
-            </ul>
-            <div class="data-table-wrap"><table class="data">
-              <thead><tr><th>Input</th><th>Free fall</th><th>Parachute open</th></tr></thead>
-              <tbody><tr><td>Drag coefficient</td><td class="num">1.0</td><td class="num">1.6</td></tr><tr><td>Area</td><td class="num">0.70 m²</td><td class="num">25.08 m²</td></tr><tr><td>Mass, wind</td><td class="num" colspan="2">118 kg, 5 m/s</td></tr></tbody>
-            </table></div>
-          </section>
 
-          <section id="check" class="reveal">
-            <h2><span class="n">02</span>Checking it against the real jump</h2>
+            <figure class="mcode">
+              <figcaption><b>The time loop</b><span>Euler’s method, 100 steps per second</span></figcaption>
+              <pre tabindex="0"><code>for i=1:N
+
+    z=max(groundASL,Hvideo+y(i));
+
+    slopex=fderx(t(i),vxe(i),vye(i),z);
+    slopey=fdery(t(i),vxe(i),vye(i),z);
+
+    vxe(i+1)=vxe(i)+slopex*h;
+    vye(i+1)=vye(i)+slopey*h;
+
+    x(i+1)=x(i)+vxe(i)*h;
+    y(i+1)=y(i)+vye(i)*h;
+
+    if Hvideo+y(i+1)&lt;=groundASL
+        last=i+1;
+        break
+    end
+end</code></pre>
+              <ol>
+                <li><button type="button" data-l="3">Find the altitude right now, because everything else depends on it.</button></li>
+                <li><button type="button" data-l="5-6">Get the acceleration in each direction from the equations above.</button></li>
+                <li><button type="button" data-l="8-12">Step speed and position forward by 0.01 s.</button></li>
+                <li><button type="button" data-l="14-17">Stop when the jumper reaches the ground.</button></li>
+              </ol>
+            </figure>
+
+            <figure class="mcode">
+              <figcaption><b>The forces</b><span>Gravity, air density and the parachute</span></figcaption>
+              <pre tabindex="0"><code>function val=fdery(tv,vx,vy,z)
+m=118;
+g0=9.80665;
+Re=6371000;
+wind=5;
+
+g=g0*(Re/(Re+z))^2;
+c=dragcoef(tv,z);
+V=sqrt((vx-wind)^2+vy^2);
+
+val=-g-(c/m)*V*vy;
+end
+
+function c=dragcoef(tv,z)
+%Air Density
+zTable=0:5000:40000;
+rhoTable=[1.225 0.73643 0.41351 0.19476 0.08891 ...
+          0.040084 0.018410 0.0084634 0.0039957];
+rho=interp1(zTable,rhoTable,z);
+
+%Freefall
+c1=0.5*rho*1.0*0.70;
+%Parachute deployed
+c2=0.5*rho*1.6*25.08;
+
+if tv&lt;260
+    c=c1;
+elseif tv&lt;263
+    c=c1+(c2-c1)*(tv-260)/3;
+else
+    c=c2;
+end
+end</code></pre>
+              <ol>
+                <li><button type="button" data-l="7">Gravity gets weaker with height. At the exit it’s about 1.2% lower than at sea level.</button></li>
+                <li><button type="button" data-l="9">Drag depends on speed through the air, so the wind comes off first.</button></li>
+                <li><button type="button" data-l="16-19">Air density comes from a table every 5 km, with straight lines in between.</button></li>
+                <li><button type="button" data-l="26-32">The parachute starts opening at 4 min 20 s, which I read from the video, and takes three seconds.</button></li>
+              </ol>
+            </figure>
+
+            <h3 id="check">The result</h3>
+            <div class="mout"><b>MATLAB output</b><pre tabindex="0">maxSpeed     =  360.57     % m/s
+landingTime  =  406.23     % s
+zDeployModel =  2160.6     % m
+maxDrag      =  6498.3     % N</pre></div>
+            <div class="viz-root">
+              <div class="viz-head"><div><h3>Speed during the jump</h3><p>Speed through the air, from my model</p></div></div>
+              <ul class="legend"><li><i class="sw-dot" style="background:var(--series-1)"></i>My model</li><li><i class="sw-dot" style="background:var(--series-2)"></i>Real top speed, 377.1 m/s</li></ul>
+              <div class="chart" id="jump-chart"></div>
+              <div class="viz-foot"><span>Top speed comes only 49 seconds in, at 28 km. The parachute opens at 260 s.</span></div>
+            </div>
             <div class="data-table-wrap"><table class="data">
               <thead><tr><th>Quantity</th><th>My model</th><th>Real jump</th><th>Difference</th></tr></thead>
               <tbody>
-                <tr><td>Top speed</td><td class="num">360.5 m/s</td><td class="num">377.1 m/s</td><td class="num">4.4% low</td></tr>
+                <tr><td>Top speed</td><td class="num">360.6 m/s</td><td class="num">377.1 m/s</td><td class="num">4.4% low</td></tr>
                 <tr><td>Altitude when the parachute opens</td><td class="num">2,161 m</td><td class="num">2,567 m</td><td class="num">406 m low, after falling 36.8 km</td></tr>
                 <tr><td>Time to the ground</td><td class="num">6 min 46 s</td><td class="num">9 min 13 s</td><td class="num">2 min 27 s early</td></tr>
               </tbody>
@@ -138,64 +194,219 @@
               lands within 5% on top speed.
             </p>
             <p>
-              <b>The parachute part isn’t.</b> My model comes down too fast under the canopy, at 8.7 m/s by the ground. The real one took
-              much longer, so the drag coefficient and area I picked for the parachute were too small. That’s the first thing I’d fix.
+              <b>The parachute part isn’t.</b> My model comes down too fast under the canopy. The real one took much longer, so the drag
+              coefficient and area I used for the parachute were too small. That’s the first thing I’d fix.
             </p>
-            <div class="callout"><p><b>Worth noticing:</b> top speed comes only 49 seconds in, at 28 km. After that the air gets thick enough that you slow down for the rest of the fall, even though you’re still dropping.</p></div>
           </section>
 
           <section id="tensile" class="reveal">
-            <h2><span class="n">03</span>Reading a tensile test</h2>
+            <h2><span class="n">02</span>Reading a tensile test</h2>
             <p>
               The class gave us raw readings from a tensile test on an unknown metal bar: time, crosshead position, extensometer and load.
-              I turned them into stress and strain, then pulled the material properties out with a line fit, a 0.2% offset line and numerical integration.
+              I turned them into stress and strain, then pulled out the material properties.
             </p>
+            <figure class="mcode">
+              <figcaption><b>From raw readings to properties</b><span>Line fit, 0.2% offset, slopes and areas</span></figcaption>
+              <pre tabindex="0"><code>StrainE = Edeform/ELo;
+Stress = force / Ao;
+
+cc = polyfit(StrainE(1:32),Stress(1:32),1);
+ModulusOfElasticity = cc(1) % MPa
+
+offsetLine = cc(1) * (StrainE - 0.002) + cc(2);
+yield = find(StrainE &gt; 0.002 &amp; Stress &lt;= offsetLine,1);
+YieldStress = Stress(yield)
+
+% Two-point central difference
+for i = 2:n-1
+    dx(i-1) = (y(i+1) - y(i-1))/(x(i+1) - x(i-1));
+end
+e = xmid &lt;= 0.002;
+AverageSlope = mean(dx(e))
+
+Toughness = trapz(strainET, stressET)
+
+% Energy to break the sample
+energyToBreak = trapz(CrossD, force) / 1000  % J</code></pre>
+              <ol>
+                <li><button type="button" data-l="4-5">Fit a line through the first 32 points. Its slope is the elastic modulus.</button></li>
+                <li><button type="button" data-l="7-9">Shift that line by 0.2% strain and find where the data drops below it. That’s the yield stress.</button></li>
+                <li><button type="button" data-l="11-16">Get the modulus a second way, from the slope between neighboring points.</button></li>
+                <li><button type="button" data-l="18-21">Integrate under the curves for toughness and the energy to break the bar.</button></li>
+              </ol>
+            </figure>
+            <h3>The result</h3>
+            <div class="mout"><b>MATLAB output</b><pre tabindex="0">ModulusOfElasticity = 72730     % MPa
+AverageSlope        = 72910     % MPa, the second way
+YieldStress         = 245.52    % MPa
+Toughness           = 6.1392    % MJ/m^3
+energyToBreak       = 90.206    % J</pre></div>
             <div class="viz-root">
               <div class="viz-head"><div><h3>Stress and strain</h3><p>107 readings, 4 × 12.5 mm bar, 25.4 mm gauge length</p></div></div>
               <ul class="legend"><li><i class="sw-dot" style="background:var(--series-1)"></i>Test data</li><li><i class="sw-dot" style="background:var(--series-2)"></i>0.2% offset line</li></ul>
               <div class="chart" id="ss-chart"></div>
               <div class="viz-foot"><span>The last readings lean back as the bar breaks and unloads.</span><span>Source: class data, my analysis</span></div>
             </div>
-            <div class="kpis">
-              <div class="kpi"><b>72.7 GPa</b><span>Elastic modulus, from a line through the first 32 points</span></div>
-              <div class="kpi"><b>246 MPa</b><span>Yield stress, where the offset line crosses</span></div>
-              <div class="kpi"><b>6.14 MJ/m³</b><span>Toughness, the area under the whole curve</span></div>
-              <div class="kpi"><b>90 J</b><span>Energy to break the bar</span></div>
-            </div>
-            <p>A second method, taking the slope between neighboring points, gave 72.9 GPa. Both are close to the textbook 69 GPa for aluminum, so the mystery bar is most likely an aluminum alloy.</p>
+            <p><b>How I checked it:</b> the two methods agree to 0.25%. Both are close to the textbook 69 GPa for aluminum, so the mystery bar is most likely an aluminum alloy.</p>
           </section>
 
           <section id="stress" class="reveal">
-            <h2><span class="n">04</span>Checking SolidWorks with my own solver</h2>
+            <h2><span class="n">03</span>Checking SolidWorks with my own script</h2>
             <p>
               I ran a stress simulation in SolidWorks, picked one node and copied its six stress values into a matrix. The principal stresses
-              are that matrix’s eigenvalues, so I found them with my own power-method code and compared.
+              are that matrix’s eigenvalues, so I found them with the power method and compared.
             </p>
+            <figure class="mcode">
+              <figcaption><b>Three principal stresses</b><span>Power method, run three ways</span></figcaption>
+              <pre tabindex="0"><code>% Stress Matrix
+A = [-18.35  -13.02    0.8927;
+    -13.02  -20.43   -0.2348;
+    0.8927 -0.2348 -10.69];
+
+%Largest absolute value
+[lamres,uv] = powerm( A ,ug,errtype,maxerr);
+lam1=lamres;
+uv1=uv;
+
+%Smallest absolute value
+B = inv(A);
+[lamres,uv] = powerm( B,ug,errtype,maxerr);
+lam2= 1/lamres;
+uv2=uv;
+
+%Middle absolute value
+c= -12;
+C = inv( (A) -( c)*( eye(3)) );
+[lamres,uv] = powerm( C ,ug,errtype,maxerr);
+lam3=1/lamres+c;
+uv3=uv;
+
+%Properties
+Q=[uv1 uv2 uv3];
+D(1,1)=lam1; D(2,2)=lam2; D(3,3)=lam3;
+a = Q*D*Q'</code></pre>
+              <ol>
+                <li><button type="button" data-l="1-4">The six stress values from one SolidWorks node.</button></li>
+                <li><button type="button" data-l="6-9">The power method always finds the largest eigenvalue.</button></li>
+                <li><button type="button" data-l="11-15">Run it on the inverse and it finds the smallest instead.</button></li>
+                <li><button type="button" data-l="17-22">Shift the matrix close to a guess and it finds the one in the middle.</button></li>
+                <li><button type="button" data-l="24-27">Multiply the answers back together. If they’re right, the original matrix comes out.</button></li>
+              </ol>
+            </figure>
+            <p class="mnote"><code>powerm</code> is the power method function from class, so it isn’t shown here.</p>
+            <h3>The result</h3>
             <div class="data-table-wrap"><table class="data">
-              <thead><tr><th>Stress at the node (MPa)</th><th>SolidWorks</th><th>My code</th></tr></thead>
+              <thead><tr><th>Stress at the node (MPa)</th><th>SolidWorks</th><th>My result</th></tr></thead>
               <tbody><tr><td>Principal stress 1</td><td class="num">−6.178</td><td class="num">−6.181</td></tr><tr><td>Principal stress 2</td><td class="num">−10.82</td><td class="num">−10.83</td></tr><tr><td>Principal stress 3</td><td class="num">−32.46</td><td class="num">−32.46</td></tr><tr><td>Von Mises stress</td><td class="num">24.30</td><td class="num">24.29</td></tr></tbody>
             </table></div>
-            <p>They agree to within 0.1%. It’s a good habit: knowing how the software gets its answer makes it easier to notice when it’s wrong.</p>
+            <p><b>How I checked it:</b> the results match SolidWorks to within 0.1%, and MATLAB’s own <code>eig</code> gives the same three values. Knowing how the software gets its answer makes it easier to notice when it’s wrong.</p>
+          </section>
+
+          <section id="truss" class="reveal">
+            <h2><span class="n">04</span>Solving a 17-equation truss</h2>
+            <p>
+              Balancing the forces at every joint of a truss gives one equation per unknown, 17 here. Gauss elimination clears them out one
+              column at a time, but it fails if it ever has to divide by zero, so the code has to look for that and swap rows.
+            </p>
+            <figure class="mcode">
+              <figcaption><b>Gauss elimination with row swaps</b><span>Then back substitution</span></figcaption>
+              <pre tabindex="0"><code>ab=[A b];
+[R,C]=size(ab);
+pivot=0;
+
+for j = 1:R-1
+    if ab(j,j) == 0
+        for k = j + 1:R
+            if ab(k,j) ~= 0
+                abTemp = ab(j,:);
+                ab(j,:) = ab(k,:);
+                ab(k,:) = abTemp;
+                pivot = pivot + 1;
+                break
+            end
+        end
+    end
+
+    for i = j + 1:R
+        ab(i,j:C) = ab(i,j:C) - ab(i,j)/ab(j,j)*ab(j,j:C);
+    end
+end
+
+x = zeros(R,1);
+x(R)=ab(R,C)/ab(R,R);
+for i=R-1:-1:1
+    x(i) = (ab(i,C)- ab(i,i+1:R)* x(i+1:R) )/ab(i,i);
+end</code></pre>
+              <ol>
+                <li><button type="button" data-l="6-16">If the pivot is zero, find a row below that works and swap them.</button></li>
+                <li><button type="button" data-l="18-20">Clear everything below the pivot.</button></li>
+                <li><button type="button" data-l="23-27">Solve from the last equation back up to the first.</button></li>
+              </ol>
+            </figure>
+            <h3>The result</h3>
+            <div class="data-table-wrap"><table class="data">
+              <thead><tr><th>Check</th><th>Result</th></tr></thead>
+              <tbody><tr><td>Unknown forces solved</td><td class="num">17</td></tr><tr><td>Row swaps needed</td><td class="num">5</td></tr><tr><td>Largest difference from MATLAB’s built-in solver</td><td class="num">4 × 10<sup>−11</sup></td></tr></tbody>
+            </table></div>
+            <p><b>How I checked it:</b> I solved the same system with MATLAB’s built-in solver, <code>A\b</code>. The difference is only rounding. Without the five row swaps, the code would have divided by zero.</p>
+          </section>
+
+          <section id="heat" class="reveal">
+            <h2><span class="n">05</span>Finding temperatures in a heater</h2>
+            <p>
+              A heater and the coating it heats trade energy by radiation and convection. That gives four equations that all depend on each
+              other, with temperatures to the fourth power, so there’s no formula for the answer. I solved them two ways and compared.
+            </p>
+            <figure class="mcode">
+              <figcaption><b>Newton’s method</b><span>Four equations at once</span></figcaption>
+              <pre tabindex="0"><code>while error &gt; maxerr
+    i = i + 1;
+
+    jh = Xguess(1);
+    th = Xguess(2);
+    jc = Xguess(3);
+    tc = Xguess(4);
+
+    Fun = [5.67e-8*tc^4 + 17.41*tc - jc - 5000;
+        jc - 0.71*jh + 7.46*tc - 2300;
+        5.67e-8*th^4 + 1.865*th - jh - 2500;
+        jh - 0.71*jc + 7.46*th - 12000];
+
+    Jac = [ 0,0,-1,4*5.67e-8*tc^3 + 17.41;
+        -0.71, 0,1, 7.46;
+        -1,4*5.67e-8*th^3 + 1.865,0,0;
+        1, 7.46, -0.71, 0 ];
+
+    Xnew = Xguess - (Jac \ Fun);
+    error = norm(Xnew - Xguess, 2) / norm(Xnew, 2);
+    Xguess = Xnew;
+end</code></pre>
+              <ol>
+                <li><button type="button" data-l="9-12">The four energy balances. At the right answer, all four equal zero.</button></li>
+                <li><button type="button" data-l="14-17">How each equation changes with each unknown, in one matrix called the Jacobian.</button></li>
+                <li><button type="button" data-l="19">Use both to jump to a better guess.</button></li>
+                <li><button type="button" data-l="1,20">Repeat until the answer changes by less than 0.01%.</button></li>
+              </ol>
+            </figure>
+            <h3>The result</h3>
+            <div class="viz-root">
+              <div class="viz-head"><div><h3>Homing in on the heater temperature</h3><p>Each point is one guess. The two methods started from different guesses.</p></div></div>
+              <ul class="legend"><li><i class="sw-dot" style="background:var(--series-1)"></i>Newton’s method</li><li><i class="sw-dot" style="background:var(--series-2)"></i>Fixed-point iteration</li></ul>
+              <div class="chart" id="heat-chart"></div>
+              <div class="viz-foot"><span>Newton’s method overshoots on its first guess, then settles quickly.</span></div>
+            </div>
+            <p><b>How I checked it:</b> both methods land on the same answer, 692 K for the heater and 494 K for the coating. Newton’s method got there in 7 steps and fixed-point iteration took 25.</p>
           </section>
 
           <section id="more" class="reveal">
-            <h2><span class="n">05</span>Other problems I solved</h2>
+            <h2><span class="n">06</span>Other problems from the class</h2>
             <ul>
-              <li><b>Cooling aluminum block:</b> fit an exponential curve to noisy temperature data, got a convection coefficient of 82 W/(m²·K), and predicted 9.5 minutes to cool from 120 °C to 50 °C.</li>
+              <li><b>Cooling aluminum block:</b> fit an exponential curve to temperature data, got a convection coefficient of 82 W/(m²·K), and predicted 9.5 minutes to cool from 120 °C to 50 °C.</li>
               <li><b>Mystery gas in a piston:</b> fit pressure and volume data, got k = 1.125, and matched it to propane (1.126).</li>
-              <li><b>17-member truss:</b> solved for every member force with Gauss elimination, including row swaps when a pivot was zero.</li>
               <li><b>Pipe friction:</b> solved the Colebrook equation by fixed-point iteration and checked it with MATLAB’s built-in solver.</li>
-              <li><b>Heater and coating temperatures:</b> solved four nonlinear radiation and convection equations at once with Newton’s method.</li>
-              <li><b>Periodic signals:</b> wrote a discrete Fourier transform and used it on engine data.</li>
+              <li><b>Engine signal:</b> used a discrete Fourier transform to find the frequencies in engine data.</li>
             </ul>
-          </section>
-
-          <section id="files" class="reveal">
-            <h2><span class="n">06</span>My code</h2>
-            <p>
-              These were graded assignments in a class that’s still being taught, so I don’t post the scripts for download. I’m happy to
-              <a href="mailto:juancorenr4@gmail.com?subject=MATLAB%20code">walk you through the code</a> in an interview or a call.
-            </p>
+            <p class="mnote">The problems and methods come from the course. The scripts and analysis are my work. These are the key parts, trimmed to read easily, so they won’t run on their own. <a href="mailto:juancorenr4@gmail.com?subject=MATLAB%20code">Email me</a> if you’d like to go through one in full.</p>
 
             <a class="next-project" href="syringe.html">
               <div><small>Next project</small><b>20&nbsp;mL Luer-Lock Syringe</b></div>
@@ -216,8 +427,30 @@
 
   <script src="../assets/site.js"></script>
   <script src="../assets/motion.js"></script>
-  <script src="../assets/jump.js"></script>
+  <script src="../assets/code.js"></script>
   <script>
+    const jv = [[0,0.0],[4,38.7],[8,77.3],[12,115.4],[16,152.9],[20,189.5],[24,224.7],[28,258.1],[32,288.8],[36,315.3],[40,336.6],[44,352.2],[48,360.2],[52,358.2],[56,348.5],[60,333.4],[64,310.6],[68,284.3],[72,259.1],[76,237.3],[80,216.8],[84,197.2],[88,180.4],[92,166.8],[96,155.9],[100,147.3],[104,140.4],[108,133.8],[112,126.9],[116,120.6],[120,115.0],[124,110.3],[128,106.2],[132,102.7],[136,99.6],[140,96.9],[144,94.5],[148,92.4],[152,90.3],[156,88.1],[160,85.8],[164,83.8],[168,81.8],[172,80.1],[176,78.5],[180,77.0],[184,75.6],[188,74.3],[192,73.1],[196,72.0],[200,71.0],[204,70.0],[208,69.0],[212,68.2],[216,67.3],[220,66.2],[224,65.1],[228,64.1],[232,63.1],[236,62.2],[240,61.3],[244,60.5],[248,59.7],[252,58.9],[256,58.2],[260,57.6],[264,7.6],[268,7.5],[272,7.5],[276,7.5],[280,7.5],[284,7.5],[288,7.4],[292,7.4],[296,7.4],[300,7.4],[304,7.4],[308,7.4],[312,7.4],[316,7.4],[320,7.4],[324,7.4],[328,7.3],[332,7.3],[336,7.3],[340,7.3],[344,7.3],[348,7.3],[352,7.3],[356,7.3],[360,7.3],[364,7.3],[368,7.3],[372,7.2],[376,7.2],[380,7.2],[384,7.2],[388,7.2],[392,7.2],[396,7.2],[400,7.2],[404,7.2],[406.2,7.2]];
+    lineChart(document.getElementById("jump-chart"), {
+      aria: "Speed over time in my model. It rises to 361 meters per second at 49 seconds, falls to 58 by 260 seconds, then drops to about 7 when the parachute opens.",
+      x: { label: "Time after the jump (s)", min: 0, max: 420, ticks: [0, 60, 120, 180, 240, 300, 360, 420] },
+      y: { label: "Speed (m/s)", min: 0, max: 400, ticks: [0, 100, 200, 300, 400], tipFmt: v => v.toFixed(1) + " m/s" },
+      tooltipTitle: x => typeof x === "number" ? Math.round(x) + " SECONDS" : "REAL TOP SPEED",
+      series: [
+        { id: "m", name: "My model", color: "var(--series-1)", kind: "line", points: jv.map(([x, y]) => ({ x, y })) },
+        { id: "r", name: "Real top speed", color: "var(--series-2)", kind: "line", points: [0, 420].map(x => ({ x, y: 377.1, key: "r" + x })) }
+      ]
+    });
+    const nt = [1307.58, 997.29, 798.65, 709.33, 692.62, 692.10, 692.10], fp = [591.50, 695.79, 668.95, 694.59, 697.36, 685.49, 698.83, 688.22, 693.70, 692.71, 690.89, 693.52, 691.16, 692.56, 692.09, 691.89, 692.38, 691.88, 692.22, 692.07, 692.07, 692.15, 692.05, 692.13, 692.09];
+    lineChart(document.getElementById("heat-chart"), {
+      aria: "Heater temperature at each step. Newton's method starts at 1308 kelvin and settles at 692 in 7 steps. Fixed-point iteration starts at 592 and wobbles around 692 for 25 steps.",
+      x: { label: "Step", min: 0, max: 26, ticks: [1, 5, 10, 15, 20, 25] },
+      y: { label: "Heater temperature (K)", min: 400, max: 1400, ticks: [400, 600, 800, 1000, 1200, 1400], tipFmt: v => v.toFixed(1) + " K" },
+      tooltipTitle: x => "STEP " + x,
+      series: [
+        { id: "f", name: "Fixed-point", color: "var(--series-2)", points: fp.map((y, i) => ({ x: i + 1, y })) },
+        { id: "n", name: "Newton", color: "var(--series-1)", points: nt.map((y, i) => ({ x: i + 1, y })) }
+      ]
+    });
     const ss = [[0.00016,18.4],[0.00028,25.9],[0.00035,31.6],[0.00043,36.3],[0.00051,41.6],[0.00059,47.2],[0.00067,53.2],[0.00079,59.5],[0.00087,66.3],[0.00094,73.3],[0.00106,80.6],[0.00114,88.3],[0.00126,96.3],[0.00138,104.6],[0.00146,113.1],[0.00161,121.9],[0.00173,130.9],[0.00185,140.1],[0.00197,149.4],[0.00209,159.0],[0.00224,168.6],[0.00236,178.0],[0.00248,187.3],[0.00260,196.4],[0.00272,204.8],[0.00283,212.4],[0.00295,219.2],[0.00303,224.9],[0.00311,229.7],[0.00315,233.4],[0.00319,236.4],[0.00327,238.7],[0.00331,240.7],[0.00339,242.2],[0.00346,243.5],[0.00358,244.6],[0.00374,245.5],[0.00402,246.1],[0.00445,246.1],[0.00508,245.7],[0.00579,245.5],[0.00669,245.5],[0.00768,245.5],[0.00858,245.7],[0.00933,246.1],[0.01004,246.6],[0.01079,247.3],[0.01154,247.9],[0.01224,248.4],[0.01287,248.8],[0.01346,249.2],[0.01398,249.5],[0.01441,249.7],[0.01476,249.9],[0.01508,250.3],[0.01543,250.9],[0.01579,251.3],[0.01614,251.7],[0.01654,252.1],[0.01693,252.5],[0.01736,252.9],[0.01783,253.3],[0.01831,253.7],[0.01874,254.0],[0.01921,254.4],[0.01969,254.8],[0.02016,255.1],[0.02063,255.5],[0.02106,255.8],[0.02150,256.2],[0.02197,256.6],[0.02240,256.9],[0.02283,257.3],[0.02327,257.6],[0.02370,257.9],[0.02409,258.2],[0.02453,258.5],[0.02492,258.8],[0.02531,259.1],[0.02567,259.3],[0.02602,259.5],[0.02634,259.6],[0.02665,259.7],[0.02689,259.6],[0.02713,259.5],[0.02728,259.7],[0.02748,259.9],[0.02764,259.9],[0.02776,259.5],[0.02783,258.1],[0.02783,255.0],[0.02780,250.5],[0.02776,246.2],[0.02764,239.3],[0.02748,227.8],[0.02728,216.0],[0.02717,205.9],[0.02701,195.3],[0.02685,181.1],[0.02626,136.1],[0.02571,98.2],[0.02535,74.1],[0.02508,58.2],[0.02488,46.4],[0.02469,36.4],[0.02457,30.7],[0.02449,26.0]];
     const off = [0.002, 0.00531].map(e => ({ x: e, y: 72729.6 * (e - 0.002) + 5.04, key: "o" + e }));
     lineChart(document.getElementById("ss-chart"), {

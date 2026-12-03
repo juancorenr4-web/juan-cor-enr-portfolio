@@ -547,7 +547,7 @@ window.lineChart = lineChart;
     ["trebuchet", "Trebuchet challenge"],
     ["syringe", "Luer-lock syringe"],
     ["timeline", "Engineering timeline"],
-    ["jump-simulation", "Jump simulation"]
+    ["jump-simulation", "MATLAB problems"]
   ];
   const file = (location.pathname.split("/").pop() || "index.html").replace(".html", "") || "index";
   const idx = Math.max(0, sheets.findIndex(s => s[0] === file));
