@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <title>Simulating a Jump from 39 km | Juan Corona Enriquez</title>
+  <meta name="description" content="A MATLAB model of a stratosphere jump, checked against the real one, plus tensile test analysis and a stress solver checked against SolidWorks.">
+  <meta property="og:title" content="Simulating a Jump from 39 km | Juan Corona Enriquez">
+  <link rel="icon" href="../jce-logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/theme.css">
+  <script src="../assets/theme.js"></script>
+  <link rel="stylesheet" href="../assets/motion.css">
+</head>
+
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <p class="hire-bar">Looking for a Summer 2027 engineering internship <a href="mailto:juancorenr4@gmail.com?subject=Summer%202027%20engineering%20internship">Email me</a><a href="../index.html#internship">What I bring</a></p>
+
+  <nav class="nav" aria-label="Main">
+    <div class="wrap">
+      <a class="nav-brand" href="../index.html">
+        <img src="../jce-logo.png" alt="JCE logo" width="38" height="35">
+        <span>Juan Corona Enriquez</span>
+      </a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="../index.html#projects" aria-current="page">Projects</a></li>
+        <li><a href="../timeline.html">Timeline</a></li>
+        <li><a href="../index.html#skills">Skills</a></li>
+        <li><a href="../index.html#experience">Experience</a></li>
+        <li><a href="../index.html#about">About</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+        <li><a class="nav-cta" href="../Resumejce.pdf" target="_blank" rel="noopener">Résumé ↗</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="band">
+    <div class="wrap">
+      <p class="crumbs"><a href="../index.html#projects">Projects</a> / Jump simulation</p>
+      <div class="detail-hero">
+        <p class="eyebrow">Computational Methods · MCEN 3030 · Fall 2026</p>
+        <h1>Simulating a jump from 39 km</h1>
+        <p class="lede">
+          In 2012, Felix Baumgartner jumped from a balloon in the stratosphere and broke the sound barrier on the way down.
+          I wrote a MATLAB model of that fall and checked it against what really happened. It’s the best of a semester of
+          solving engineering problems with code.
+        </p>
+        <ul class="facts">
+          <li>School<b>CU Boulder</b></li>
+          <li>Type<b>My coursework</b></li>
+          <li>Tool<b>MATLAB</b></li>
+          <li>Method<b>Euler’s method, 0.01 s steps</b></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <section class="jump" data-jump aria-label="Jump simulator">
+        <div class="jump-scene" style="view-transition-name: media-jump">
+          <canvas role="img" aria-label="Animated skydiver falling from the stratosphere to the ground"></canvas>
+          <div class="jump-hud"><div class="jump-v"><b data-o="v">0</b> m/s<small data-o="mph">0 mph</small></div><dl><div><dt>Time</dt><dd data-o="t">0:00</dd></div><div><dt>Air density, vs sea level</dt><dd data-o="rho">0%</dd></div><div><dt>Drag on the body</dt><dd data-o="g">0 g</dd></div></dl></div>
+        </div>
+        <div class="jump-bar"><button type="button" class="btn gold" data-act="play" aria-pressed="false">Play</button><input type="range" data-in="t" min="0" max="406" step="0.25" value="0" aria-label="Time in the jump"></div>
+        <div class="jump-set">
+          <label>Exit altitude <output data-v="alt">39.0 km</output><input type="range" data-in="alt" min="4" max="39" step="0.5" value="39"></label>
+          <label>Mass with gear <output data-v="mass">118 kg</output><input type="range" data-in="mass" min="60" max="180" step="2" value="118"></label>
+          <label>Parachute opens at <output data-v="open">4:20</output><input type="range" data-in="open" min="20" max="320" step="2" value="260"></label>
+          <button type="button" class="btn" data-act="real">Back to the real jump</button>
+        </div>
+        <div class="jump-out">
+          <div><span>Top speed</span><b data-r="top"></b><small data-r="when"></small></div>
+          <div><span>Hardest pull</span><b data-r="pull"></b><small data-r="pullnote"></small></div>
+          <div><span>Landing speed</span><b data-r="land"></b><small data-r="landnote"></small></div>
+        </div>
+        <div class="jump-chart"></div>
+      </section>
+      <p class="jump-note">This runs the same equations as my MATLAB script, step for step, in your browser. The picture is an illustration.</p>
+
+      <div class="prose">
+        <aside>
+          <ul class="toc">
+            <li><a href="#model">The model</a></li>
+            <li><a href="#check">Checking it</a></li>
+            <li><a href="#tensile">Reading a tensile test</a></li>
+            <li><a href="#stress">Checking SolidWorks</a></li>
+            <li><a href="#more">Other problems</a></li>
+            <li><a href="#files">My code</a></li>
+          </ul>
+        </aside>
+
+        <article>
+          <section id="model" class="reveal">
+            <h2><span class="n">01</span>The model</h2>
+            <p>
+              An ordinary skydive can treat gravity and air density as constant. From 39 km you can’t. The air up there is about
+              0.4% as dense as at sea level, so there’s almost nothing to slow you down, and then it thickens quickly.
+            </p>
+            <div class="eqs">
+              <p><b>Horizontal</b> m · dv<sub>x</sub>/dt = −c(z,t) · V · (v<sub>x</sub> − wind)</p>
+              <p><b>Vertical</b> m · dv<sub>y</sub>/dt = −m · g(z) − c(z,t) · V · v<sub>y</sub></p>
+              <p><b>Drag term</b> c = ½ · ρ(z) · C<sub>D</sub> · A</p>
+            </div>
+            <ul>
+              <li><b>Air density</b> comes from a table every 5 km, with straight lines in between.</li>
+              <li><b>Gravity</b> gets weaker with height. At the exit it’s about 1.2% lower than at sea level.</li>
+              <li><b>The parachute</b> opens over three seconds, starting 4 minutes 20 seconds into the fall, which I read from the video.</li>
+              <li><b>The solver</b> takes 100 steps per second, updating speed first and then position.</li>
+            </ul>
+            <div class="data-table-wrap"><table class="data">
+              <thead><tr><th>Input</th><th>Free fall</th><th>Parachute open</th></tr></thead>
+              <tbody><tr><td>Drag coefficient</td><td class="num">1.0</td><td class="num">1.6</td></tr><tr><td>Area</td><td class="num">0.70 m²</td><td class="num">25.08 m²</td></tr><tr><td>Mass, wind</td><td class="num" colspan="2">118 kg, 5 m/s</td></tr></tbody>
+            </table></div>
+          </section>
+
+          <section id="check" class="reveal">
+            <h2><span class="n">02</span>Checking it against the real jump</h2>
+            <div class="data-table-wrap"><table class="data">
+              <thead><tr><th>Quantity</th><th>My model</th><th>Real jump</th><th>Difference</th></tr></thead>
+              <tbody>
+                <tr><td>Top speed</td><td class="num">360.5 m/s</td><td class="num">377.1 m/s</td><td class="num">4.4% low</td></tr>
+                <tr><td>Altitude when the parachute opens</td><td class="num">2,161 m</td><td class="num">2,567 m</td><td class="num">406 m low, after falling 36.8 km</td></tr>
+                <tr><td>Time to the ground</td><td class="num">6 min 46 s</td><td class="num">9 min 13 s</td><td class="num">2 min 27 s early</td></tr>
+              </tbody>
+            </table></div>
+            <p>
+              <b>The fall itself is close.</b> One constant drag coefficient can’t capture what happens near the speed of sound, and it still
+              lands within 5% on top speed.
+            </p>
+            <p>
+              <b>The parachute part isn’t.</b> My model comes down too fast under the canopy, at 8.7 m/s by the ground. The real one took
+              much longer, so the drag coefficient and area I picked for the parachute were too small. That’s the first thing I’d fix.
+            </p>
+            <div class="callout"><p><b>Worth noticing:</b> top speed comes only 49 seconds in, at 28 km. After that the air gets thick enough that you slow down for the rest of the fall, even though you’re still dropping.</p></div>
+          </section>
+
+          <section id="tensile" class="reveal">
+            <h2><span class="n">03</span>Reading a tensile test</h2>
+            <p>
+              The class gave us raw readings from a tensile test on an unknown metal bar: time, crosshead position, extensometer and load.
+              I turned them into stress and strain, then pulled the material properties out with a line fit, a 0.2% offset line and numerical integration.
+            </p>
+            <div class="viz-root">
+              <div class="viz-head"><div><h3>Stress and strain</h3><p>107 readings, 4 × 12.5 mm bar, 25.4 mm gauge length</p></div></div>
+              <ul class="legend"><li><i class="sw-dot" style="background:var(--series-1)"></i>Test data</li><li><i class="sw-dot" style="background:var(--series-2)"></i>0.2% offset line</li></ul>
+              <div class="chart" id="ss-chart"></div>
+              <div class="viz-foot"><span>The last readings lean back as the bar breaks and unloads.</span><span>Source: class data, my analysis</span></div>
+            </div>
+            <div class="kpis">
+              <div class="kpi"><b>72.7 GPa</b><span>Elastic modulus, from a line through the first 32 points</span></div>
+              <div class="kpi"><b>246 MPa</b><span>Yield stress, where the offset line crosses</span></div>
+              <div class="kpi"><b>6.14 MJ/m³</b><span>Toughness, the area under the whole curve</span></div>
+              <div class="kpi"><b>90 J</b><span>Energy to break the bar</span></div>
+            </div>
+            <p>A second method, taking the slope between neighboring points, gave 72.9 GPa. Both are close to the textbook 69 GPa for aluminum, so the mystery bar is most likely an aluminum alloy.</p>
+          </section>
+
+          <section id="stress" class="reveal">
+            <h2><span class="n">04</span>Checking SolidWorks with my own solver</h2>
+            <p>
+              I ran a stress simulation in SolidWorks, picked one node and copied its six stress values into a matrix. The principal stresses
+              are that matrix’s eigenvalues, so I found them with my own power-method code and compared.
+            </p>
+            <div class="data-table-wrap"><table class="data">
+              <thead><tr><th>Stress at the node (MPa)</th><th>SolidWorks</th><th>My code</th></tr></thead>
+              <tbody><tr><td>Principal stress 1</td><td class="num">−6.178</td><td class="num">−6.181</td></tr><tr><td>Principal stress 2</td><td class="num">−10.82</td><td class="num">−10.83</td></tr><tr><td>Principal stress 3</td><td class="num">−32.46</td><td class="num">−32.46</td></tr><tr><td>Von Mises stress</td><td class="num">24.30</td><td class="num">24.29</td></tr></tbody>
+            </table></div>
+            <p>They agree to within 0.1%. It’s a good habit: knowing how the software gets its answer makes it easier to notice when it’s wrong.</p>
+          </section>
+
+          <section id="more" class="reveal">
+            <h2><span class="n">05</span>Other problems I solved</h2>
+            <ul>
+              <li><b>Cooling aluminum block:</b> fit an exponential curve to noisy temperature data, got a convection coefficient of 82 W/(m²·K), and predicted 9.5 minutes to cool from 120 °C to 50 °C.</li>
+              <li><b>Mystery gas in a piston:</b> fit pressure and volume data, got k = 1.125, and matched it to propane (1.126).</li>
+              <li><b>17-member truss:</b> solved for every member force with Gauss elimination, including row swaps when a pivot was zero.</li>
+              <li><b>Pipe friction:</b> solved the Colebrook equation by fixed-point iteration and checked it with MATLAB’s built-in solver.</li>
+              <li><b>Heater and coating temperatures:</b> solved four nonlinear radiation and convection equations at once with Newton’s method.</li>
+              <li><b>Periodic signals:</b> wrote a discrete Fourier transform and used it on engine data.</li>
+            </ul>
+          </section>
+
+          <section id="files" class="reveal">
+            <h2><span class="n">06</span>My code</h2>
+            <p>
+              These were graded assignments in a class that’s still being taught, so I don’t post the scripts for download. I’m happy to
+              <a href="mailto:juancorenr4@gmail.com?subject=MATLAB%20code">walk you through the code</a> in an interview or a call.
+            </p>
+
+            <a class="next-project" href="syringe.html">
+              <div><small>Next project</small><b>20&nbsp;mL Luer-Lock Syringe</b></div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </section>
+        </article>
+      </div>
+    </div>
+  </main>
+
+<footer class="footer" style="margin-top:80px">
+    <div class="wrap">
+      <div><strong>Juan Corona Enriquez</strong> · <a href="mailto:juancorenr4@gmail.com">juancorenr4@gmail.com</a> · <a href="tel:+19706973511">(970) 697-3511</a></div>
+      <div><a href="../assets/docs/Juan-Corona-Enriquez-Portfolio.pdf" download>Download portfolio PDF</a> · <span class="mono">© 2026</span></div>
+    </div>
+  </footer>
+
+  <script src="../assets/site.js"></script>
+  <script src="../assets/motion.js"></script>
+  <script src="../assets/jump.js"></script>
+  <script>
+    const ss = [[0.00016,18.4],[0.00028,25.9],[0.00035,31.6],[0.00043,36.3],[0.00051,41.6],[0.00059,47.2],[0.00067,53.2],[0.00079,59.5],[0.00087,66.3],[0.00094,73.3],[0.00106,80.6],[0.00114,88.3],[0.00126,96.3],[0.00138,104.6],[0.00146,113.1],[0.00161,121.9],[0.00173,130.9],[0.00185,140.1],[0.00197,149.4],[0.00209,159.0],[0.00224,168.6],[0.00236,178.0],[0.00248,187.3],[0.00260,196.4],[0.00272,204.8],[0.00283,212.4],[0.00295,219.2],[0.00303,224.9],[0.00311,229.7],[0.00315,233.4],[0.00319,236.4],[0.00327,238.7],[0.00331,240.7],[0.00339,242.2],[0.00346,243.5],[0.00358,244.6],[0.00374,245.5],[0.00402,246.1],[0.00445,246.1],[0.00508,245.7],[0.00579,245.5],[0.00669,245.5],[0.00768,245.5],[0.00858,245.7],[0.00933,246.1],[0.01004,246.6],[0.01079,247.3],[0.01154,247.9],[0.01224,248.4],[0.01287,248.8],[0.01346,249.2],[0.01398,249.5],[0.01441,249.7],[0.01476,249.9],[0.01508,250.3],[0.01543,250.9],[0.01579,251.3],[0.01614,251.7],[0.01654,252.1],[0.01693,252.5],[0.01736,252.9],[0.01783,253.3],[0.01831,253.7],[0.01874,254.0],[0.01921,254.4],[0.01969,254.8],[0.02016,255.1],[0.02063,255.5],[0.02106,255.8],[0.02150,256.2],[0.02197,256.6],[0.02240,256.9],[0.02283,257.3],[0.02327,257.6],[0.02370,257.9],[0.02409,258.2],[0.02453,258.5],[0.02492,258.8],[0.02531,259.1],[0.02567,259.3],[0.02602,259.5],[0.02634,259.6],[0.02665,259.7],[0.02689,259.6],[0.02713,259.5],[0.02728,259.7],[0.02748,259.9],[0.02764,259.9],[0.02776,259.5],[0.02783,258.1],[0.02783,255.0],[0.02780,250.5],[0.02776,246.2],[0.02764,239.3],[0.02748,227.8],[0.02728,216.0],[0.02717,205.9],[0.02701,195.3],[0.02685,181.1],[0.02626,136.1],[0.02571,98.2],[0.02535,74.1],[0.02508,58.2],[0.02488,46.4],[0.02469,36.4],[0.02457,30.7],[0.02449,26.0]];
+    const off = [0.002, 0.00531].map(e => ({ x: e, y: 72729.6 * (e - 0.002) + 5.04, key: "o" + e }));
+    lineChart(document.getElementById("ss-chart"), {
+      aria: "Stress versus strain. Stress rises in a straight line to about 245 megapascals at 0.35 percent strain, stays nearly flat to 2.8 percent, then drops as the bar breaks.",
+      x: { label: "Strain from the extensometer (%)", min: 0, max: 0.03, ticks: [0, 0.005, 0.01, 0.015, 0.02, 0.025, 0.03], fmt: v => (v * 100).toFixed(1) },
+      y: { label: "Stress (MPa)", min: 0, max: 300, ticks: [0, 50, 100, 150, 200, 250, 300], tipFmt: v => v.toFixed(1) + " MPa" },
+      tooltipTitle: x => typeof x === "number" ? (x * 100).toFixed(2) + "% STRAIN" : "0.2% OFFSET LINE",
+      series: [
+        { id: "d", name: "Test data", color: "var(--series-1)", kind: "line", points: ss.map(([x, y]) => ({ x, y })) },
+        { id: "o", name: "Offset line", color: "var(--series-2)", kind: "line", points: off }
+      ]
+    });
+  </script>
+</body>
+</html>

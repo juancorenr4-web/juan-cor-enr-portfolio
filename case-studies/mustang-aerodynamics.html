@@ -50,7 +50,7 @@
         <p class="eyebrow">Fluid Mechanics · MCEN 3021 · Fall 2026</p>
         <h1>Has the Mustang gotten more aerodynamic in 60 years?</h1>
         <p class="lede">
-          We modeled a 1965 Mustang Fastback and a 2022 Mustang GT in SolidWorks, 3D printed scale models, and measured
+          We prepared scale models of a 1965 Mustang Fastback and a 2022 Mustang GT in SolidWorks, 3D printed them, and measured
           their drag in a low-speed wind tunnel from 20 to 120&nbsp;mph. Then we ran the same cases in SolidWorks Flow
           Simulation to compare physical and computational results.
         </p>
@@ -60,7 +60,7 @@
           <li>Methods<b>Wind tunnel · CFD</b></li>
           <li>Tools<b>SolidWorks · Flow Simulation · Excel</b></li>
         </ul>
-        <div class="doc-actions"><a class="btn ghost" href="../assets/docs/mustang-wind-tunnel-report.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15l3 3 3-3"/></svg> Read the full report <small>PDF · 0.6 MB</small></a></div>
+        <div class="doc-actions"><a class="btn ghost" href="../assets/docs/mustang-wind-tunnel-report.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15l3 3 3-3"/></svg> Read the full report <small>PDF · 0.6 MB</small></a><a class="btn ghost" href="#files">See all 2 files</a></div>
       </div>
     </div>
   </header>
@@ -96,9 +96,9 @@
             <button type="button" data-car="auto" aria-pressed="true">Morph</button>
           </div>
           <div class="car-label" data-car-label></div>
-          <span class="car-source">80,000 points per car · from our SolidWorks models</span>
+          <span class="car-source">80,000 points per car · from the SolidWorks models we tested</span>
         </div>
-        <figcaption>Cars: our SolidWorks models. Airflow: a simplified 2D simulation around each car’s centerline, made to illustrate the flow. It isn’t our wind-tunnel or SolidWorks Flow Simulation data, which is in the results below.</figcaption>
+        <figcaption>Cars: the SolidWorks models we tested. Airflow: a simplified 2D simulation around each car’s centerline, made to illustrate the flow. It isn’t our wind-tunnel or SolidWorks Flow Simulation data, which is in the results below.</figcaption>
       </figure>
 
       <div class="stats reveal" aria-label="Key results" style="margin-top:24px">
@@ -116,6 +116,7 @@
             <li><a href="#results">Results</a></li>
             <li><a href="#fullsize">Full-size comparison</a></li>
             <li><a href="#takeaways">Takeaways</a></li>
+            <li><a href="#files">Project files</a></li>
           </ul>
         </aside>
 
@@ -132,7 +133,7 @@
           <section id="method" class="reveal">
             <h2><span class="n">02</span>Method</h2>
             <ul>
-              <li><b>Models:</b> both cars modeled in SolidWorks at the same scale (about 0.54&nbsp;ft long) and 3D printed.</li>
+              <li><b>Models:</b> both cars prepared in SolidWorks at the same scale (about 0.54&nbsp;ft long) and 3D printed.</li>
               <li><b>Wind tunnel:</b> AEROLAB low-speed tunnel, 0° angle of attack, force balance zeroed at 0&nbsp;mph. Speed stepped in 10&nbsp;mph increments from 20 to 120&nbsp;mph, averaging <b>100 axial-force readings</b> at each speed.</li>
               <li><b>Simulation:</b> SolidWorks Flow Simulation at the same speeds, with identical mesh settings for both cars and the global Z-force goal used for drag.</li>
               <li><b>Conditions:</b> 48&nbsp;°F and 12.41&nbsp;psia in the lab (Colorado altitude), giving an air density of 0.002051&nbsp;slug/ft³ from the ideal-gas law.</li>
@@ -225,8 +226,15 @@
               <li><b>Know your instrument’s limits:</b> at 20&nbsp;mph the drag force was only about 0.02&nbsp;lbf, so even averaging 100 readings couldn’t remove vibration noise. Those points are visibly off.</li>
               <li><b>Next time:</b> run repeat trials to check run-to-run variation, and verify model alignment in the tunnel.</li>
             </ul>
+          </section>
 
-            <div class="doc-callout"><div><b>Read the full lab report</b><span>The original document, as submitted.</span></div><a class="btn gold" href="../assets/docs/mustang-wind-tunnel-report.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15l3 3 3-3"/></svg> Open PDF</a></div>
+          <section id="files" class="reveal">
+            <h2><span class="n">06</span>Project files</h2>
+            <p>The report we turned in and the numbers behind the charts.</p>
+            <ul class="files">
+                <li><a href="../assets/docs/mustang-wind-tunnel-report.pdf" target="_blank" rel="noopener"><b>Full lab report</b><span>Methods, equations, results and references</span><small>6 pages · 562 KB</small><i>Open</i></a></li>
+                <li><a href="../assets/docs/mustang-test-data.xlsx" download><b>Test data</b><span>Every wind-tunnel and simulation point, with the drag calculations</span><small>Excel · 36 KB</small><i>Download</i></a></li>
+            </ul>
 
             <a class="next-project" href="carburizing.html">
               <div><small>Next project</small><b>Carburizing response of steel at 1500&nbsp;°F</b></div>

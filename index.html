@@ -140,10 +140,9 @@
       <section class="section" id="projects" aria-labelledby="projects-title">
         <div class="section-head reveal">
           <div>
-            <span class="section-num">01 / PROJECTS</span>
-            <h2 id="projects-title">Selected work</h2>
+            <h2 id="projects-title">Projects</h2>
           </div>
-          <p>Each project goes from the problem to the design, the build, and the measured results.</p>
+          <p>Each one goes from the problem to the work and the results. Original files are at the bottom of the project pages.</p>
         </div>
 
         <div class="projects">
@@ -182,7 +181,7 @@
             <div class="project-body">
               <p class="project-meta">Fluid Mechanics · CU Boulder · Fall 2026</p>
               <h3>1965 vs 2022 Mustang: drag study</h3>
-              <p>Scale models modeled in SolidWorks, 3D printed and tested from 20 to 120&nbsp;mph, then checked against SolidWorks Flow Simulation.</p>
+              <p>Scale models prepared in SolidWorks, 3D printed and tested from 20 to 120&nbsp;mph, then checked against SolidWorks Flow Simulation.</p>
               <ul class="metrics">
                 <li><b>5.6%</b> lower C<sub>D</sub> (tunnel)</li>
                 <li><b>8.3%</b> lower C<sub>D</sub> (CFD)</li>
@@ -203,6 +202,24 @@
               <ul class="metrics">
                 <li><b>31 → 60</b> HRC at center</li>
                 <li><b>ASTM E384</b> compliant</li>
+              </ul>
+              <span class="read-more">Read the case study <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </div>
+          </a>
+
+          <a class="project-card featured reveal" href="case-studies/jump-simulation.html">
+            <div class="project-media" style="view-transition-name: media-jump">
+              <img src="assets/img/jump-space.jpg" alt="Simulated skydiver falling head first 28 km above a curved Earth" width="1590" height="795" loading="lazy">
+              <span class="tag">Interactive simulation</span>
+            </div>
+            <div class="project-body">
+              <p class="project-meta">Computational Methods · CU Boulder · Fall 2026</p>
+              <h3>Simulating a jump from 39&nbsp;km</h3>
+              <p>A MATLAB model of the 2012 stratosphere jump, checked against what really happened. The page also has a tensile test I analyzed and a stress solver I checked against SolidWorks.</p>
+              <ul class="metrics">
+                <li><b>361&nbsp;m/s</b> predicted</li>
+                <li><b>377&nbsp;m/s</b> real</li>
+                <li><b>MATLAB</b></li>
               </ul>
               <span class="read-more">Read the case study <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
             </div>
@@ -256,8 +273,7 @@
       <section class="section" id="skills" aria-labelledby="skills-title">
         <div class="section-head reveal">
           <div>
-            <span class="section-num">02 / SKILLS</span>
-            <h2 id="skills-title">Toolbox</h2>
+            <h2 id="skills-title">Skills</h2>
           </div>
           <p>Tools and methods I’ve used on the projects above.</p>
         </div>
@@ -278,8 +294,8 @@
                 <tr><td><span class="balloon">8</span></td><td><b>Iterative prototyping</b></td><td>Build, test, revise; functional testing</td><td class="bom-used"><a class="bom-tag" href="case-studies/claw-machine.html">Claw</a> <a class="bom-tag" href="case-studies/trebuchet.html">Trebuchet</a></td></tr>
                 <tr><td><span class="balloon">9</span></td><td><b>Physics-based analysis</b></td><td>Physics-based design analysis; drag and Reynolds-number calculations</td><td class="bom-used"><a class="bom-tag" href="case-studies/trebuchet.html">Trebuchet</a> <a class="bom-tag" href="case-studies/mustang-aerodynamics.html">Mustang</a></td></tr>
                 <tr><td><span class="balloon">10</span></td><td><b>Technical writing</b></td><td>Lab reports, design reports, posters</td><td class="bom-used"><a class="bom-tag" href="case-studies/claw-machine.html">Claw</a> <a class="bom-tag" href="case-studies/mustang-aerodynamics.html">Mustang</a> <a class="bom-tag" href="case-studies/carburizing.html">Carburizing</a></td></tr>
-                <tr><td><span class="balloon">11</span></td><td><b>Programming</b></td><td>C++, HTML, CSS, JavaScript</td><td class="bom-used"><span class="bom-none">—</span></td></tr>
-                <tr><td><span class="balloon">12</span></td><td><b>MATLAB &amp; Excel</b></td><td>Engineering calculations, numerical methods, data analysis and plotting</td><td class="bom-used"><a class="bom-tag" href="case-studies/mustang-aerodynamics.html">Mustang</a></td></tr>                <tr><td><span class="balloon">13</span></td><td><b>Languages</b></td><td>Spanish (native), English</td><td class="bom-used"><span class="bom-none">—</span></td></tr>
+                <tr><td><span class="balloon">11</span></td><td><b>Programming</b></td><td>MATLAB, C++, HTML, CSS, JavaScript</td><td class="bom-used"><a class="bom-tag" href="case-studies/claw-machine.html#design">This site’s claw game</a></td></tr>
+                <tr><td><span class="balloon">12</span></td><td><b>MATLAB &amp; Excel</b></td><td>Engineering calculations, numerical methods, data analysis and plotting</td><td class="bom-used"><a class="bom-tag" href="case-studies/jump-simulation.html">Jump simulation</a> <a class="bom-tag" href="case-studies/mustang-aerodynamics.html">Mustang</a></td></tr>                <tr><td><span class="balloon">13</span></td><td><b>Languages</b></td><td>Spanish (native), English</td><td class="bom-used"><span class="bom-none">—</span></td></tr>
               </tbody>
             </table>
           </div>
@@ -296,15 +312,14 @@
       <section class="section" id="experience" aria-labelledby="exp-title">
         <div class="section-head reveal">
           <div>
-            <span class="section-num">03 / EXPERIENCE</span>
-            <h2 id="exp-title">Experience &amp; activities</h2>
+            <h2 id="exp-title">Experience</h2>
           </div>
-          <p>Work that taught me precision, procedure and teamwork.</p>
+          <p>The hospital job has run alongside my whole degree.</p>
         </div>
 
         <div class="in-order reveal">
 
-          <p>I’ve worked at the hospital the whole way through my degree. Here’s how it all overlaps.</p>
+          <p>Here’s how work, school and projects overlap.</p>
 
           <a class="btn" href="timeline.html">Open the full timeline</a>
 
@@ -314,6 +329,11 @@
 
         <ol class="timeline">
           <li class="reveal" data-rev="D">
+            <span class="when">EXPECTED MAY 2028</span>
+            <h3>B.S. Mechanical Engineering</h3>
+            <p class="where">University of Colorado Boulder · CMU / CU Boulder Engineering Partnership Program</p>
+          </li>
+          <li class="reveal" data-rev="C">
             <span class="when">JUN 2022 – PRESENT</span>
             <h3>Certified Pharmacy Technician</h3>
             <p class="where">Intermountain Health St. Mary’s Hospital · Grand Junction, CO</p>
@@ -323,11 +343,6 @@
               <li>Coordinate procurement, ordering and inventory across several pharmacy technology systems.</li>
               <li>Train new technicians on equipment, workflows and department procedures.</li>
             </ul>
-          </li>
-          <li class="reveal" data-rev="C">
-            <span class="when">EXPECTED MAY 2028</span>
-            <h3>B.S. Mechanical Engineering</h3>
-            <p class="where">University of Colorado Boulder · CMU / CU Boulder Engineering Partnership Program</p>
           </li>
           <li class="reveal" data-rev="B">
             <span class="when">OCT 2026</span>
@@ -376,7 +391,6 @@
         <div class="band contact-band reveal">
           <div class="contact">
             <div>
-              <span class="section-num" style="color:var(--gold)">04 / CONTACT</span>
               <h2 id="contact-title">Let’s build what’s next.</h2>
               <p>I’m looking for a Summer 2027 engineering internship, and I’m open to any field where I can do hands-on work. The fastest way to reach me is email or phone.</p>
               <p style="font-size:14px;color:#a8a291">References available on request.</p>
@@ -396,7 +410,7 @@
               </a>
               <a href="assets/docs/Juan-Corona-Enriquez-Portfolio.pdf" download>
                 <svg class="icon" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
-                <div><small>Download</small><span>Portfolio summary (PDF, 7 pages)</span></div>
+                <div><small>Download</small><span>Portfolio summary (PDF, 8 pages)</span></div>
               </a>
               <a href="connect.html">
                 <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v7h-7M17 21v-4"/></svg>
