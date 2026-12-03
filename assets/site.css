@@ -2006,3 +2006,21 @@ table.data td.num { font-variant-numeric: tabular-nums; }
 @media (min-width: 861px) { .title-sheet { width: calc(100% - 56px); } }
 .project-media .tag { left: 26px; top: 16px; }
 .bom-head { flex-wrap: wrap; gap: 4px 16px; padding: 10px 24px; }
+
+/* keep clip labels clear of the corner bolts */
+.project-card .clip figcaption { left: 26px; bottom: 14px; }
+
+/* phones: the stacked trebuchet card needs an explicit clip height */
+@media (max-width: 860px) {
+  .project-card.featured .clip-pair { flex: none; width: 100%; min-height: 0; aspect-ratio: 4 / 3.4; }
+}
+/* let the footer title block shrink on narrow screens */
+.ts-cell { min-width: 0; }
+@media (max-width: 860px) {
+  .title-sheet { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ts-cell b { white-space: normal; overflow-wrap: anywhere; }
+}
+/* case studies: wide tables scroll inside their box instead of stretching the page */
+.prose article { min-width: 0; }
+@media (max-width: 900px) { .prose { grid-template-columns: minmax(0, 1fr); } }
+.project-card .clip-toggle { right: 26px; top: 20px; }
