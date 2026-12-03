@@ -62,8 +62,26 @@
 
   <main id="main">
     <div class="wrap">
-      <figure class="viz-stage" style="margin-left:0;margin-right:0;view-transition-name: media-mustang">
-        <div class="car-viz" data-mustang-viz data-base="../assets/models/" data-interactive role="img" aria-label="Interactive point cloud of the 1965 Mustang Fastback and 2022 Mustang GT models, sampled from our SolidWorks part files, with airflow lines">
+      <figure class="viz-stage" data-views style="margin-left:0;margin-right:0;view-transition-name: media-mustang">
+        <div class="view-tabs" role="group" aria-label="Choose view">
+          <button type="button" data-view-btn="flow" aria-pressed="true">Airflow</button>
+          <button type="button" data-view-btn="points" aria-pressed="false">3D points</button>
+        </div>
+        <div class="car-flow" data-view="flow" data-car-flow data-base="../assets/" role="img" aria-label="Side view of the Mustang models with simulated airflow: color shows vorticity around the car and pressure on it, and moving dashes follow the air">
+          <img data-fallback src="../assets/img/mustang-flow.jpg" alt="" width="1600" height="700">
+          <canvas></canvas>
+          <div class="viz-controls" role="group" aria-label="Choose model">
+            <button type="button" data-car="1965" aria-pressed="false">1965</button>
+            <button type="button" data-car="2022" aria-pressed="false">2022</button>
+            <button type="button" data-car="auto" aria-pressed="true">Morph</button>
+          </div>
+          <div class="car-label" data-car-label></div>
+          <div class="flow-keys" aria-hidden="true">
+            <div><span>Pressure on the car</span><i class="key-cp"></i><small><b>low</b><b>high</b></small></div>
+            <div><span>Vorticity in the air</span><i class="key-vort"></i><small><b>low</b><b>high</b></small></div>
+          </div>
+        </div>
+        <div class="car-viz" data-view="points" hidden data-mustang-viz data-base="../assets/models/" data-interactive role="img" aria-label="Interactive point cloud of the 1965 Mustang Fastback and 2022 Mustang GT models, sampled from our SolidWorks part files, with airflow lines">
           <img data-fallback src="../assets/img/mustang-2022-cloud.png" alt="" width="1200" height="380">
           <canvas></canvas>
           <span class="viz-hint">Drag to rotate</span>
@@ -75,7 +93,7 @@
           <div class="car-label" data-car-label></div>
           <span class="car-source">80,000 points per car · from our SolidWorks models</span>
         </div>
-        <figcaption>The actual scale models we designed in SolidWorks and 3D printed, rendered from the part files’ display mesh.</figcaption>
+        <figcaption>Cars: our SolidWorks models. Airflow: a simplified 2D simulation around each car’s centerline, made to illustrate the flow. It isn’t our wind-tunnel or SolidWorks Flow Simulation data, which is in the results below.</figcaption>
       </figure>
 
       <div class="stats reveal" aria-label="Key results" style="margin-top:24px">
@@ -224,6 +242,7 @@
 
   <script src="../assets/site.js"></script>
   <script src="../assets/mustang-viz.js" defer></script>
+  <script src="../assets/car-flow.js" defer></script>
   <script>
     // Team data: [speed mph, Reynolds number, drag coefficient]
     const data = {

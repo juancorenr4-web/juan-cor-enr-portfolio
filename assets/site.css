@@ -2046,3 +2046,25 @@ table.data td.num { font-variant-numeric: tabular-nums; }
 .project-card.featured .syr-card { background: radial-gradient(ellipse at 50% 45%, #2a2214 0%, transparent 65%), #0b0b0b; }
 .project-card.featured .syr-card img { object-fit: contain; }
 ::view-transition-group(media-syringe) { animation-duration: .5s; }
+
+/* ---------- Mustang airflow view ---------- */
+.car-flow { position: relative; width: 100%; height: 100%; overflow: hidden; background: #040916; }
+.car-flow canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.car-flow [data-fallback] { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.project-card:hover .car-flow img { transform: none; }
+.car-flow .car-label { text-shadow: 0 1px 6px #000, 0 0 2px #000; }
+.car-flow .car-label span { color: #c6cedb; }
+.car-flow.morphing .car-label { opacity: 0; }
+.viz-stage .car-flow { aspect-ratio: 16 / 7.4; height: auto; }
+.view-tabs { position: absolute; top: 14px; left: 14px; z-index: 4; display: inline-flex; overflow: hidden; border: 1px solid #dfb45d55; border-radius: 8px; background: #0b0b0bcc; }
+.view-tabs button { padding: 7px 12px; border: 0; background: transparent; color: #cfc9b9; font: 600 12.5px var(--sans); cursor: pointer; }
+.view-tabs button[aria-pressed="true"] { background: var(--gold); color: var(--black); }
+[data-views] .viz-hint { top: 58px; }
+.flow-keys { position: absolute; right: 16px; bottom: 14px; z-index: 2; display: flex; gap: 18px; color: #d6dde8; font: 500 10.5px var(--mono); pointer-events: none; text-shadow: 0 1px 5px #000; }
+.flow-keys div { width: 150px; }
+.flow-keys i { display: block; height: 7px; margin: 4px 0 2px; border-radius: 2px; }
+.flow-keys small { display: flex; justify-content: space-between; font-size: 9.5px; } .flow-keys b { font-weight: 500; }
+.key-cp { background: linear-gradient(90deg, #3d85e0, #ededed 50%, #ff7829); }
+.key-vort { background: linear-gradient(90deg, #040916, #08296b 16%, #0099cc 30%, #29bf8f 42%, #f7c91f 58%, #f24014 85%); }
+@media (max-width: 700px) { .viz-stage .car-flow { aspect-ratio: 4 / 4.2; } .flow-keys { left: 16px; right: 16px; bottom: 78px; } .flow-keys div { flex: 1; width: auto; } }
+.flow-note { top: 22px; right: 34px; bottom: auto; color: #b9c4d6; text-shadow: 0 1px 4px #000; }

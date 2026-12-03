@@ -135,11 +135,11 @@
 
           <a class="project-card reveal" href="case-studies/mustang-aerodynamics.html">
             <div class="project-media" style="view-transition-name: media-mustang">
-              <div class="car-viz" data-mustang-viz data-base="assets/models/" aria-label="Animated point cloud of the 1965 and 2022 Mustang models from the team's SolidWorks files, morphing between the two cars with airflow lines" role="img">
-                <img data-fallback src="assets/img/mustang-2022-cloud.png" alt="" width="1200" height="380" loading="lazy">
+              <div class="car-flow" data-car-flow data-compact data-base="assets/" role="img" aria-label="Animated side view of the 1965 and 2022 Mustang models with simulated airflow, morphing from one car to the other">
+                <img data-fallback src="assets/img/mustang-flow.jpg" alt="" width="1600" height="700" loading="lazy">
                 <canvas></canvas>
                 <div class="car-label" data-car-label></div>
-                <span class="car-source">From our SolidWorks models</span>
+                <span class="car-source flow-note">Illustrative 2D airflow</span>
               </div>
               <span class="tag">Wind tunnel + CFD</span>
             </div>
@@ -359,6 +359,6 @@
   </footer>
 
   <script src="assets/site.js"></script>
-  <script src="assets/mustang-viz.js" defer></script>
+  <script src="assets/car-flow.js" defer></script>
 </body>
 </html>
