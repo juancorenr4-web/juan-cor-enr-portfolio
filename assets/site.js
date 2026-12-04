@@ -668,3 +668,25 @@ document.querySelectorAll("[data-picker]").forEach(root => {
   dlg.addEventListener("keydown", e => { if (group.length > 1 && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { e.preventDefault(); show(at + (e.key === "ArrowRight" ? 1 : -1)); } });
   dlg.addEventListener("close", () => { turn++; body.replaceChildren(); document.documentElement.style.overflow = ""; });
 })();
+
+// Skills tool board: pick a project and only the tools it used stay on their hooks.
+// The project list comes from the links on the tags, so the two can't disagree.
+document.querySelectorAll("[data-board]").forEach(root => {
+  const tools = [...root.querySelectorAll(".pegs li:not(.peg-open)")], open = root.querySelector(".peg-open"), projects = new Map();
+  const links = li => [...li.querySelectorAll(".slot-used a")].map(a => a.getAttribute("href"));
+  tools.forEach(li => li.querySelectorAll(".slot-used a").forEach(a => projects.set(a.getAttribute("href"), a.textContent)));
+  const bar = document.createElement("div"), say = document.createElement("p");
+  bar.className = "board-pick"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Show the tools used on");
+  say.className = "board-say"; say.setAttribute("role", "status");
+  function pick(href) {
+    let n = 0;
+    tools.forEach(li => { const used = !!href && links(li).includes(href); n += used; li.classList.toggle("on", used); li.classList.toggle("off", !!href && !used); });
+    open.classList.toggle("off", !!href);
+    bar.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.value === href)));
+    if (!href) { say.textContent = `All ${tools.length} tools are on the board.`; return; }
+    const a = document.createElement("a"); a.href = href; a.textContent = "Open the project";
+    say.replaceChildren(`${projects.get(href)}: ${n} ${n === 1 ? "tool" : "tools"}. `, a);
+  }
+  [["", "All tools"], ...projects].forEach(([href, name]) => { const b = document.createElement("button"); b.type = "button"; b.value = href; b.textContent = name; b.addEventListener("click", () => pick(href)); bar.append(b); });
+  root.classList.add("ready"); root.prepend(bar, say); pick("");
+});

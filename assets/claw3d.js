@@ -1,7 +1,8 @@
 /* Playable 3D claw machine (WebGL2, no dependencies). Units: 1 = 100 mm.
    From the team's files: claw parts (arms, rods, plates, shaft) are the meshes in Claw Assembly.SLDASM and move on
    their measured pivots; 600 mm frame of 20 mm extrusion; CoreXY string routing and equations; 50 mm crank pulleys;
-   4.1 s down / 4.3 s up; air cylinder closed by hand pumping (4-6 pumps), opened by a rubber band.
+   4.1 s down / 4.3 s up; a LEGO air cylinder pushes out to close the claw (4-6 pumps) and a rubber
+   band opens it. Cylinder mounting, hose route, pump and valve follow the manual's photos (steps 3.6 and 3.8).
    Simplified: prizes collide as spheres, and grip strength per pump is an estimate, not a measurement. */
 (() => {
   // the take-apart view at the top of the page: same machine, same parts, pulled apart into labelled sections
@@ -39,7 +40,7 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, rad = d => d * Math.PI / 180;
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  const len = a => Math.hypot(a[0], a[1], a[2]), norm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  const lerp3 = (a, b, t) => add(a, mul(sub(b, a), t)), len = a => Math.hypot(a[0], a[1], a[2]), norm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
   const M4 = {
     id: () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
     mul(a, b) { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; },
@@ -176,8 +177,8 @@
       const e = world.vert([CUP.x, CUP.y, 3], u), f = world.vert(P(R + o, a0, CUP.y), u), g = world.vert(P(R + o, a1, CUP.y), u); world.tri(e, f, g); } }
   // crank mounts and axles, front panel
   for (const s of [-1, 1]) { world.mat(COL.print, .35, 8).box(s * 2.81, .2, CZ, .3, .4, .62).box(s * 2.81, CY, CZ, .28, .36, .36, .08); world.mat(COL.steel, .8, 0).at(M4.chain(M4.t(s * 2.95, CY, CZ), M4.rz(Math.PI / 2))).cyl(.07, 1.0).at(); }
-  world.mat(COL.print, .4, 8).box(.15, -.47, 3.03, .26, .44, .07, .03).box(1.75, -.42, 3.03, .95, .36, .07, .04);
-  world.mat("#8e9299", .5, 0).box(1.75, -.72, 3.07, .62, .12, .13);
+  world.mat(COL.print, .4, 8).box(.15, -.47, 3.03, .26, .44, .07, .03).box(1.85, -.47, 3.035, 1, .15, .07, .03).box(1.85, -.58, 3.14, .64, .26, .24, .03);
+  world.mat("#3a7fd0", .35, 8).box(1.85, -.2, 3.025, 1, .3, .05, .02).mat("#ffffff", .2, 0).box(1.44, -.2, 3.052, .016, .17, .006, .002);
   const gWorld = world.done();
 
   // plexiglass: side panels and lid (lid is hidden in the string view)
@@ -196,7 +197,17 @@
   const gClamp = new Mesh().mat(COL.red, .28, 8).box(0, 0, 0, .09, .13, .13, .02).mat("#111114", .7, 0).at(M4.chain(M4.t(-.06, 0, 0), M4.rz(Math.PI / 2))).cyl(.05, .05, 18).at().done();
   const gEye = new Mesh().mat(COL.steel, .85, 0).at(M4.rx(Math.PI / 2)).torus(.115, .025, 26, 10).mat("#2f7fd0", .3, 8).at(M4.rx(Math.PI / 2)).cyl(.1, .05, 22).at().done();
   const gSwitch = new Mesh().mat(COL.steel, .85).at(M4.t(0, 0, .12)).cyl(.03, .02).at(M4.chain(M4.rx(Math.PI / 2), M4.t(0, .12, 0))).cyl(.028, .24, 14).at().done();
-  const gPump = new Mesh().mat("#e8c33a", .5).at(M4.chain(M4.rx(Math.PI / 2))).cyl(.05, .34, 16).mat("#b23a2a", .4).at(M4.t(0, 0, .17)).box(0, 0, 0, .2, .2, .05, .02).at().done();
+  // air system: the LEGO hand pump and valve in their holster on the base, and the cylinder pinned between the shaft's collar and the claw's upper block
+  const YEL = "#f2c318", PX = 1.65, PZ = 3.17, VX = 2.04, CYL = { y: .94, z: -.3, collar: 1.13 };
+  const turnZ = (m, x, y, z, r, h, n = 18) => m.at(M4.chain(M4.t(x, y, z), M4.rx(Math.PI / 2))).cyl(r, h, n, .006).at(), turnX = (m, x, y, z, r, h, n = 14) => m.at(M4.chain(M4.t(x, y, z), M4.rz(Math.PI / 2))).cyl(r, h, n, .004).at();
+  const gPumpBody = (() => { const m = new Mesh().mat(COL.print, .4, 8).at(M4.t(PX, -.42, PZ)).cyl(.1, .12).mat(YEL, .6, 0).at(M4.t(PX, -.34, PZ)).cyl(.078, .1).mat("#111114", .6, 0).at(M4.t(PX, -.24, PZ)).cyl(.082, .12).at(); m.mat(YEL, .6, 0); turnZ(m, PX, -.24, PZ + .08, .018, .02); turnZ(m, PX, -.62, PZ + .1, .035, .06); m.mat("#8e9299", .5, 0).box(VX, -.42, PZ, .24, .13, .15, .015); turnZ(m, VX - .06, -.52, PZ + .1, .028, .07); turnZ(m, VX + .06, -.52, PZ + .1, .028, .07); return m.done(); })();
+  const gPumpRod = new Mesh().mat("#111114", .6, 0).at(M4.t(PX, -.03, PZ)).cyl(.04, .36).at(M4.t(PX, .16, PZ)).cyl(.088, .12).at().done();
+  const gLever = new Mesh().mat("#111114", .5, 0).box(0, .09, 0, .045, .2, .05, .01).box(0, .22, 0, .075, .2, .12, .02).done();
+  // cylinder body: origin at its top pin, hanging down; the two air ports point sideways
+  const gCyl = (() => { const m = new Mesh().mat(YEL, .65, 0).box(0, 0, 0, .15, .085, .165, .015).at(M4.t(0, -.165, 0)).cyl(.08, .33, 30).mat("#111114", .65, 0).at(M4.t(0, -.375, 0)).cyl(.083, .09, 30).at(); m.mat(YEL, .6, 0); turnX(m, -.105, 0, 0, .026, .08); turnX(m, -.105, -.375, 0, .026, .08); m.mat("#2767c4", .5, 0); turnZ(m, 0, 0, .1, .032, .1); turnZ(m, 0, 0, -.085, .03, .012); return m.done(); })();
+  // rod, its eye and the axle with grey bushes that pins it to the block: origin at the axle
+  const gCylRod = (() => { const m = new Mesh().mat(COL.steel, .85, 0).at(M4.t(0, .2, 0)).cyl(.026, .38, 16).at(); m.mat("#111114", .6, 0).box(0, .03, 0, .06, .07, .07, .012); turnZ(m, 0, 0, 0, .044, .075); turnZ(m, 0, 0, .04, .022, .26); m.mat("#a3a7ad", .5, 0); turnZ(m, 0, 0, .066, .046, .05); turnZ(m, 0, 0, -.064, .046, .05); return m.done(); })();
+  const gTie = new Mesh().mat(COL.steel, .85, 0).at(M4.rx(Math.PI / 2)).torus(.1, .02, 26, 10).at().done();
   const gPin = new Mesh().mat("#3b3b41", .6).at(M4.rx(Math.PI / 2)).cyl(.029, .2, 14).at().done();
   const gBand = new Mesh().mat("#f0c419", .25).at(M4.rz(Math.PI / 2)).cyl(.014, 1, 8, .001).at().done();
 
@@ -227,7 +238,7 @@
 
   // linkage, measured from the parts: pivots on the block, plate and rod, and the arm's two holes
   const LK = { ux: .2664, px: .1543, rod: .3662, arm: .5379, a0: Math.atan2(.1172, .525), open: rad(15.4), shut: rad(-1.2), top: 1.40 };
-  function linkage(phi) { const a = LK.a0 + phi, hx = LK.ux + LK.arm * Math.sin(a), dx = Math.min(hx - LK.px, LK.rod - 1e-4), dy = Math.sqrt(LK.rod ** 2 - dx ** 2), h = LK.arm * Math.cos(a) + dy; return { h, hx, hy: dy }; }       // h: block pivots above the plate pins
+  function linkage(phi) { const a = LK.a0 + phi, hx = LK.ux + LK.arm * Math.sin(a), dx = Math.min(hx - LK.px, LK.rod - 1e-4), dy = -Math.sqrt(LK.rod ** 2 - dx ** 2), h = LK.arm * Math.cos(a) + dy; return { h, hx, hy: dy }; }       // h: block pivots above the plate pins. The elbows sit below the plate, so pushing the block down closes the claw
   const armPt = (phi, h, inn, down) => [-LK.ux + inn * Math.cos(phi) - down * Math.sin(phi), h - down * Math.cos(phi) - inn * Math.sin(phi)];
 
   /* ---------- state ---------- */
@@ -321,7 +332,12 @@
   let clampY = -.24;                                         // height of the tensioner clamps
   const EX = { f: 0, g: 0, l: 0, w: 0, c: 0, t: 0 };                // how far each section is pulled out (all 0 in the game)
   const dynMesh = () => ({ vao: gl.createVertexArray(), vb: gl.createBuffer(), ib: gl.createBuffer(), n: 0 });
-  const gStr = { A: dynMesh(), B: dynMesh(), rope: dynMesh(), air: dynMesh() };
+  const gStr = { A: dynMesh(), B: dynMesh(), rope: dynMesh(), air: dynMesh(), link: dynMesh(), spring: dynMesh() };
+  const curve = (a, b, c, d, n) => Array.from({ length: n + 1 }, (_, k) => { const t = k / n, u = 1 - t; return add(add(mul(a, u * u * u), mul(b, 3 * u * u * t)), add(mul(c, 3 * u * t * t), mul(d, t * t * t))); });
+  const HOSE = hex("#d8e6ea"), PRESS = hex("#f0b429");
+  tube(gStr.link, curve([PX, -.62, PZ + .12], [PX, -.95, PZ + .34], [VX - .06, -.95, PZ + .34], [VX - .06, -.52, PZ + .12], 20), .03, HOSE, 0, 0, .8);
+  tube(gStr.spring, Array.from({ length: 97 }, (_, k) => [.062 * Math.cos(k * .46), k / 96, .062 * Math.sin(k * .46)]), .009, hex(COL.steel), 0, 0, .8);
+  const AIR = new Set([gPumpBody, gPumpRod, gLever, gStr.link, gStr.spring, gTie]);          // light up with the claw when it is picked
   // one closed run per crank: carriage, gantry pulley, front corner, crank, tensioner clamp, eyelet at the foot of the back post, back corner, far back corner, gantry pulley, carriage
   function route(side, x, z) {
     const s = side, y = YS + EX.g - (s > 0 ? .07 : 0), cx = s * EX.c * .5, xi = 2.62, xo = 2.74, P = [[x + s * .28, y, z + .15], [s * xi, y, z + .15], [s * xi, y, 2.5], [s * xi + cx, CY - RP, CZ + RP], [s * (TX - .35 - EX.t), clampY + .1, TZ + .56], [s * (TX - .35 - EX.t), clampY, TZ], [s * (TX - .35 - EX.t), clampY + .1, TZ - .56], [s * 2.6, .2 + EX.f, -2.6], [s * 2.6, y, -2.62], [-s * xi, y, -2.5], [-s * xi, y, z - .15], [x - s * .28, y, z - .15]];
@@ -345,7 +361,7 @@
     put(gBridge, M4.t(0, YR + EX.g, z)); put(gTrolley, M4.t(x, YR + EX.g, z)); put(gDrum, M4.chain(M4.t(x + .02, WY + .02 + EX.g, z), M4.rz(Math.PI / 2), M4.ry(S.drum)));
     // cranks turn with their string: one turn pulls 157 mm
     grp = "cranks"; for (const [s, v, k] of [[-1, S.A, "a"], [1, S.B, "b"]]) { const th = v / RP * -1; const ax = M4.chain(M4.t(s * (3.42 + EX.c), CY, CZ), M4.rz(s > 0 ? Math.PI / 2 : -Math.PI / 2)); put(gCrank, M4.chain(ax, M4.ry(th)), k); put(gSpool, M4.chain(M4.t(s * (2.68 + EX.c * .5), CY, CZ), M4.rz(s > 0 ? Math.PI / 2 : -Math.PI / 2), M4.ry(th))); }
-    grp = "base"; put(gSwitch, M4.chain(M4.t(.15, -.47, 3.06), M4.rx(S.sw * .45))); put(gSwitch, M4.chain(M4.t(1.55, -.42, 3.06), M4.ry(lerp(-.5, .5, S.valveA || 0)))); put(gPump, M4.t(2.0, -.43, 3.2 - S.pump * .16));
+    grp = "base"; put(gSwitch, M4.chain(M4.t(.15, -.47, 3.06), M4.rx(S.sw * .45))); put(gPumpBody, I); put(gPumpRod, M4.t(0, -S.pump * .15, 0)); put(gStr.spring, M4.chain(M4.t(PX, -.18, PZ), M4.s(1, .28 - S.pump * .15, 1))); put(gStr.link, I); put(gLever, M4.chain(M4.t(VX, -.38, PZ), M4.rz(lerp(.42, -.42, S.valveA || 0))));
     // strings
     grp = "cranks";
     for (const [s, v, k] of [[-1, S.A, "A"], [1, S.B, "B"]]) { const { out, cen } = route(s, x, z); let c = 0, best = 1e9, acc = 0; for (let j = 0; j < out.length; j++) { if (j) acc += len(sub(out[j], out[j - 1])); const d = len(sub(out[j], [s * (2.62 + EX.c * .5), CY, CZ])); if (d < best) { best = d; c = acc; } } const go = s < 0 ? v : -v; tube(gStr[k], out, .016, hex(COL[k.toLowerCase()]), -c + 200, 3, 0); put(gStr[k], I, null, go);
@@ -353,13 +369,16 @@
     grp = "tension"; for (const s of [-1, 1]) { const F = s > 0 ? I : M4.ry(Math.PI); put(gTens, M4.mul(M4.t(s * (TX - EX.t), 0, TZ), F)); put(gClamp, M4.mul(M4.t(s * (TX - .33 - EX.t), clampY, TZ), F)); }
     // winch string, claw, air line
     grp = "claw"; const top = add(O, tv(R, [0, LK.top, 0])), W0 = [x, WY - .04 + EX.g, z], sag = Math.min(.25, S.slack), mid = add(mul(add(top, W0), .5), [sag * .7, 0, sag * .4]); const rp = []; for (let k = 0; k <= 10; k++) { const t = k / 10; rp.push(add(add(mul(W0, (1 - t) * (1 - t)), mul(mid, 2 * t * (1 - t))), mul(top, t * t))); } tube(gStr.rope, rp, .02, hex("#f3efe6"), 0, 0, .1); put(gStr.rope, I);
-    const pA = add(O, tv(R, [0, 1.15, .1])), pB = [2.55, 5.2 + EX.f, -2.5], dr = 1.5 + .5 * len(sub(pB, pA)) * .25, pM = [(pA[0] + pB[0]) / 2, Math.min(pA[1], pB[1]) - .2 + (pB[1] - pA[1]) * .1 - dr * .18, (pA[2] + pB[2]) / 2]; const ap = []; for (let k = 0; k <= 22; k++) { const t = k / 22; ap.push(add(add(mul(pA, (1 - t) * (1 - t)), mul(pM, 2 * t * (1 - t))), mul(pB, t * t))); } ap.push([2.6, 4.9 + EX.f, -2.62], [2.6, .1, -2.62]); tube(gStr.air, ap, .028, hex("#d8e6ea"), 0, 0, .8); put(gStr.air, I);
-    if (claw) { const C = M4.mul(M4.t(...O), R), F = M4.ry(Math.PI); put(claw[PART.tube], C); put(claw[PART.plate], C); put(claw[PART.block], M4.mul(C, M4.t(0, L.h, 0))); put(claw[PART.collar], M4.mul(C, M4.t(0, 1.34, 0)));
+    // air hose: cylinder, tied to the motor mount, eyelet on the front right post, down through the base and out to the valve
+    const C = M4.mul(M4.t(...O), R), K = M4.mul(C, M4.ry(Math.PI)), pA = tp(K, [-.14, CYL.y, CYL.z]), dA = tv(K, [-1, 0, 0]), pT = [x + .36, YR - .34 + EX.g, z + .16], loose = clamp(1 - (pT[1] - pA[1]) / 4.2, 0, 1), pE = [2.62, 5.05 + EX.f, 2.62], gap = len(sub(pE, pT)), dip = clamp(.25 + .24 * (6.4 - gap), .25, 1.3);
+    const ap = curve(pA, add(pA, add(mul(dA, .35 + loose * .45), [0, -loose * .9, 0])), add(pT, [.2 + loose * .3, -.5 - loose * .5, .1]), pT, 26); ap.push(...curve(pT, add(pT, [.12, .22, .04]), add(lerp3(pT, pE, .6), [0, -dip, 0]), pE, 24).slice(1)); ap.push(...fillet([pE, [2.62, .2, 2.6], [2.5, -.7, 2.6], [2.42, -.78, 3.1], [2.3, -.86, PZ + .22], [VX + .06, -.8, PZ + .2], [VX + .06, -.52, PZ + .12]], [0, .2, .12, .08, .08, .1, 0]).out.slice(1));
+    const psi = clamp(S.P / 6, 0, 1) * .75; tube(gStr.air, ap, .028, HOSE.map((v, k) => lerp(v, PRESS[k], psi)), 0, 0, .8); put(gStr.air, I); put(gTie, M4.t(...pE));
+    if (claw) { const F = M4.ry(Math.PI); put(claw[PART.tube], C); put(claw[PART.plate], C); put(claw[PART.block], M4.mul(K, M4.t(0, L.h, 0))); put(claw[PART.collar], M4.mul(K, M4.t(0, CYL.collar, 0))); put(gCyl, M4.mul(K, M4.t(0, CYL.y, CYL.z))); put(gCylRod, M4.mul(K, M4.t(0, L.h, CYL.z)));
       for (const side of [I, F]) { const D = M4.mul(C, side); put(claw[PART.arm], M4.chain(D, M4.t(-LK.ux, L.h, 0), M4.rz(-phi))); const th = Math.atan2(L.hx - LK.px, L.hy); put(claw[PART.rod], M4.chain(D, M4.t(-(LK.px + L.hx) / 2, L.hy / 2, 0), M4.rz(th))); put(gPin, M4.mul(D, M4.t(-LK.ux, L.h, 0))); put(gPin, M4.mul(D, M4.t(-LK.px, 0, 0))); put(gPin, M4.mul(D, M4.t(-L.hx, L.hy, 0))); }
       const bt = armPt(phi, L.h, .03, -.43); for (const zz of [-.07, .07]) put(gBand, M4.chain(C, M4.t(0, bt[1], zz), M4.s(Math.abs(bt[0]) * 2, 1, 1))); }
     for (const p of prizes) put(p.g, M4.chain(M4.t(...p.p), M4.quat(p.q), M4.s(p.r, p.r, p.r)));
   }
-  const solid = (g, m) => g === sel || (sel === "tension" && (m === gStr.A || m === gStr.B));     // the strings stay coloured with their tensioners
+  const solid = (g, m) => g === sel || (sel === "claw" && AIR.has(m)) || (sel === "tension" && (m === gStr.A || m === gStr.B));     // the strings stay coloured with their tensioners
   function draw() {
     const w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(devicePixelRatio || 1, 2) * quality; if (!w || !h) return; if (canvas.width !== Math.round(w * d) || canvas.height !== Math.round(h * d)) { canvas.width = Math.round(w * d); canvas.height = Math.round(h * d); }
     scene();
@@ -382,14 +401,14 @@
   function takeApart() {
     const bar = $("input[type=range]"), act = $("[data-act=apart]"), lines = $(".parts-lines"), tags = $$("[data-part]"), cards = $$("[data-card]");
     // where each label points, and the camera target and distance when that section is picked
-    const P = { panels: { a: () => [-1.4, 6.04 + EX.l, 1.6], side: 0, t: () => [0, 4.4, 0], d: 1.75 }, gantry: { a: () => [S.x + .3, YR + EX.g, S.z + .2], side: 1, t: () => [0, YR + EX.g - .5, 0], d: .95 }, claw: { a: () => [S.O[0] - .45, S.O[1] + .6, S.O[2]], side: 0, t: () => [0, S.O[1] + .5, 0], d: .62, yaw: -.1 }, frame: { a: () => [2.9, 3.3 + EX.f, 2.9], side: 1, t: () => [0, 3 + EX.f, 0], d: 1.2 }, cranks: { a: () => [-3.42 - EX.c, CY + .5, CZ], side: 0, t: () => [0, 2.4, .4], d: 1.62 }, tension: { a: () => [TX - .4 - EX.t, clampY, TZ], side: 1, t: () => [1.75, .1, -.75], d: .42, yaw: -.95, pitch: .42 }, base: { a: () => [1.75, -.42, 3.1], side: 1, t: () => [.9, .5, 0], d: 1.3, yaw: -.3 } };
+    const P = { panels: { a: () => [-1.4, 6.04 + EX.l, 1.6], side: 0, t: () => [0, 4.4, 0], d: 1.75 }, gantry: { a: () => [S.x + .3, YR + EX.g, S.z + .2], side: 1, t: () => [0, YR + EX.g - .5, 0], d: .95 }, claw: { a: () => [S.O[0] - .45, S.O[1] + .6, S.O[2]], side: 0, t: () => [0, S.O[1] + .42, 0], d: .42, yaw: .34, pitch: .16 }, frame: { a: () => [2.9, 3.3 + EX.f, 2.9], side: 1, t: () => [0, 3 + EX.f, 0], d: 1.2 }, cranks: { a: () => [-3.42 - EX.c, CY + .5, CZ], side: 0, t: () => [0, 2.4, .4], d: 1.62 }, tension: { a: () => [TX - .4 - EX.t, clampY, TZ], side: 1, t: () => [1.75, .1, -.75], d: .42, yaw: -.95, pitch: .42 }, base: { a: () => [1.75, -.42, 3.1], side: 1, t: () => [.9, .5, 0], d: 1.3, yaw: -.3 } };
     let e = 0, goal = 0, drag = null, raf = 0, last = 0, t = 0, seen = false, used = false, free = 0; const smooth = v => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); }, part = (from, to) => smooth((e - from) / (to - from));
     cam.yaw = cam.goal.yaw = -.62; cam.pitch = cam.goal.pitch = .26; S.rope = .9;
     function pose(dt) {
       EX.l = 4.7 * part(0, .75); EX.w = 2.1 * part(.1, .8); EX.g = 2.5 * part(.2, .9); EX.f = .95 * part(.35, 1); EX.c = 1.15 * part(.3, 1); EX.t = .38 * part(.4, 1);
       // picked sections move the way the real ones do: cranks drive the carriage, air closes the claw
       const run = sel === "gantry" || sel === "cranks", k = 1 - Math.exp(-dt * 3), A = run ? 1.5 * Math.sin(t * .9) : 0, B = run ? 1.2 * Math.sin(t * .63 + .4) : 0; S.A = lerp(S.A, A, k); S.B = lerp(S.B, B, k); const [X, Y] = pos(S.A, S.B); S.x = X; S.z = -Y;
-      clampY = sel === "tension" ? -.36 + .2 * Math.cos(t * 1.5) : lerp(clampY, -.24, k); const shut = sel === "claw" ? .5 - .5 * Math.cos(t * 1.7) : 0; S.phi = lerp(LK.open, LK.shut, shut); S.L = linkage(S.phi); S.O = [X, WY - S.rope - LK.top + EX.g * .52, -Y];
+      clampY = sel === "tension" ? -.36 + .2 * Math.cos(t * 1.5) : lerp(clampY, -.24, k); const pumping = sel === "claw" && Math.sin(t * .9) > 0, shut = sel === "claw" ? .5 - .5 * Math.cos(t * .9) : 0; S.P = shut * 6; S.valveA = lerp(S.valveA || 0, pumping ? 1 : 0, 1 - Math.exp(-dt * 12)); S.pump = pumping ? .5 - .5 * Math.cos(t * 10.8) : lerp(S.pump, 0, k); S.phi = lerp(LK.open, LK.shut, shut); S.L = linkage(S.phi); S.O = [X, WY - S.rope - LK.top + EX.g * .52, -Y];
     }
     function view(dt) {
       if (still && sel && !drag && performance.now() > free) { cam.goal.yaw = P[sel].yaw ?? -.62; cam.goal.pitch = P[sel].pitch ?? .26; } const g = sel ? P[sel] : { t: () => [0, lerp(2.35, 4.5, smooth(e)), 0], d: lerp(1.5, 1.82, smooth(e)) }, k = dt ? 1 - Math.exp(-dt * 4) : 1, to = g.t(), narrow = canvas.clientWidth < 620;
