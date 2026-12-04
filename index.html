@@ -302,36 +302,47 @@
           <div>
             <h2 id="skills-title">Skills</h2>
           </div>
-          <p>Tools and methods I’ve used on the projects above.</p>
+          <p>Pick a skill to see where I used it.</p>
         </div>
 
-        <div class="bom reveal">
-          <div class="bom-head"><span>BILL OF MATERIALS</span><span>JCE-SKL · 13 items</span></div>
-          <div class="data-table-wrap">
-            <table class="data bom-table">
-              <thead><tr><th>Item</th><th>Part</th><th>Description</th><th>Used in</th></tr></thead>
-              <tbody>
-                <tr><td><span class="balloon">1</span></td><td><b>SolidWorks</b></td><td>Parts, assemblies and dimensioned drawings</td><td class="bom-used"><a class="bom-tag" href="case-studies/syringe.html">Syringe</a> <a class="bom-tag" href="case-studies/claw-machine.html">Claw</a> <a class="bom-tag" href="case-studies/mustang-aerodynamics.html">Mustang</a></td></tr>
-                <tr><td><span class="balloon">2</span></td><td><b>SolidWorks Flow Simulation</b></td><td>External-flow CFD, drag force goals</td><td class="bom-used"><a class="bom-tag" href="case-studies/mustang-aerodynamics.html">Mustang</a></td></tr>
-                <tr><td><span class="balloon">3</span></td><td><b>Fusion 360</b></td><td>CAD modeling</td><td class="bom-used"><span class="bom-none">—</span></td></tr>
-                <tr><td><span class="balloon">4</span></td><td><b>3D printing</b></td><td>PLA, PETG, PETG-CF; tolerancing and print orientation</td><td class="bom-used"><a class="bom-tag" href="case-studies/claw-machine.html">Claw</a> <a class="bom-tag" href="case-studies/mustang-aerodynamics.html">Mustang</a></td></tr>
-                <tr><td><span class="balloon">5</span></td><td><b>Mechanical assembly</b></td><td>20×20 aluminum extrusion, fasteners, string-driven gantry</td><td class="bom-used"><a class="bom-tag" href="case-studies/claw-machine.html">Claw</a></td></tr>
-                <tr><td><span class="balloon">6</span></td><td><b>Wind-tunnel testing</b></td><td>Force balance, 100-sample averaging, C<sub>D</sub> and Re</td><td class="bom-used"><a class="bom-tag" href="case-studies/mustang-aerodynamics.html">Mustang</a></td></tr>
-                <tr><td><span class="balloon">7</span></td><td><b>Materials testing</b></td><td>Vickers and Rockwell hardness, tensile testing, ASTM E384</td><td class="bom-used"><a class="bom-tag" href="case-studies/carburizing.html">Carburizing</a></td></tr>
-                <tr><td><span class="balloon">8</span></td><td><b>Iterative prototyping</b></td><td>Build, test, revise; functional testing</td><td class="bom-used"><a class="bom-tag" href="case-studies/claw-machine.html">Claw</a> <a class="bom-tag" href="case-studies/trebuchet.html">Trebuchet</a></td></tr>
-                <tr><td><span class="balloon">9</span></td><td><b>Physics-based analysis</b></td><td>Physics-based design analysis; drag and Reynolds-number calculations</td><td class="bom-used"><a class="bom-tag" href="case-studies/trebuchet.html">Trebuchet</a> <a class="bom-tag" href="case-studies/mustang-aerodynamics.html">Mustang</a></td></tr>
-                <tr><td><span class="balloon">10</span></td><td><b>Technical writing</b></td><td>Lab reports, design reports, posters</td><td class="bom-used"><a class="bom-tag" href="case-studies/claw-machine.html">Claw</a> <a class="bom-tag" href="case-studies/mustang-aerodynamics.html">Mustang</a> <a class="bom-tag" href="case-studies/carburizing.html">Carburizing</a></td></tr>
-                <tr><td><span class="balloon">11</span></td><td><b>Programming</b></td><td>MATLAB, C++, HTML, CSS, JavaScript</td><td class="bom-used"><a class="bom-tag" href="case-studies/claw-machine.html#design">This site’s claw game</a></td></tr>
-                <tr><td><span class="balloon">12</span></td><td><b>MATLAB &amp; Excel</b></td><td>Engineering calculations, numerical methods, data analysis and plotting</td><td class="bom-used"><a class="bom-tag" href="case-studies/jump-simulation.html">MATLAB problems</a> <a class="bom-tag" href="case-studies/mustang-aerodynamics.html">Mustang</a></td></tr>                <tr><td><span class="balloon">13</span></td><td><b>Languages</b></td><td>Spanish (native), English</td><td class="bom-used"><span class="bom-none">—</span></td></tr>
-              </tbody>
-            </table>
-          </div>
+        <div class="drive reveal" data-drive>
+          <ul class="drive-skills">
+            <li class="drive-group"><h3>Design</h3><ul>
+              <li class="drive-skill" data-p="syr claw mus"><button type="button" aria-pressed="false"><b>SolidWorks</b><span>Parts, assemblies and drawings</span><i></i></button><p class="drive-used">Used in <a href="case-studies/syringe.html">20 mL syringe</a> <a href="case-studies/claw-machine.html">Claw machine</a> <a href="case-studies/mustang-aerodynamics.html">Mustang drag study</a></p></li>
+              <li class="drive-skill" data-p="mus"><button type="button" aria-pressed="false"><b>Flow Simulation</b><span>Airflow and drag in SolidWorks</span><i></i></button><p class="drive-used">Used in <a href="case-studies/mustang-aerodynamics.html">Mustang drag study</a></p></li>
+              <li class="drive-skill" data-p="claw mus"><button type="button" aria-pressed="false"><b>3D printing</b><span>PLA, PETG, PETG-CF, fits and tolerances</span><i></i></button><p class="drive-used">Used in <a href="case-studies/claw-machine.html">Claw machine</a> <a href="case-studies/mustang-aerodynamics.html">Mustang drag study</a></p></li>
+            </ul></li>
+            <li class="drive-group"><h3>Build</h3><ul>
+              <li class="drive-skill" data-p="claw"><button type="button" aria-pressed="false"><b>Assembly</b><span>Aluminum extrusion, string-driven gantry</span><i></i></button><p class="drive-used">Used in <a href="case-studies/claw-machine.html">Claw machine</a></p></li>
+              <li class="drive-skill" data-p="claw treb"><button type="button" aria-pressed="false"><b>Prototyping</b><span>Build, test, revise</span><i></i></button><p class="drive-used">Used in <a href="case-studies/claw-machine.html">Claw machine</a> <a href="case-studies/trebuchet.html">Trebuchet</a></p></li>
+            </ul></li>
+            <li class="drive-group"><h3>Test</h3><ul>
+              <li class="drive-skill" data-p="mus"><button type="button" aria-pressed="false"><b>Wind tunnel</b><span>Force balance, averaged readings</span><i></i></button><p class="drive-used">Used in <a href="case-studies/mustang-aerodynamics.html">Mustang drag study</a></p></li>
+              <li class="drive-skill" data-p="steel"><button type="button" aria-pressed="false"><b>Materials testing</b><span>Hardness, tensile, ASTM E384</span><i></i></button><p class="drive-used">Used in <a href="case-studies/carburizing.html">Carburized steel</a></p></li>
+            </ul></li>
+            <li class="drive-group"><h3>Analyze</h3><ul>
+              <li class="drive-skill" data-p="treb mus"><button type="button" aria-pressed="false"><b>Physics</b><span>Design calculations, drag</span><i></i></button><p class="drive-used">Used in <a href="case-studies/trebuchet.html">Trebuchet</a> <a href="case-studies/mustang-aerodynamics.html">Mustang drag study</a></p></li>
+              <li class="drive-skill" data-p="mat mus"><button type="button" aria-pressed="false"><b>MATLAB and Excel</b><span>Numerical methods, data, plots</span><i></i></button><p class="drive-used">Used in <a href="case-studies/jump-simulation.html">MATLAB problems</a> <a href="case-studies/mustang-aerodynamics.html">Mustang drag study</a></p></li>
+            </ul></li>
+            <li class="drive-group"><h3>Communicate</h3><ul>
+              <li class="drive-skill" data-p="claw mus steel"><button type="button" aria-pressed="false"><b>Technical writing</b><span>Lab reports, design reports, posters</span><i></i></button><p class="drive-used">Used in <a href="case-studies/claw-machine.html">Claw machine</a> <a href="case-studies/mustang-aerodynamics.html">Mustang drag study</a> <a href="case-studies/carburizing.html">Carburized steel</a></p></li>
+              <li class="drive-skill" data-p="claw"><button type="button" aria-pressed="false"><b>Web code</b><span>JavaScript, HTML and CSS for this site</span><i></i></button><p class="drive-used">Used in <a href="case-studies/claw-machine.html">Claw machine</a></p></li>
+            </ul></li>
+          </ul>
+          <svg class="drive-belts" aria-hidden="true"></svg>
+          <ul class="drive-projects" aria-label="Projects">
+            <li data-id="claw"><a href="case-studies/claw-machine.html"><i><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="17"/><path d="M0-17V17M-14.7-8.5L14.7 8.5M14.7-8.5L-14.7 8.5"/><circle r="4.5"/></svg></i><b>Claw machine</b></a></li>
+            <li data-id="mus"><a href="case-studies/mustang-aerodynamics.html"><i><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="17"/><path d="M0-17V17M-14.7-8.5L14.7 8.5M14.7-8.5L-14.7 8.5"/><circle r="4.5"/></svg></i><b>Mustang drag study</b></a></li>
+            <li data-id="steel"><a href="case-studies/carburizing.html"><i><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="17"/><path d="M0-17V17M-14.7-8.5L14.7 8.5M14.7-8.5L-14.7 8.5"/><circle r="4.5"/></svg></i><b>Carburized steel</b></a></li>
+            <li data-id="mat"><a href="case-studies/jump-simulation.html"><i><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="17"/><path d="M0-17V17M-14.7-8.5L14.7 8.5M14.7-8.5L-14.7 8.5"/><circle r="4.5"/></svg></i><b>MATLAB problems</b></a></li>
+            <li data-id="syr"><a href="case-studies/syringe.html"><i><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="17"/><path d="M0-17V17M-14.7-8.5L14.7 8.5M14.7-8.5L-14.7 8.5"/><circle r="4.5"/></svg></i><b>20 mL syringe</b></a></li>
+            <li data-id="treb"><a href="case-studies/trebuchet.html"><i><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="17"/><path d="M0-17V17M-14.7-8.5L14.7 8.5M14.7-8.5L-14.7 8.5"/><circle r="4.5"/></svg></i><b>Trebuchet</b></a></li>
+          </ul>
         </div>
 
         <div class="coursework reveal">
-          <b>Relevant coursework</b>
-          Engineering Design &amp; Prototyping · Materials Science · Mechanics of Materials · Numerical Methods ·
-          Statics · Dynamics · Thermodynamics · Fluid Mechanics · Circuits &amp; Electronics
+          <p><b>Also</b> Fusion 360, C++, and Spanish as my first language</p>
+          <p><b>Coursework</b> Engineering design and prototyping, materials science, mechanics of materials, numerical methods, statics, dynamics, thermodynamics, fluid mechanics, circuits and electronics</p>
         </div>
       </section>
 
@@ -356,12 +367,12 @@
 
         <ol class="timeline">
           <li class="reveal" data-rev="D">
-            <span class="when">EXPECTED MAY 2028</span>
+            <span class="when">Expected May 2028</span>
             <h3>B.S. Mechanical Engineering</h3>
             <p class="where">University of Colorado Boulder · CMU / CU Boulder Engineering Partnership Program</p>
           </li>
           <li class="reveal" data-rev="C">
-            <span class="when">JUN 2022 – PRESENT</span>
+            <span class="when">June 2022 to present</span>
             <h3>Certified Pharmacy Technician</h3>
             <p class="where">Intermountain Health St. Mary’s Hospital · Grand Junction, CO</p>
             <ul>
@@ -372,12 +383,12 @@
             </ul>
           </li>
           <li class="reveal" data-rev="B">
-            <span class="when">OCT 2026</span>
+            <span class="when">October 2026</span>
             <h3>SHPE National Convention</h3>
             <p class="where">Society of Hispanic Professional Engineers · Indianapolis, Indiana · <a href="#shpe">See the trip</a></p>
           </li>
           <li class="reveal" data-rev="A">
-            <span class="when">MAY 2021</span>
+            <span class="when">May 2021</span>
             <h3>Seal of Biliteracy</h3>
             <p class="where">Palisade High School</p>
           </li>

@@ -581,3 +581,56 @@ document.querySelectorAll("[data-picker]").forEach(root => {
   });
   root.classList.add("ready");
 });
+
+/* Skills belt drive: hover, focus or tap a skill (or a project) and belts connect the two. */
+document.querySelectorAll("[data-drive]").forEach(root => {
+  const svg = root.querySelector(".drive-belts"), skills = [...root.querySelectorAll(".drive-skill")], projects = [...root.querySelectorAll("[data-id]")];
+  let pairs = [];
+  const draw = () => {
+    if (!svg.clientWidth) return;
+    const o = root.getBoundingClientRect(), mid = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2 - o.left, r.top + r.height / 2 - o.top, r.width / 2 - 1]; };
+    svg.innerHTML = pairs.map(([s, p]) => {
+      // open belt: the two outer tangents of a small and a large pulley
+      const [x1, y1, r1] = mid(s.querySelector("i")), [x2, y2] = mid(p.querySelector("i")), r2 = 19.5;
+      const a = Math.atan2(y2 - y1, x2 - x1), b = Math.acos((r1 - r2) / Math.hypot(x2 - x1, y2 - y1)), at = (x, y, r, t) => `${(x + r * Math.cos(t)).toFixed(1)} ${(y + r * Math.sin(t)).toFixed(1)}`;
+      return `<path d="M${at(x1, y1, r1, a - b)}L${at(x2, y2, r2, a - b)}A${r2} ${r2} 0 1 1 ${at(x2, y2, r2, a + b)}L${at(x1, y1, r1, a + b)}A${r1} ${r1} 0 0 1 ${at(x1, y1, r1, a - b)}"/>`;
+    }).join("");
+  };
+  const show = list => {
+    pairs = list;
+    skills.forEach(s => { const on = list.some(q => q[0] === s); s.classList.toggle("on", on); s.querySelector("button").setAttribute("aria-pressed", on); });
+    projects.forEach(p => p.classList.toggle("on", list.some(q => q[1] === p)));
+    draw();
+  };
+  const uses = (s, p) => s.dataset.p.split(" ").includes(p.dataset.id);
+  const bySkill = s => show(projects.filter(p => uses(s, p)).map(p => [s, p])), byProject = p => show(skills.filter(s => uses(s, p)).map(s => [s, p]));
+  const bind = (el, fn) => { el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") fn(); }); el.addEventListener("focus", fn); el.addEventListener("click", fn); };
+  skills.forEach(s => bind(s.querySelector("button"), () => bySkill(s)));
+  projects.forEach(p => bind(p.querySelector("a"), () => byProject(p)));
+  root.classList.add("ready"); bySkill(skills[0]);
+  new ResizeObserver(draw).observe(root);
+  document.fonts?.ready.then(draw);
+});
+
+/* Caliper page guide (home page, wide screens): the jaw slides along the beam to the section you're reading. */
+(() => {
+  const stops = [["internship", "Internship"], ["projects", "Projects"], ["skills", "Skills"], ["experience", "Experience"], ["shpe", "SHPE"], ["about", "About"], ["contact", "Contact"]].map(([id, t]) => ({ el: document.getElementById(id), id, t }));
+  if (stops.some(s => !s.el)) return;
+  const nav = document.createElement("nav"), n = stops.length - 1;
+  nav.className = "caliper"; nav.setAttribute("aria-label", "Sections on this page");
+  nav.innerHTML = `<div class="caliper-beam"></div>${stops.map((s, i) => `<a href="#${s.id}" style="top:${i / n * 100}%"><span>${s.t}</span></a>`).join("")}<div class="caliper-jaw" aria-hidden="true"></div>`;
+  document.body.append(nav); document.documentElement.classList.add("has-caliper");
+  const jaw = nav.querySelector(".caliper-jaw"), links = [...nav.querySelectorAll("a")]; let tops = [], queued = false;
+  const measure = () => { tops = stops.map(s => s.el.getBoundingClientRect().top + scrollY); move(); };
+  const move = () => {
+    queued = false;
+    const end = document.documentElement.scrollHeight - innerHeight, y = scrollY + innerHeight * .35;
+    let i = tops.findLastIndex ? tops.findLastIndex(t => t <= y) : tops.filter(t => t <= y).length - 1;
+    i = Math.max(0, i); if (scrollY >= end - 4) i = n;
+    const f = i < n ? Math.min(1, Math.max(0, (y - tops[i]) / (tops[i + 1] - tops[i]))) : 0;
+    jaw.style.transform = `translateY(${(i + f) / n * nav.clientHeight}px)`; if (jaw.textContent !== stops[i].t) jaw.textContent = stops[i].t;
+    links.forEach((a, k) => k === i ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"));
+  };
+  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(move); } }, { passive: true });
+  new ResizeObserver(measure).observe(document.body); addEventListener("load", measure); measure();
+})();
