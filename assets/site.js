@@ -582,36 +582,6 @@ document.querySelectorAll("[data-picker]").forEach(root => {
   root.classList.add("ready");
 });
 
-/* Skills belt drive: hover, focus or tap a skill (or a project) and belts connect the two. */
-document.querySelectorAll("[data-drive]").forEach(root => {
-  const svg = root.querySelector(".drive-belts"), skills = [...root.querySelectorAll(".drive-skill")], projects = [...root.querySelectorAll("[data-id]")];
-  let pairs = [];
-  const draw = () => {
-    if (!svg.clientWidth) return;
-    const o = root.getBoundingClientRect(), mid = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2 - o.left, r.top + r.height / 2 - o.top, r.width / 2 - 1]; };
-    svg.innerHTML = pairs.map(([s, p]) => {
-      // open belt: the two outer tangents of a small and a large pulley
-      const [x1, y1, r1] = mid(s.querySelector("i")), [x2, y2] = mid(p.querySelector("i")), r2 = 19.5;
-      const a = Math.atan2(y2 - y1, x2 - x1), b = Math.acos((r1 - r2) / Math.hypot(x2 - x1, y2 - y1)), at = (x, y, r, t) => `${(x + r * Math.cos(t)).toFixed(1)} ${(y + r * Math.sin(t)).toFixed(1)}`;
-      return `<path d="M${at(x1, y1, r1, a - b)}L${at(x2, y2, r2, a - b)}A${r2} ${r2} 0 1 1 ${at(x2, y2, r2, a + b)}L${at(x1, y1, r1, a + b)}A${r1} ${r1} 0 0 1 ${at(x1, y1, r1, a - b)}"/>`;
-    }).join("");
-  };
-  const show = list => {
-    pairs = list;
-    skills.forEach(s => { const on = list.some(q => q[0] === s); s.classList.toggle("on", on); s.querySelector("button").setAttribute("aria-pressed", on); });
-    projects.forEach(p => p.classList.toggle("on", list.some(q => q[1] === p)));
-    draw();
-  };
-  const uses = (s, p) => s.dataset.p.split(" ").includes(p.dataset.id);
-  const bySkill = s => show(projects.filter(p => uses(s, p)).map(p => [s, p])), byProject = p => show(skills.filter(s => uses(s, p)).map(s => [s, p]));
-  const bind = (el, fn) => { el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") fn(); }); el.addEventListener("focus", fn); el.addEventListener("click", fn); };
-  skills.forEach(s => bind(s.querySelector("button"), () => bySkill(s)));
-  projects.forEach(p => bind(p.querySelector("a"), () => byProject(p)));
-  root.classList.add("ready"); bySkill(skills[0]);
-  new ResizeObserver(draw).observe(root);
-  document.fonts?.ready.then(draw);
-});
-
 /* Caliper page guide (home page, wide screens): the jaw slides along the beam to the section you're reading. */
 (() => {
   const stops = [["internship", "Internship"], ["projects", "Projects"], ["skills", "Skills"], ["experience", "Experience"], ["shpe", "SHPE"], ["about", "About"], ["contact", "Contact"]].map(([id, t]) => ({ el: document.getElementById(id), id, t }));
@@ -633,4 +603,68 @@ document.querySelectorAll("[data-drive]").forEach(root => {
   };
   addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(move); } }, { passive: true });
   new ResizeObserver(measure).observe(document.body); addEventListener("load", measure); measure();
+})();
+
+/* Document and drawing viewer. PDFs use the browser's own reader, drawings zoom and pan, CSV files become a table.
+   Phones can't show a PDF inside a page, so there the link opens it in its own tab as usual. */
+(() => {
+  if (!window.HTMLDialogElement) return;
+  const kind = u => (u.split(/[?#]/)[0].match(/\.(pdf|png|csv)$/i) || [])[1]?.toLowerCase();
+  const dlg = document.createElement("dialog"); dlg.className = "viewer"; dlg.setAttribute("aria-labelledby", "viewer-title");
+  dlg.innerHTML = `<header><h2 id="viewer-title"></h2><button type="button" data-x="out" aria-label="Zoom out">−</button><button type="button" data-x="in" aria-label="Zoom in">+</button><button type="button" data-x="fit">Fit</button><button type="button" data-x="prev">Previous</button><button type="button" data-x="next">Next</button><a data-x="tab" target="_blank" rel="noopener">New tab</a><a data-x="save" download>Download</a><button type="button" data-x="close">Close</button></header><div class="viewer-body"></div>`;
+  document.body.append(dlg);
+  const $ = k => dlg.querySelector(`[data-x=${k}]`), body = dlg.querySelector(".viewer-body"); let group = [], at = 0, zoom = null, turn = 0;
+
+  function sheet(src, alt) {
+    const box = document.createElement("div"), img = new Image(); box.className = "viewer-sheet"; img.alt = alt; img.draggable = false; box.append(img); body.append(box);
+    let s = 1, x = 0, y = 0, min = 1; const pts = new Map();
+    const put = () => {
+      const w = img.naturalWidth * s, h = img.naturalHeight * s, W = box.clientWidth, H = box.clientHeight;
+      x = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, x)); y = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, y));
+      img.style.transform = `translate(${x}px,${y}px) scale(${s})`;
+    };
+    const fit = () => { if (!img.naturalWidth) return; min = s = Math.min(box.clientWidth / img.naturalWidth, box.clientHeight / img.naturalHeight); put(); };
+    const by = (f, cx = box.clientWidth / 2, cy = box.clientHeight / 2) => { const n = Math.min(min * 6, Math.max(min, s * f)); x = cx - (cx - x) * n / s; y = cy - (cy - y) * n / s; s = n; put(); };
+    const pos = e => { const r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    box.addEventListener("wheel", e => { e.preventDefault(); by(Math.exp(-e.deltaY * .0016), ...pos(e)); }, { passive: false });
+    box.addEventListener("dblclick", e => s > min * 1.05 ? fit() : by(2.5, ...pos(e)));
+    box.addEventListener("pointerdown", e => { box.setPointerCapture(e.pointerId); pts.set(e.pointerId, pos(e)); });
+    box.addEventListener("pointermove", e => {
+      const a = pts.get(e.pointerId); if (!a) return; const b = pos(e), o = [...pts].find(([id]) => id !== e.pointerId)?.[1];
+      if (o) { const d = p => Math.hypot(p[0] - o[0], p[1] - o[1]); by(d(b) / Math.max(1, d(a)), (b[0] + o[0]) / 2, (b[1] + o[1]) / 2); } else { x += b[0] - a[0]; y += b[1] - a[1]; put(); }
+      pts.set(e.pointerId, b);
+    });
+    ["pointerup", "pointercancel"].forEach(n => box.addEventListener(n, e => pts.delete(e.pointerId)));
+    img.onload = fit; img.src = src; new ResizeObserver(fit).observe(box);
+    zoom = { in: () => by(1.5), out: () => by(1 / 1.5), fit };
+  }
+  async function csv(src, mine) {
+    const box = document.createElement("div"); box.className = "viewer-table"; box.tabIndex = 0; body.append(box);
+    try {
+      const r = await fetch(src); if (!r.ok) throw 0; const t = (await r.text()).replace(/^\ufeff/, ""); if (mine !== turn) return;
+      const rows = [[""]]; let q = false;
+      for (let i = 0; i < t.length; i++) { const c = t[i], row = rows[rows.length - 1]; if (q) { if (c === '"' && t[i + 1] === '"') { row[row.length - 1] += c; i++; } else if (c === '"') q = false; else row[row.length - 1] += c; } else if (c === '"') q = true; else if (c === ",") row.push(""); else if (c === "\n") rows.push([""]); else if (c !== "\r") row[row.length - 1] += c; }
+      const tb = document.createElement("table"); rows.filter(r => r.some(Boolean)).forEach((r, i) => { const tr = tb.insertRow(); r.forEach(v => { const d = document.createElement(i ? "td" : "th"); d.textContent = v; tr.append(d); }); }); box.append(tb);
+    } catch { box.textContent = "The table didn’t load. Use Download instead."; }
+  }
+  function show(i) {
+    at = (i + group.length) % group.length; const g = group[at], k = kind(g.url); turn++; zoom = null; body.replaceChildren();
+    dlg.querySelector("h2").textContent = g.title; $("tab").href = $("save").href = g.url; ["in", "out", "fit"].forEach(b => { $(b).hidden = k !== "png"; }); ["prev", "next"].forEach(b => { $(b).hidden = group.length < 2; });
+    if (k === "png") sheet(g.url, g.title); else if (k === "csv") csv(g.url, turn); else { const f = document.createElement("iframe"); f.title = g.title; f.src = g.url + (/report|manual|resume/i.test(g.url) ? "#zoom=100" : "#view=FitH"); body.append(f); }
+  }
+  const inline = navigator.pdfViewerEnabled && matchMedia("(hover: hover) and (pointer: fine)").matches, can = u => kind(u) !== "pdf" || inline;
+  function open(list, i) { group = list; dlg.showModal(); document.documentElement.style.overflow = "hidden"; show(i); $("close").focus(); }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-sheet]");
+    if (b) { const all = [...document.querySelectorAll("[data-sheet]")]; return open(all.map(x => ({ url: x.querySelector("img").src, title: x.closest("figure")?.querySelector("figcaption")?.textContent || "Drawing" })), all.indexOf(b)); }
+    const a = e.target.closest("a[href]");
+    if (!a || dlg.contains(a) || a.hasAttribute("download") || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !kind(a.href) || !can(a.href) || a.origin !== location.origin) return;
+    e.preventDefault(); const list = a.closest(".files"), all = list ? [...list.querySelectorAll("a[data-preview]")].filter(x => can(x.href)) : [a];
+    const name = x => x.querySelector("b")?.textContent || (/resume/i.test(x.href) ? "Résumé" : /Portfolio\.pdf/.test(x.href) ? "Portfolio summary" : document.querySelector(`.files a[href="${x.getAttribute("href")}"] b`)?.textContent || x.textContent.trim());
+    open(all.map(x => ({ url: x.href, title: name(x) })), all.indexOf(a));
+  });
+  ["in", "out", "fit"].forEach(k => $(k).addEventListener("click", () => zoom?.[k]())); $("prev").addEventListener("click", () => show(at - 1)); $("next").addEventListener("click", () => show(at + 1)); $("close").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener("keydown", e => { if (group.length > 1 && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { e.preventDefault(); show(at + (e.key === "ArrowRight" ? 1 : -1)); } });
+  dlg.addEventListener("close", () => { turn++; body.replaceChildren(); document.documentElement.style.overflow = ""; });
 })();
