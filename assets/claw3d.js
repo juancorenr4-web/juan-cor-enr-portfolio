@@ -4,6 +4,9 @@
    4.1 s down / 4.3 s up; air cylinder closed by hand pumping (4-6 pumps), opened by a rubber band.
    Simplified: prizes collide as spheres, and grip strength per pump is an estimate, not a measurement. */
 (() => {
+  // the take-apart view at the top of the page: same machine, same parts, pulled apart into labelled sections
+  document.querySelectorAll("[data-claw-parts]").forEach(box => { const w = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { w.disconnect(); try { boot(box, true); } catch (e) { box.classList.add("no-3d"); } } }, { rootMargin: "200px 0px" }); w.observe(box); });
+
   const el = document.querySelector("[data-claw]");
   if (!el) return;
   // start only when the visitor gets near it
@@ -25,7 +28,7 @@
   const ask = () => { if (!asked) { asked = true; requestAnimationFrame(place); } };
   addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); big.addEventListener("change", ask); calm.addEventListener("change", ask); place();
 
-  function boot(root) {
+  function boot(root, parts) {
   const $ = q => root.querySelector(q), $$ = q => [...root.querySelectorAll(q)];
   const canvas = $("canvas"), stage = $(".claw-stage");
   const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, powerPreference: "high-performance" });
@@ -150,13 +153,14 @@
   const COL = { black: "#26262a", print: "#232327", red: "#8e3622", pine: "#dcb37c", ply: "#e3c293", steel: "#b9bcc2", a: "#ff4f55", b: "#2f9bff" };
   const YR = 5.9, YS = 5.62, FLOOR = -.8, PIT = 2.62, CH = { x: -1.5, z: 1.5 }, CZ = 1.15, CY = .52, RP = .25;       // rail height, string height, pit floor, half pit, chute corner, crank z / y, crank pulley radius
   const ramp = z => lerp(-.22, -.66, clamp((z - CH.z) / (3.05 - CH.z), 0, 1)), CUP = { x: -2.06, z: 3.0, r: .62, y: -.72 };
-  const world = new Mesh();
+  let world = new Mesh();
   world.mat(COL.black, .55, 0);
   for (const x of [-2.9, 2.9]) for (const z of [-2.9, 2.9]) world.at(M4.t(x, 2.95, z)).rail(5.9);
   for (const s of [-2.9, 2.9]) { world.at(M4.chain(M4.t(0, YR, s), M4.rz(Math.PI / 2))).rail(5.7); world.at(M4.chain(M4.t(s, YR, 0), M4.rx(Math.PI / 2))).rail(5.7); }
   world.at().mat(COL.red, .28, 8);
   for (const x of [-1, 1]) for (const z of [-1, 1]) { world.box(x * 2.9, YR, z * 2.9, .25, .25, .25).box(x * 2.9, YR - .36, z * 2.9, .235, .5, .235).box(x * 2.56, YR, z * 2.9, .5, .235, .235).box(x * 2.9, YR, z * 2.56, .235, .235, .5); }
   world.mat(COL.print, .3, 8); for (const x of [-1, 1]) for (const z of [-1, 1]) world.box(x * 2.86, .16, z * 2.86, .34, .32, .34);
+  const gFrame = world.done(); world = new Mesh();
   // base: 2x4 sides, plywood floor, chute in the front-left corner
   world.mat(COL.pine, .12, 1); const W = PIT + .19, BH = .95;
   world.box(0, -BH / 2, -W, 6, BH, .38).box(-W, -BH / 2, 0, .38, BH, 2 * PIT).box(W, -BH / 2, 0, .38, BH, 2 * PIT);
@@ -235,7 +239,7 @@
   const prizes = [];
   function spawn(p) { do { p.p = [lerp(-2.2, 2.2, rnd()), 0, lerp(-2.2, 2.2, rnd())]; } while (p.p[0] < CH.x + .5 && p.p[2] > CH.z - .5); p.p[1] = .2 + rnd() * 1.2; p.v = [0, 0, 0]; p.q = norm4([rnd() - .5, rnd() - .5, rnd() - .5, rnd()]); p.w = [0, 0, 0]; p.won = 0; p.held = 0; }
   const norm4 = q => { const l = Math.hypot(...q); return q.map(v => v / l); };
-  ["soccer", "bear0", "tennis", "die", "bear1", "soccer", "bear2", "tennis", "die", "bear0", "soccer", "bear1", "tennis", "bear2", "die"].forEach(k => { const p = { k, r: KIND[k][1], g: KIND[k][0], m: .08 + rnd() * .07 }; prizes.push(p); spawn(p); });      // 80-150 g, as tested
+  (parts ? [] : ["soccer", "bear0", "tennis", "die", "bear1", "soccer", "bear2", "tennis", "die", "bear0", "soccer", "bear1", "tennis", "bear2", "die"]).forEach(k => { const p = { k, r: KIND[k][1], g: KIND[k][0], m: .08 + rnd() * .07 }; prizes.push(p); spawn(p); });      // 80-150 g, as tested
   const boxes = [[-3.2, -1, -3.2, 3.2, 6, -PIT], [-3.2, -1, -3.2, -PIT, 6, 3], [PIT, -1, -3.2, 3.2, 6, 3.2], [CH.x, -1, PIT, 3.2, 6, 3.2], [-PIT, -1, CH.z - .1, CH.x + .1, .1, CH.z], [CH.x, -1, CH.z - .1, CH.x + .1, .1, PIT], [-3.2, -.02, 2.96, CH.x, 6, 3.1]];
   const SUB = 4, H = 1 / 240, G = 98.1;
   function contact(p, n, d, mu, rel) {                       // push out along n by d, then friction against a surface that moved by rel
@@ -310,11 +314,12 @@
     }
     upload(m, v, ix, true);
   }
+  const EX = { f: 0, g: 0, l: 0, w: 0, c: 0 };                // how far each section is pulled out (all 0 in the game)
   const dynMesh = () => ({ vao: gl.createVertexArray(), vb: gl.createBuffer(), ib: gl.createBuffer(), n: 0 });
   const gStr = { A: dynMesh(), B: dynMesh(), rope: dynMesh(), air: dynMesh() };
   // one closed run per crank: carriage, gantry pulley, front corner, crank, front corner, back corner, far back corner, gantry pulley, carriage
   function route(side, x, z) {
-    const s = side, y = YS - (s > 0 ? .07 : 0), xi = 2.62, xo = 2.74, P = [[x + s * .28, y, z + .15], [s * xi, y, z + .15], [s * xi, y, 2.5], [s * xi, CY - RP, CZ + RP], [s * xo, CY - RP, CZ - RP], [s * xo, y, 2.28], [s * xo, y, -2.62], [-s * xi, y, -2.5], [-s * xi, y, z - .15], [x - s * .28, y, z - .15]];
+    const s = side, y = YS + EX.g - (s > 0 ? .07 : 0), cx = s * EX.c * .5, xi = 2.62, xo = 2.74, P = [[x + s * .28, y, z + .15], [s * xi, y, z + .15], [s * xi, y, 2.5], [s * xi + cx, CY - RP, CZ + RP], [s * xo + cx, CY - RP, CZ - RP], [s * xo, y, 2.28], [s * xo, y, -2.62], [-s * xi, y, -2.5], [-s * xi, y, z - .15], [x - s * .28, y, z - .15]];
     return fillet(P, [0, .09, .09, RP, RP, .09, .09, .09, .09, 0]);
   }
 
@@ -327,21 +332,22 @@
   const gGround = (() => { const m = new Mesh().mat("#ffffff"); const a = m.vert([-14, -.96, -14], [0, 1, 0]), b = m.vert([14, -.96, -14], [0, 1, 0]), c = m.vert([14, -.96, 14], [0, 1, 0]), d = m.vert([-14, -.96, 14], [0, 1, 0]); m.quad(a, d, c, b); return m.done(); })();
   const VIEW = { machine: { yaw: -.46, pitch: .3, d: 1.1, t: [0, 2.05, 0] }, strings: { yaw: 0, pitch: 1.3, d: .96, t: [0, 4.2, .25] }, claw: { yaw: -.2, pitch: .2, d: .56, t: null } };
   const cam = { yaw: -.75, pitch: .36, d: 1.12, t: [0, 2.35, 0], goal: { ...VIEW.machine }, view: "machine", eye: [0, 0, 0] };
-  let vp = M4.id(), list = [], quality = 1;
-  const put = (m, M, tint, phase) => list.push([m, M || M4.id(), tint, phase || 0]);
+  let vp = M4.id(), list = [], quality = 1, grp = "", sel = "";
+  const put = (m, M, tint, phase) => list.push([m, M || M4.id(), tint, phase || 0, grp]);
   const tints = { a: hex("#ff6a4a"), b: hex("#4aa5ff") };
   function scene() {
-    list = []; const { x, z, O, R, phi } = S, L = S.L, I = M4.id(); put(gWorld, I);
-    put(gBridge, M4.t(0, YR, z)); put(gTrolley, M4.t(x, YR, z)); put(gDrum, M4.chain(M4.t(x + .02, WY + .02, z), M4.rz(Math.PI / 2), M4.ry(S.drum)));
+    list = []; const { x, z, O, R, phi } = S, L = S.L, I = M4.id(); grp = "base"; put(gWorld, I); grp = "frame"; put(gFrame, M4.t(0, EX.f, 0)); grp = "gantry";
+    put(gBridge, M4.t(0, YR + EX.g, z)); put(gTrolley, M4.t(x, YR + EX.g, z)); put(gDrum, M4.chain(M4.t(x + .02, WY + .02 + EX.g, z), M4.rz(Math.PI / 2), M4.ry(S.drum)));
     // cranks turn with their string: one turn pulls 157 mm
-    for (const [s, v, k] of [[-1, S.A, "a"], [1, S.B, "b"]]) { const th = v / RP * -1; const ax = M4.chain(M4.t(s * 3.42, CY, CZ), M4.rz(s > 0 ? Math.PI / 2 : -Math.PI / 2)); put(gCrank, M4.chain(ax, M4.ry(th)), k); put(gSpool, M4.chain(M4.t(s * 2.68, CY, CZ), M4.rz(s > 0 ? Math.PI / 2 : -Math.PI / 2), M4.ry(th))); }
-    put(gSwitch, M4.chain(M4.t(.15, -.47, 3.06), M4.rx(S.sw * .45))); put(gSwitch, M4.chain(M4.t(1.55, -.42, 3.06), M4.ry(lerp(-.5, .5, S.valveA || 0)))); put(gPump, M4.t(2.0, -.43, 3.2 - S.pump * .16));
+    grp = "cranks"; for (const [s, v, k] of [[-1, S.A, "a"], [1, S.B, "b"]]) { const th = v / RP * -1; const ax = M4.chain(M4.t(s * (3.42 + EX.c), CY, CZ), M4.rz(s > 0 ? Math.PI / 2 : -Math.PI / 2)); put(gCrank, M4.chain(ax, M4.ry(th)), k); put(gSpool, M4.chain(M4.t(s * (2.68 + EX.c * .5), CY, CZ), M4.rz(s > 0 ? Math.PI / 2 : -Math.PI / 2), M4.ry(th))); }
+    grp = "base"; put(gSwitch, M4.chain(M4.t(.15, -.47, 3.06), M4.rx(S.sw * .45))); put(gSwitch, M4.chain(M4.t(1.55, -.42, 3.06), M4.ry(lerp(-.5, .5, S.valveA || 0)))); put(gPump, M4.t(2.0, -.43, 3.2 - S.pump * .16));
     // strings
-    for (const [s, v, k] of [[-1, S.A, "A"], [1, S.B, "B"]]) { const { out, cen } = route(s, x, z); let c = 0, best = 1e9, acc = 0; for (let j = 0; j < out.length; j++) { if (j) acc += len(sub(out[j], out[j - 1])); const d = len(sub(out[j], [s * 2.62, CY, CZ])); if (d < best) { best = d; c = acc; } } const go = s < 0 ? v : -v; tube(gStr[k], out, .016, hex(COL[k.toLowerCase()]), -c + 200, 3, 0); put(gStr[k], I, null, go);
+    grp = "cranks";
+    for (const [s, v, k] of [[-1, S.A, "A"], [1, S.B, "B"]]) { const { out, cen } = route(s, x, z); let c = 0, best = 1e9, acc = 0; for (let j = 0; j < out.length; j++) { if (j) acc += len(sub(out[j], out[j - 1])); const d = len(sub(out[j], [s * (2.62 + EX.c * .5), CY, CZ])); if (d < best) { best = d; c = acc; } } const go = s < 0 ? v : -v; tube(gStr[k], out, .016, hex(COL[k.toLowerCase()]), -c + 200, 3, 0); put(gStr[k], I, null, go);
       cen.forEach((p, j) => { if (j === 2 || j === 3) return; const flat = j === 0 || j > 4; put(gPulley, M4.chain(M4.t(...p), flat ? I : M4.rz(Math.PI / 2), M4.ry((v / .09) * (j % 2 ? 1 : -1)))); }); }
     // winch string, claw, air line
-    const top = add(O, tv(R, [0, LK.top, 0])), W0 = [x, WY - .04, z], sag = Math.min(.25, S.slack), mid = add(mul(add(top, W0), .5), [sag * .7, 0, sag * .4]); const rp = []; for (let k = 0; k <= 10; k++) { const t = k / 10; rp.push(add(add(mul(W0, (1 - t) * (1 - t)), mul(mid, 2 * t * (1 - t))), mul(top, t * t))); } tube(gStr.rope, rp, .02, hex("#f3efe6"), 0, 0, .1); put(gStr.rope, I);
-    const pA = add(O, tv(R, [0, 1.15, .1])), pB = [2.55, 5.2, -2.5], dr = 1.5 + .5 * len(sub(pB, pA)) * .25, pM = [(pA[0] + pB[0]) / 2, Math.min(pA[1], pB[1]) - .2 + (pB[1] - pA[1]) * .1 - dr * .18, (pA[2] + pB[2]) / 2]; const ap = []; for (let k = 0; k <= 22; k++) { const t = k / 22; ap.push(add(add(mul(pA, (1 - t) * (1 - t)), mul(pM, 2 * t * (1 - t))), mul(pB, t * t))); } ap.push([2.6, 4.9, -2.62], [2.6, .1, -2.62]); tube(gStr.air, ap, .028, hex("#d8e6ea"), 0, 0, .8); put(gStr.air, I);
+    grp = "claw"; const top = add(O, tv(R, [0, LK.top, 0])), W0 = [x, WY - .04 + EX.g, z], sag = Math.min(.25, S.slack), mid = add(mul(add(top, W0), .5), [sag * .7, 0, sag * .4]); const rp = []; for (let k = 0; k <= 10; k++) { const t = k / 10; rp.push(add(add(mul(W0, (1 - t) * (1 - t)), mul(mid, 2 * t * (1 - t))), mul(top, t * t))); } tube(gStr.rope, rp, .02, hex("#f3efe6"), 0, 0, .1); put(gStr.rope, I);
+    const pA = add(O, tv(R, [0, 1.15, .1])), pB = [2.55, 5.2 + EX.f, -2.5], dr = 1.5 + .5 * len(sub(pB, pA)) * .25, pM = [(pA[0] + pB[0]) / 2, Math.min(pA[1], pB[1]) - .2 + (pB[1] - pA[1]) * .1 - dr * .18, (pA[2] + pB[2]) / 2]; const ap = []; for (let k = 0; k <= 22; k++) { const t = k / 22; ap.push(add(add(mul(pA, (1 - t) * (1 - t)), mul(pM, 2 * t * (1 - t))), mul(pB, t * t))); } ap.push([2.6, 4.9 + EX.f, -2.62], [2.6, .1, -2.62]); tube(gStr.air, ap, .028, hex("#d8e6ea"), 0, 0, .8); put(gStr.air, I);
     if (claw) { const C = M4.mul(M4.t(...O), R), F = M4.ry(Math.PI); put(claw[PART.tube], C); put(claw[PART.plate], C); put(claw[PART.block], M4.mul(C, M4.t(0, L.h, 0))); put(claw[PART.collar], M4.mul(C, M4.t(0, 1.34, 0)));
       for (const side of [I, F]) { const D = M4.mul(C, side); put(claw[PART.arm], M4.chain(D, M4.t(-LK.ux, L.h, 0), M4.rz(-phi))); const th = Math.atan2(L.hx - LK.px, L.hy); put(claw[PART.rod], M4.chain(D, M4.t(-(LK.px + L.hx) / 2, L.hy / 2, 0), M4.rz(th))); put(gPin, M4.mul(D, M4.t(-LK.ux, L.h, 0))); put(gPin, M4.mul(D, M4.t(-LK.px, 0, 0))); put(gPin, M4.mul(D, M4.t(-L.hx, L.hy, 0))); }
       const bt = armPt(phi, L.h, .03, -.43); for (const zz of [-.07, .07]) put(gBand, M4.chain(C, M4.t(0, bt[1], zz), M4.s(Math.abs(bt[0]) * 2, 1, 1))); }
@@ -356,11 +362,58 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const asp = w / h, fov = rad(30), fit = Math.max(16.6, 17.6 / Math.min(asp, 1.25) * .98) * cam.d, cp = Math.cos(cam.pitch), eye = add(cam.t, mul([Math.sin(cam.yaw) * cp, Math.sin(cam.pitch), Math.cos(cam.yaw) * cp], fit)); cam.eye = eye; vp = M4.mul(M4.persp(fov, asp, 1, 60), M4.look(eye, cam.t, [0, 1, 0]));
     const u = main.u; gl.useProgram(main.p); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniformMatrix4fv(u.uL, false, LM); gl.uniform3fv(u.uEye, eye); gl.uniform3fv(u.uSun, SUN); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, ballTex); gl.uniform1i(u.uBall, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sh.t); gl.uniform1i(u.uSh, 0);
-    for (const [m, M, t, ph] of list) { gl.uniformMatrix4fv(u.uM, false, M); gl.uniform3fv(u.uTint, t ? tints[t] : [1, 1, 1]); gl.uniform1f(u.uPhase, ph); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); }
+    for (const [m, M, t, ph, g] of list) { if (sel && sel !== "panels" && g !== sel) continue; gl.uniformMatrix4fv(u.uM, false, M); gl.uniform3fv(u.uTint, t ? tints[t] : [1, 1, 1]); gl.uniform1f(u.uPhase, ph); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); }
     const other = q => { gl.useProgram(q.p); gl.uniformMatrix4fv(q.u.uVP, false, vp); gl.uniformMatrix4fv(q.u.uM, false, M4.id()); if (q.u.uL) gl.uniformMatrix4fv(q.u.uL, false, LM); if (q.u.uEye) gl.uniform3fv(q.u.uEye, eye); if (q.u.uTint) gl.uniform3fv(q.u.uTint, [1, 1, 1]); if (q.u.uSh) gl.uniform1i(q.u.uSh, 0); };
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     other(ground); gl.bindVertexArray(gGround.vao); gl.drawElements(gl.TRIANGLES, gGround.n, gl.UNSIGNED_INT, 0); other(glass);
-    panes.map((p, k) => [len(sub(p.c, eye)), p, k]).sort((a, b) => b[0] - a[0]).forEach(([, p, k]) => { if (k === 4 && cam.view === "strings") return; gl.bindVertexArray(p.m.vao); gl.drawElements(gl.TRIANGLES, p.m.n, gl.UNSIGNED_INT, 0); }); gl.depthMask(true); gl.bindVertexArray(null);
+    if (sel && sel !== "panels") for (const [m, M, , , g] of list) { if (g === sel) continue; gl.uniformMatrix4fv(glass.u.uM, false, M); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); }
+    panes.map((p, k) => [len(sub(p.c, eye)), p, k]).sort((a, b) => b[0] - a[0]).forEach(([, p, k]) => { if ((k === 4 && cam.view === "strings") || (sel && sel !== "panels")) return; if (parts) gl.uniformMatrix4fv(glass.u.uM, false, M4.t(...(k === 4 ? [0, EX.l, 0] : [Math.sign(p.c[0]) * EX.w, EX.f, Math.sign(p.c[2]) * EX.w]))); gl.bindVertexArray(p.m.vao); for (let q = sel ? 4 : 1; q--;) gl.drawElements(gl.TRIANGLES, p.m.n, gl.UNSIGNED_INT, 0); }); gl.depthMask(true); gl.bindVertexArray(null);
+  }
+
+  /* ---------- take-apart view ---------- */
+  if (parts) return takeApart();
+  function takeApart() {
+    const bar = $("input[type=range]"), act = $("[data-act=apart]"), lines = $(".parts-lines"), tags = $$("[data-part]"), cards = $$("[data-card]");
+    // where each label points, and the camera target and distance when that section is picked
+    const P = { panels: { a: () => [-1.4, 6.04 + EX.l, 1.6], side: 0, t: () => [0, 4.4, 0], d: 1.75 }, gantry: { a: () => [S.x + .3, YR + EX.g, S.z + .2], side: 1, t: () => [0, YR + EX.g - .5, 0], d: .95 }, claw: { a: () => [S.O[0] - .45, S.O[1] + .6, S.O[2]], side: 0, t: () => [0, S.O[1] + .5, 0], d: .62, yaw: -.1 }, frame: { a: () => [2.9, 3.3 + EX.f, 2.9], side: 1, t: () => [0, 3 + EX.f, 0], d: 1.2 }, cranks: { a: () => [-3.42 - EX.c, CY + .5, CZ], side: 0, t: () => [0, 2.4, .4], d: 1.62 }, base: { a: () => [1.75, -.42, 3.1], side: 1, t: () => [.9, .5, 0], d: 1.3, yaw: -.3 } };
+    let e = 0, goal = 0, drag = null, raf = 0, last = 0, t = 0, seen = false, used = false, free = 0; const smooth = v => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); }, part = (from, to) => smooth((e - from) / (to - from));
+    cam.yaw = cam.goal.yaw = -.62; cam.pitch = cam.goal.pitch = .26; S.rope = .9;
+    function pose(dt) {
+      EX.l = 4.7 * part(0, .75); EX.w = 2.1 * part(.1, .8); EX.g = 2.5 * part(.2, .9); EX.f = .95 * part(.35, 1); EX.c = 1.15 * part(.3, 1);
+      // picked sections move the way the real ones do: cranks drive the carriage, air closes the claw
+      const run = sel === "gantry" || sel === "cranks", k = 1 - Math.exp(-dt * 3), A = run ? 1.5 * Math.sin(t * .9) : 0, B = run ? 1.2 * Math.sin(t * .63 + .4) : 0; S.A = lerp(S.A, A, k); S.B = lerp(S.B, B, k); const [X, Y] = pos(S.A, S.B); S.x = X; S.z = -Y;
+      const shut = sel === "claw" ? .5 - .5 * Math.cos(t * 1.7) : 0; S.phi = lerp(LK.open, LK.shut, shut); S.L = linkage(S.phi); S.O = [X, WY - S.rope - LK.top + EX.g * .52, -Y];
+    }
+    function view(dt) {
+      const g = sel ? P[sel] : { t: () => [0, lerp(2.35, 4.5, smooth(e)), 0], d: lerp(1.5, 1.82, smooth(e)) }, k = dt ? 1 - Math.exp(-dt * 4) : 1, to = g.t(), narrow = canvas.clientWidth < 620;
+      if (!drag && !still && performance.now() > free) cam.goal.yaw = (g.yaw ?? -.62) + (g.yaw === undefined ? .22 : .08) * Math.sin(t * .28);
+      cam.t = cam.t.map((v, i) => lerp(v, to[i], k)); cam.d = lerp(cam.d, g.d * (narrow ? 1.02 : 1), k); cam.yaw = lerp(cam.yaw, cam.goal.yaw, k); cam.pitch = lerp(cam.pitch, cam.goal.pitch, k);
+    }
+    function labels() {
+      const w = stage.clientWidth, h = stage.clientHeight; if (w < 620) { if (lines.childElementCount) lines.replaceChildren(); tags.forEach(b => { b.style.transform = ""; }); return; }
+      const at = { 0: [], 1: [] }; tags.forEach(b => { const p = P[b.dataset.part], q = p.a(), c = M4.mul(vp, M4.t(...q)), W = c[15]; at[p.side].push({ b, px: (c[12] / W * .5 + .5) * w, py: (.5 - c[13] / W * .5) * h, y: 0 }); });
+      let d = ""; for (const s of [0, 1]) { const L = at[s].sort((a, b) => a.py - b.py), gap = 58; L.forEach((o, i) => { o.y = Math.max(o.py, i ? L[i - 1].y + gap : 40); }); for (let i = L.length - 1, lim = h - 40; i >= 0; i--) { L[i].y = Math.min(L[i].y, lim); lim = L[i].y - gap; }
+        for (const o of L) { const bw = o.b.offsetWidth, x = s ? w - bw - 18 : 18; o.b.style.transform = `translate(${x.toFixed(1)}px,${(o.y - 22).toFixed(1)}px)`; const x0 = s ? x : x + bw, on = !sel || sel === o.b.dataset.part; if (on) d += `<path d="M${x0.toFixed(1)} ${o.y.toFixed(1)}H${(x0 + (s ? -22 : 22)).toFixed(1)}L${o.px.toFixed(1)} ${o.py.toFixed(1)}"/><circle cx="${o.px.toFixed(1)}" cy="${o.py.toFixed(1)}" r="5"/>`; } }
+      lines.innerHTML = d;
+    }
+    const sync = () => { bar.value = Math.round(e * 100); bar.style.setProperty("--p", e * 100 + "%"); const s = goal > .5 ? "Put it together" : "Take it apart"; if (act.textContent !== s) act.textContent = s; };
+    function tick(now) {
+      raf = requestAnimationFrame(tick); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; t += dt;
+      const step = dt / 2.1; e = Math.abs(goal - e) <= step ? goal : e + Math.sign(goal - e) * step; pose(dt); view(dt); draw(); labels(); sync();
+    }
+    const once = () => { if (still) { e = goal; pose(1); view(0); draw(); labels(); sync(); } };
+    function pick(k) { used = true; sel = sel === k ? "" : k; if (sel) goal = 1; tags.forEach(b => b.setAttribute("aria-pressed", b.dataset.part === sel)); cards.forEach(c => { c.hidden = c.dataset.card !== (sel || "all"); }); once(); }
+    tags.forEach(b => b.addEventListener("click", () => pick(b.dataset.part)));
+    act.addEventListener("click", () => { used = true; goal = goal > .5 ? 0 : 1; if (!goal && sel) pick(sel); once(); });
+    bar.addEventListener("input", () => { used = true; e = goal = bar.value / 100; if (sel && e < .6) pick(sel), goal = e; once(); });
+    canvas.addEventListener("pointerdown", ev => { drag = [ev.clientX, ev.clientY]; try { canvas.setPointerCapture(ev.pointerId); } catch (x) { /* optional */ } });
+    canvas.addEventListener("pointermove", ev => { if (!drag) return; cam.goal.yaw -= (ev.clientX - drag[0]) * .008; cam.goal.pitch = clamp(cam.goal.pitch + (ev.clientY - drag[1]) * .006, -.05, 1.3); drag = [ev.clientX, ev.clientY]; free = performance.now() + 1e9; once(); });
+    ["pointerup", "pointercancel"].forEach(q => canvas.addEventListener(q, () => { drag = null; }));
+    new IntersectionObserver(es => { const on = es[es.length - 1].isIntersecting; if (on && !raf && !still) { last = performance.now(); raf = requestAnimationFrame(tick); } else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } }, { threshold: .02 }).observe(stage);
+    new IntersectionObserver(es => { if (es[es.length - 1].isIntersecting && !seen) { seen = true; if (!used) setTimeout(() => { if (!used) { goal = 1; once(); } }, 900); } }, { threshold: .45 }).observe(stage);
+    if (still) { new ResizeObserver(once).observe(stage); let n = 0; const w = setInterval(() => { if (claw || n++ > 40) { clearInterval(w); once(); } }, 150); }
+    canvas.addEventListener("webglcontextlost", ev => { ev.preventDefault(); cancelAnimationFrame(raf); root.classList.add("no-3d"); });
+    pose(0); view(0); draw(); labels(); sync(); root.classList.add("ready"); root.partsState = { pick, set: v => { used = true; e = goal = v; }, get e() { return e; }, get sel() { return sel; }, cam };
   }
 
   /* ---------- controls ---------- */

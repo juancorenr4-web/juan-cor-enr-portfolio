@@ -69,10 +69,32 @@
 
   <main id="main">
     <div class="wrap">
-      <figure class="hero-figure reveal" style="view-transition-name: media-claw">
-        <img src="../assets/img/claw-cad.jpg" alt="SolidWorks assembly render of the claw machine: aluminum extrusion frame, plexiglass enclosure, CoreXY gantry, pneumatic claw and two hand cranks on a wooden base" width="1400" height="674">
-        <figcaption>SolidWorks assembly: 20×20&nbsp;mm aluminum frame, plexiglass enclosure, crank-driven gantry, pneumatic claw and prize chute.</figcaption>
-      </figure>
+      <section class="parts reveal" data-claw-parts data-base="../assets/" aria-label="Take the claw machine apart" style="view-transition-name: media-claw">
+        <div class="claw-stage parts-stage">
+          <img class="parts-still" src="../assets/img/claw-cad.jpg" alt="SolidWorks assembly of the claw machine: aluminum frame, plexiglass enclosure, gantry, pneumatic claw and two hand cranks on a wooden base" width="1400" height="674">
+          <canvas role="img" aria-label="3D model of the claw machine that comes apart into its sections"></canvas>
+          <svg class="parts-lines" aria-hidden="true"></svg>
+          <div class="parts-tags" role="group" aria-label="Sections">
+            <button type="button" data-part="panels" aria-pressed="false">Plexiglass</button>
+            <button type="button" data-part="gantry" aria-pressed="false">Gantry</button>
+            <button type="button" data-part="claw" aria-pressed="false">Claw</button>
+            <button type="button" data-part="frame" aria-pressed="false">Frame</button>
+            <button type="button" data-part="cranks" aria-pressed="false">Cranks and strings</button>
+            <button type="button" data-part="base" aria-pressed="false">Base and controls</button>
+          </div>
+        </div>
+        <div class="parts-info" aria-live="polite">
+          <div class="parts-card" data-card="all"><img src="../assets/img/claw-frame-strings.jpg" alt="The real machine being built, with the frame on its base and the strings routed"><div><h2>Take it apart</h2><b>Pick a section to see the real one</b><p>Drag to turn the model. The photo is the machine partway through our build.</p></div></div>
+          <div class="parts-card" data-card="panels" hidden><img src="../assets/img/claw-corner.jpg" alt="Top corner of the finished enclosure" loading="lazy"><div><h2>Plexiglass</h2><b>Clear panels all around</b><p>You can see every mechanism while you play. I sourced the panels, which were donated through True Value.</p></div></div>
+          <div class="parts-card" data-card="gantry" hidden><img src="../assets/img/claw-carriage.jpg" alt="The printed gantry carriage riding on its string" loading="lazy"><div><h2>Gantry</h2><b>Less than 2 mm of backlash</b><p>The carriage slides on a CoreXY string layout, the same idea many 3D printers use. A 9 V motor on it winds the claw up and down.</p></div></div>
+          <div class="parts-card" data-card="claw" hidden><img src="../assets/img/claw-pneumatic-kit.jpg" alt="The final claw with its pump, valve and tubing" loading="lazy"><div><h2>Claw</h2><b>93% grab success</b><p>Hand-pumped air closes it and a rubber band opens it again. I helped route and fit the tubing.</p></div></div>
+          <div class="parts-card" data-card="frame" hidden><img src="../assets/img/claw-corner-bracket.jpg" alt="A printed corner bracket joining three aluminum extrusions at the base of the frame" loading="lazy"><div><h2>Frame</h2><b>I led this build</b><p>600 mm lengths of 20×20 mm aluminum extrusion, held square by corner brackets we printed. The brackets took three versions.</p></div></div>
+          <div class="parts-card" data-card="cranks" hidden><img src="../assets/img/claw-crank.jpg" alt="The 3D printed hand crank" loading="lazy"><div><h2>Cranks and strings</h2><b>One crank per player</b><p>Each crank pulls its own string. Turn both and the claw moves along X or Y. Turn just one and it goes diagonally.</p></div></div>
+          <div class="parts-card" data-card="base" hidden><img src="../assets/img/claw-controls.jpg" alt="Pump and open or close valve on the wooden base" loading="lazy"><div><h2>Base and controls</h2><b>Plywood and 2×4s</b><p>It holds the pump, the air valve, the winch switch and the prize chute, and the frame bolts down to it.</p></div></div>
+        </div>
+        <div class="parts-bar"><button type="button" class="btn gold" data-act="apart">Take it apart</button><input type="range" min="0" max="100" value="0" aria-label="How far apart the sections are"></div>
+      </section>
+      <p class="parts-note">The claw is from our team’s SolidWorks file, with CAD led by Kameron Schad. The rest is modeled from the sizes in our report and manual, with small details simplified.</p>
 
       <div class="prose">
         <aside>
