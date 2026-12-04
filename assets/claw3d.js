@@ -191,6 +191,10 @@
   const gPulley = new Mesh().mat(COL.red, .3, 8).lathe([[0, -.045], [.125, -.045], [.125, -.03], [.09, -.008], [.09, .008], [.125, .03], [.125, .045], [0, .045]], 22).mat(COL.steel, .8).cyl(.035, .13, 12).mat("#f5e6d0", .2).box(.08, .048, 0, .05, .006, .022, .002).done();
   const gCrank = (() => { const m = new Mesh().mat(COL.print, .42, 8).torus(.56, .085, 52, 14); m.cyl(.15, .2, 26); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; m.at(M4.chain(M4.ry(a), M4.t(.33, 0, 0))).box(0, 0, 0, .42, .085, .09, .03); } m.at(M4.t(.5, -.34, 0)).mat(COL.steel, .8).cyl(.035, .6, 12); m.at(M4.t(.5, -.42, 0)).mat("#ffffff", .4).lathe([[0, -.28], [.07, -.28], [.095, -.22], [.085, 0], [.095, .2], [.07, .24], [0, .24]], 22); return m.at().done(); })();
   const gSpool = (() => { const p = [[0, -.2], [.4, -.2], [.42, -.18], [RP + .02, -.02], [RP, 0], [RP + .02, .02], [.42, .18], [.4, .2], [0, .2]], m = new Mesh().mat(COL.print, .4, 8).lathe(p, 36); for (let k = 0; k < 20; k++) for (const s of [-1, 1]) m.at(M4.chain(M4.ry(k * Math.PI / 10), M4.t(.34, s * .115, 0), M4.rz(-s * .98))).box(0, 0, 0, .025, .2, .035, .008); return m.at().done(); })();
+  // string tensioner, from the photos and the manual: a printed bracket on the inside of the base holding a short slotted track, with a clamp that slides in it
+  const TZ = -.65, TX = 2.62, gTens = new Mesh().mat(COL.red, .28, 8).box(-.07, -.39, 0, .14, .78, .98, .04).box(-.17, -.39, 0, .22, .78, .44, .05).box(.13, .03, 0, .42, .07, .98, .03).mat("#111114", .6, 0).box(-.285, -.42, -.075, .04, .7, .07, .005).box(-.285, -.42, .075, .04, .7, .07, .005).mat("#d6b565", .8, 7).at(M4.t(-.145, -.36, -.37)).ball(.035, [.4, 1, 1], 10).at(M4.t(-.145, -.36, .37)).ball(.035, [.4, 1, 1], 10).at().done();
+  const gClamp = new Mesh().mat(COL.red, .28, 8).box(0, 0, 0, .09, .13, .13, .02).mat("#111114", .7, 0).at(M4.chain(M4.t(-.06, 0, 0), M4.rz(Math.PI / 2))).cyl(.05, .05, 18).at().done();
+  const gEye = new Mesh().mat(COL.steel, .85, 0).at(M4.rx(Math.PI / 2)).torus(.115, .025, 26, 10).mat("#2f7fd0", .3, 8).at(M4.rx(Math.PI / 2)).cyl(.1, .05, 22).at().done();
   const gSwitch = new Mesh().mat(COL.steel, .85).at(M4.t(0, 0, .12)).cyl(.03, .02).at(M4.chain(M4.rx(Math.PI / 2), M4.t(0, .12, 0))).cyl(.028, .24, 14).at().done();
   const gPump = new Mesh().mat("#e8c33a", .5).at(M4.chain(M4.rx(Math.PI / 2))).cyl(.05, .34, 16).mat("#b23a2a", .4).at(M4.t(0, 0, .17)).box(0, 0, 0, .2, .2, .05, .02).at().done();
   const gPin = new Mesh().mat("#3b3b41", .6).at(M4.rx(Math.PI / 2)).cyl(.029, .2, 14).at().done();
@@ -240,7 +244,7 @@
   function spawn(p) { do { p.p = [lerp(-2.2, 2.2, rnd()), 0, lerp(-2.2, 2.2, rnd())]; } while (p.p[0] < CH.x + .5 && p.p[2] > CH.z - .5); p.p[1] = .2 + rnd() * 1.2; p.v = [0, 0, 0]; p.q = norm4([rnd() - .5, rnd() - .5, rnd() - .5, rnd()]); p.w = [0, 0, 0]; p.won = 0; p.held = 0; }
   const norm4 = q => { const l = Math.hypot(...q); return q.map(v => v / l); };
   (parts ? [] : ["soccer", "bear0", "tennis", "die", "bear1", "soccer", "bear2", "tennis", "die", "bear0", "soccer", "bear1", "tennis", "bear2", "die"]).forEach(k => { const p = { k, r: KIND[k][1], g: KIND[k][0], m: .08 + rnd() * .07 }; prizes.push(p); spawn(p); });      // 80-150 g, as tested
-  const boxes = [[-3.2, -1, -3.2, 3.2, 6, -PIT], [-3.2, -1, -3.2, -PIT, 6, 3], [PIT, -1, -3.2, 3.2, 6, 3.2], [CH.x, -1, PIT, 3.2, 6, 3.2], [-PIT, -1, CH.z - .1, CH.x + .1, .1, CH.z], [CH.x, -1, CH.z - .1, CH.x + .1, .1, PIT], [-3.2, -.02, 2.96, CH.x, 6, 3.1]];
+  const boxes = [[TX - .3, -.8, TZ - .5, TX, .06, TZ + .5], [-TX, -.8, TZ - .5, .3 - TX, .06, TZ + .5], [-3.2, -1, -3.2, 3.2, 6, -PIT], [-3.2, -1, -3.2, -PIT, 6, 3], [PIT, -1, -3.2, 3.2, 6, 3.2], [CH.x, -1, PIT, 3.2, 6, 3.2], [-PIT, -1, CH.z - .1, CH.x + .1, .1, CH.z], [CH.x, -1, CH.z - .1, CH.x + .1, .1, PIT], [-3.2, -.02, 2.96, CH.x, 6, 3.1]];
   const SUB = 4, H = 1 / 240, G = 98.1;
   function contact(p, n, d, mu, rel) {                       // push out along n by d, then friction against a surface that moved by rel
     p.p[0] += n[0] * d; p.p[1] += n[1] * d; p.p[2] += n[2] * d; const m = [p.p[0] - p.o[0] - rel[0], p.p[1] - p.o[1] - rel[1], p.p[2] - p.o[2] - rel[2]], k = dot(m, n), t = [m[0] - n[0] * k, m[1] - n[1] * k, m[2] - n[2] * k], l = len(t);
@@ -314,13 +318,14 @@
     }
     upload(m, v, ix, true);
   }
-  const EX = { f: 0, g: 0, l: 0, w: 0, c: 0 };                // how far each section is pulled out (all 0 in the game)
+  let clampY = -.24;                                         // height of the tensioner clamps
+  const EX = { f: 0, g: 0, l: 0, w: 0, c: 0, t: 0 };                // how far each section is pulled out (all 0 in the game)
   const dynMesh = () => ({ vao: gl.createVertexArray(), vb: gl.createBuffer(), ib: gl.createBuffer(), n: 0 });
   const gStr = { A: dynMesh(), B: dynMesh(), rope: dynMesh(), air: dynMesh() };
-  // one closed run per crank: carriage, gantry pulley, front corner, crank, front corner, back corner, far back corner, gantry pulley, carriage
+  // one closed run per crank: carriage, gantry pulley, front corner, crank, tensioner clamp, eyelet at the foot of the back post, back corner, far back corner, gantry pulley, carriage
   function route(side, x, z) {
-    const s = side, y = YS + EX.g - (s > 0 ? .07 : 0), cx = s * EX.c * .5, xi = 2.62, xo = 2.74, P = [[x + s * .28, y, z + .15], [s * xi, y, z + .15], [s * xi, y, 2.5], [s * xi + cx, CY - RP, CZ + RP], [s * xo + cx, CY - RP, CZ - RP], [s * xo, y, 2.28], [s * xo, y, -2.62], [-s * xi, y, -2.5], [-s * xi, y, z - .15], [x - s * .28, y, z - .15]];
-    return fillet(P, [0, .09, .09, RP, RP, .09, .09, .09, .09, 0]);
+    const s = side, y = YS + EX.g - (s > 0 ? .07 : 0), cx = s * EX.c * .5, xi = 2.62, xo = 2.74, P = [[x + s * .28, y, z + .15], [s * xi, y, z + .15], [s * xi, y, 2.5], [s * xi + cx, CY - RP, CZ + RP], [s * (TX - .35 - EX.t), clampY + .1, TZ + .56], [s * (TX - .35 - EX.t), clampY, TZ], [s * (TX - .35 - EX.t), clampY + .1, TZ - .56], [s * 2.6, .2 + EX.f, -2.6], [s * 2.6, y, -2.62], [-s * xi, y, -2.5], [-s * xi, y, z - .15], [x - s * .28, y, z - .15]];
+    return fillet(P, [0, .09, .09, RP, .04, .04, .04, .05, .09, .09, .09, 0]);
   }
 
   /* ---------- drawing ---------- */
@@ -344,7 +349,8 @@
     // strings
     grp = "cranks";
     for (const [s, v, k] of [[-1, S.A, "A"], [1, S.B, "B"]]) { const { out, cen } = route(s, x, z); let c = 0, best = 1e9, acc = 0; for (let j = 0; j < out.length; j++) { if (j) acc += len(sub(out[j], out[j - 1])); const d = len(sub(out[j], [s * (2.62 + EX.c * .5), CY, CZ])); if (d < best) { best = d; c = acc; } } const go = s < 0 ? v : -v; tube(gStr[k], out, .016, hex(COL[k.toLowerCase()]), -c + 200, 3, 0); put(gStr[k], I, null, go);
-      cen.forEach((p, j) => { if (j === 2 || j === 3) return; const flat = j === 0 || j > 4; put(gPulley, M4.chain(M4.t(...p), flat ? I : M4.rz(Math.PI / 2), M4.ry((v / .09) * (j % 2 ? 1 : -1)))); }); }
+      cen.forEach((p, j) => { if (j > 1 && j < 6) return; if (j === 6) { put(gEye, M4.t(s * 2.6, .2 + EX.f, -2.6)); return; } put(gPulley, M4.chain(M4.t(...p), j === 7 ? M4.rx(Math.PI / 2) : j === 1 ? M4.rz(Math.PI / 2) : I, M4.ry((v / .09) * (j % 2 ? 1 : -1)))); }); }
+    grp = "tension"; for (const s of [-1, 1]) { const F = s > 0 ? I : M4.ry(Math.PI); put(gTens, M4.mul(M4.t(s * (TX - EX.t), 0, TZ), F)); put(gClamp, M4.mul(M4.t(s * (TX - .33 - EX.t), clampY, TZ), F)); }
     // winch string, claw, air line
     grp = "claw"; const top = add(O, tv(R, [0, LK.top, 0])), W0 = [x, WY - .04 + EX.g, z], sag = Math.min(.25, S.slack), mid = add(mul(add(top, W0), .5), [sag * .7, 0, sag * .4]); const rp = []; for (let k = 0; k <= 10; k++) { const t = k / 10; rp.push(add(add(mul(W0, (1 - t) * (1 - t)), mul(mid, 2 * t * (1 - t))), mul(top, t * t))); } tube(gStr.rope, rp, .02, hex("#f3efe6"), 0, 0, .1); put(gStr.rope, I);
     const pA = add(O, tv(R, [0, 1.15, .1])), pB = [2.55, 5.2 + EX.f, -2.5], dr = 1.5 + .5 * len(sub(pB, pA)) * .25, pM = [(pA[0] + pB[0]) / 2, Math.min(pA[1], pB[1]) - .2 + (pB[1] - pA[1]) * .1 - dr * .18, (pA[2] + pB[2]) / 2]; const ap = []; for (let k = 0; k <= 22; k++) { const t = k / 22; ap.push(add(add(mul(pA, (1 - t) * (1 - t)), mul(pM, 2 * t * (1 - t))), mul(pB, t * t))); } ap.push([2.6, 4.9 + EX.f, -2.62], [2.6, .1, -2.62]); tube(gStr.air, ap, .028, hex("#d8e6ea"), 0, 0, .8); put(gStr.air, I);
@@ -353,6 +359,7 @@
       const bt = armPt(phi, L.h, .03, -.43); for (const zz of [-.07, .07]) put(gBand, M4.chain(C, M4.t(0, bt[1], zz), M4.s(Math.abs(bt[0]) * 2, 1, 1))); }
     for (const p of prizes) put(p.g, M4.chain(M4.t(...p.p), M4.quat(p.q), M4.s(p.r, p.r, p.r)));
   }
+  const solid = (g, m) => g === sel || (sel === "tension" && (m === gStr.A || m === gStr.B));     // the strings stay coloured with their tensioners
   function draw() {
     const w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(devicePixelRatio || 1, 2) * quality; if (!w || !h) return; if (canvas.width !== Math.round(w * d) || canvas.height !== Math.round(h * d)) { canvas.width = Math.round(w * d); canvas.height = Math.round(h * d); }
     scene();
@@ -362,11 +369,11 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const asp = w / h, fov = rad(30), fit = Math.max(16.6, 17.6 / Math.min(asp, 1.25) * .98) * cam.d, cp = Math.cos(cam.pitch), eye = add(cam.t, mul([Math.sin(cam.yaw) * cp, Math.sin(cam.pitch), Math.cos(cam.yaw) * cp], fit)); cam.eye = eye; vp = M4.mul(M4.persp(fov, asp, 1, 60), M4.look(eye, cam.t, [0, 1, 0]));
     const u = main.u; gl.useProgram(main.p); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniformMatrix4fv(u.uL, false, LM); gl.uniform3fv(u.uEye, eye); gl.uniform3fv(u.uSun, SUN); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, ballTex); gl.uniform1i(u.uBall, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sh.t); gl.uniform1i(u.uSh, 0);
-    for (const [m, M, t, ph, g] of list) { if (sel && sel !== "panels" && g !== sel) continue; gl.uniformMatrix4fv(u.uM, false, M); gl.uniform3fv(u.uTint, t ? tints[t] : [1, 1, 1]); gl.uniform1f(u.uPhase, ph); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); }
+    for (const [m, M, t, ph, g] of list) { if (sel && sel !== "panels" && !solid(g, m)) continue; gl.uniformMatrix4fv(u.uM, false, M); gl.uniform3fv(u.uTint, t ? tints[t] : [1, 1, 1]); gl.uniform1f(u.uPhase, ph); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); }
     const other = q => { gl.useProgram(q.p); gl.uniformMatrix4fv(q.u.uVP, false, vp); gl.uniformMatrix4fv(q.u.uM, false, M4.id()); if (q.u.uL) gl.uniformMatrix4fv(q.u.uL, false, LM); if (q.u.uEye) gl.uniform3fv(q.u.uEye, eye); if (q.u.uTint) gl.uniform3fv(q.u.uTint, [1, 1, 1]); if (q.u.uSh) gl.uniform1i(q.u.uSh, 0); };
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     other(ground); gl.bindVertexArray(gGround.vao); gl.drawElements(gl.TRIANGLES, gGround.n, gl.UNSIGNED_INT, 0); other(glass);
-    if (sel && sel !== "panels") for (const [m, M, , , g] of list) { if (g === sel) continue; gl.uniformMatrix4fv(glass.u.uM, false, M); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); }
+    if (sel && sel !== "panels") for (const [m, M, , , g] of list) { if (solid(g, m)) continue; gl.uniformMatrix4fv(glass.u.uM, false, M); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); }
     panes.map((p, k) => [len(sub(p.c, eye)), p, k]).sort((a, b) => b[0] - a[0]).forEach(([, p, k]) => { if ((k === 4 && cam.view === "strings") || (sel && sel !== "panels")) return; if (parts) gl.uniformMatrix4fv(glass.u.uM, false, M4.t(...(k === 4 ? [0, EX.l, 0] : [Math.sign(p.c[0]) * EX.w, EX.f, Math.sign(p.c[2]) * EX.w]))); gl.bindVertexArray(p.m.vao); for (let q = sel ? 4 : 1; q--;) gl.drawElements(gl.TRIANGLES, p.m.n, gl.UNSIGNED_INT, 0); }); gl.depthMask(true); gl.bindVertexArray(null);
   }
 
@@ -375,18 +382,18 @@
   function takeApart() {
     const bar = $("input[type=range]"), act = $("[data-act=apart]"), lines = $(".parts-lines"), tags = $$("[data-part]"), cards = $$("[data-card]");
     // where each label points, and the camera target and distance when that section is picked
-    const P = { panels: { a: () => [-1.4, 6.04 + EX.l, 1.6], side: 0, t: () => [0, 4.4, 0], d: 1.75 }, gantry: { a: () => [S.x + .3, YR + EX.g, S.z + .2], side: 1, t: () => [0, YR + EX.g - .5, 0], d: .95 }, claw: { a: () => [S.O[0] - .45, S.O[1] + .6, S.O[2]], side: 0, t: () => [0, S.O[1] + .5, 0], d: .62, yaw: -.1 }, frame: { a: () => [2.9, 3.3 + EX.f, 2.9], side: 1, t: () => [0, 3 + EX.f, 0], d: 1.2 }, cranks: { a: () => [-3.42 - EX.c, CY + .5, CZ], side: 0, t: () => [0, 2.4, .4], d: 1.62 }, base: { a: () => [1.75, -.42, 3.1], side: 1, t: () => [.9, .5, 0], d: 1.3, yaw: -.3 } };
+    const P = { panels: { a: () => [-1.4, 6.04 + EX.l, 1.6], side: 0, t: () => [0, 4.4, 0], d: 1.75 }, gantry: { a: () => [S.x + .3, YR + EX.g, S.z + .2], side: 1, t: () => [0, YR + EX.g - .5, 0], d: .95 }, claw: { a: () => [S.O[0] - .45, S.O[1] + .6, S.O[2]], side: 0, t: () => [0, S.O[1] + .5, 0], d: .62, yaw: -.1 }, frame: { a: () => [2.9, 3.3 + EX.f, 2.9], side: 1, t: () => [0, 3 + EX.f, 0], d: 1.2 }, cranks: { a: () => [-3.42 - EX.c, CY + .5, CZ], side: 0, t: () => [0, 2.4, .4], d: 1.62 }, tension: { a: () => [TX - .4 - EX.t, clampY, TZ], side: 1, t: () => [1.75, .1, -.75], d: .42, yaw: -.95, pitch: .42 }, base: { a: () => [1.75, -.42, 3.1], side: 1, t: () => [.9, .5, 0], d: 1.3, yaw: -.3 } };
     let e = 0, goal = 0, drag = null, raf = 0, last = 0, t = 0, seen = false, used = false, free = 0; const smooth = v => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); }, part = (from, to) => smooth((e - from) / (to - from));
     cam.yaw = cam.goal.yaw = -.62; cam.pitch = cam.goal.pitch = .26; S.rope = .9;
     function pose(dt) {
-      EX.l = 4.7 * part(0, .75); EX.w = 2.1 * part(.1, .8); EX.g = 2.5 * part(.2, .9); EX.f = .95 * part(.35, 1); EX.c = 1.15 * part(.3, 1);
+      EX.l = 4.7 * part(0, .75); EX.w = 2.1 * part(.1, .8); EX.g = 2.5 * part(.2, .9); EX.f = .95 * part(.35, 1); EX.c = 1.15 * part(.3, 1); EX.t = .38 * part(.4, 1);
       // picked sections move the way the real ones do: cranks drive the carriage, air closes the claw
       const run = sel === "gantry" || sel === "cranks", k = 1 - Math.exp(-dt * 3), A = run ? 1.5 * Math.sin(t * .9) : 0, B = run ? 1.2 * Math.sin(t * .63 + .4) : 0; S.A = lerp(S.A, A, k); S.B = lerp(S.B, B, k); const [X, Y] = pos(S.A, S.B); S.x = X; S.z = -Y;
-      const shut = sel === "claw" ? .5 - .5 * Math.cos(t * 1.7) : 0; S.phi = lerp(LK.open, LK.shut, shut); S.L = linkage(S.phi); S.O = [X, WY - S.rope - LK.top + EX.g * .52, -Y];
+      clampY = sel === "tension" ? -.36 + .2 * Math.cos(t * 1.5) : lerp(clampY, -.24, k); const shut = sel === "claw" ? .5 - .5 * Math.cos(t * 1.7) : 0; S.phi = lerp(LK.open, LK.shut, shut); S.L = linkage(S.phi); S.O = [X, WY - S.rope - LK.top + EX.g * .52, -Y];
     }
     function view(dt) {
-      const g = sel ? P[sel] : { t: () => [0, lerp(2.35, 4.5, smooth(e)), 0], d: lerp(1.5, 1.82, smooth(e)) }, k = dt ? 1 - Math.exp(-dt * 4) : 1, to = g.t(), narrow = canvas.clientWidth < 620;
-      if (!drag && !still && performance.now() > free) cam.goal.yaw = (g.yaw ?? -.62) + (g.yaw === undefined ? .22 : .08) * Math.sin(t * .28);
+      if (still && sel && !drag && performance.now() > free) { cam.goal.yaw = P[sel].yaw ?? -.62; cam.goal.pitch = P[sel].pitch ?? .26; } const g = sel ? P[sel] : { t: () => [0, lerp(2.35, 4.5, smooth(e)), 0], d: lerp(1.5, 1.82, smooth(e)) }, k = dt ? 1 - Math.exp(-dt * 4) : 1, to = g.t(), narrow = canvas.clientWidth < 620;
+      if (!drag && !still && performance.now() > free) { cam.goal.yaw = (g.yaw ?? -.62) + (g.yaw === undefined ? .22 : .08) * Math.sin(t * .28); cam.goal.pitch = g.pitch ?? .26; }
       cam.t = cam.t.map((v, i) => lerp(v, to[i], k)); cam.d = lerp(cam.d, g.d * (narrow ? 1.02 : 1), k); cam.yaw = lerp(cam.yaw, cam.goal.yaw, k); cam.pitch = lerp(cam.pitch, cam.goal.pitch, k);
     }
     function labels() {
