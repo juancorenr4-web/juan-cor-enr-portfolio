@@ -1744,6 +1744,8 @@ table.data td.num { font-variant-numeric: tabular-nums; }
   .gear-rig .portrait { width: 180px; height: 180px; }
   .gear-rig .dim { display: none; }
 }
+@media (min-width: 1440px) { .gear-rig { width: 290px; height: 290px; } }
+@media (min-width: 861px) and (max-width: 1140px) { .gear-rig { width: 205px; height: 205px; } .gear-rig .dim { bottom: -54px; } }
 
 /* ---------- CAD crosshair ---------- */
 .xhair, .xhair-label { position: absolute; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .25s; }
