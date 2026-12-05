@@ -6,6 +6,14 @@
   const getJSON = async url => { const r = await fetch(url, { cache: "no-store" }); if (!r.ok) throw new Error(r.status); return r.json(); };
   const when = (iso, opts) => new Date(iso).toLocaleString(undefined, opts || { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const stamp = () => "Updated " + new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  // ticker under the page title: each live panel adds a line
+  const ticks = new Map(), track = $(".ox-track"), ORDER = ["f1", "f1n", "barca", "golf", "mesa", "river"];
+  function tick(key, text) {
+    if (!track) return; ticks.set(key, text);
+    const items = ORDER.filter(k => ticks.has(k)).map(k => ticks.get(k)), make = () => items.map(s => el("span", "", s));
+    track.replaceChildren(...make(), ...make());                        // twice, so the loop is seamless
+    track.style.setProperty("--dur", Math.max(20, items.join("").length * .3) + "s");
+  }
 
   /* ---------- fútbol ---------- */
   const box = $("[data-scores]");
@@ -16,7 +24,7 @@
     const side = c => { const s = el("div", "side"); const img = el("img"); img.src = c.team.logos?.[0]?.href || c.team.logo || ""; img.alt = ""; img.width = img.height = 44; img.loading = "lazy"; img.onerror = () => img.remove(); s.append(img, el("b", "", c.team.shortDisplayName || c.team.displayName)); return s; };
     const score = c => c.score?.displayValue ?? c.score ?? "";
     function match(label, ev, comp, live) {
-      const card = el("div", "match" + (live ? " live" : "")), cs = [...comp.competitors].sort(a => a.homeAway === "home" ? -1 : 1);
+      const card = el("div", "match" + (live ? " live" : "")); card.style.setProperty("--i", label === "Next match" ? 1 : 0); const cs = [...comp.competitors].sort(a => a.homeAway === "home" ? -1 : 1);
       const head = el("p", "match-head"); if (live) head.append(el("i", "dot")); head.append(label + " · " + (ev.league?.abbreviation || ev.season?.displayName || "")); card.append(head);
       const row = el("div", "match-row"); row.append(side(cs[0]));
       const mid = el("div", "mid"); const st = comp.status?.type || {};
@@ -36,6 +44,7 @@
         if (done[0]) cards.push(match("Last result", done[0], done[0].competitions[0]));
         const up = ahead.find(e => e !== now); if (up) cards.push(match("Next match", up, up.competitions[0]));
         out.replaceChildren(...(cards.length ? cards : [el("p", "score-msg", "No matches listed right now.")]));
+        if (team === "83") { const e = done[0]; if (now) tick("barca", "Barça playing now: " + cards[0].querySelector(".sc").textContent); else if (e) { const c = e.competitions[0].competitors, h = c.find(x => x.homeAway === "home"), a = c.find(x => x.homeAway === "away"), nm = x => x.team.shortDisplayName || x.team.displayName; tick("barca", `${nm(h)} ${score(h)}–${score(a)} ${nm(a)}`); } }
         note.textContent = stamp() + (live ? " · refreshing every 30 seconds" : "");
         // refresh fast during a match, and around kickoff so the live score appears on its own
         const soon = up && new Date(up.date) - Date.now() < 15 * 60e3;
@@ -60,12 +69,19 @@
     Promise.allSettled([getJSON(`${API}/last/results.json`), getJSON(`${API}/driverStandings.json`), getJSON(`${API}/next.json`)]).then(([last, table, next]) => {
       if (last.status === "fulfilled") { const r = last.value.MRData.RaceTable.Races[0]; if (r) { const max = r.Results.find(x => x.Driver.driverId === "max_verstappen"), win = r.Results[0]; put("last", max ? "P" + max.positionText : "—", `${r.raceName}. Won by ${win.Driver.givenName} ${win.Driver.familyName}.`); } }
       else put("last", "—", "Results aren’t loading right now.");
-      if (table.status === "fulfilled") { const L = table.value.MRData.StandingsTable.StandingsLists[0], me = L?.DriverStandings.find(x => x.Driver.driverId === "max_verstappen"); if (me) put("champ", "P" + me.position, `${me.points} points after round ${L.round}`); }
+      if (table.status === "fulfilled") { const L = table.value.MRData.StandingsTable.StandingsLists[0], me = L?.DriverStandings.find(x => x.Driver.driverId === "max_verstappen"); if (me) { put("champ", "P" + me.position, `${me.points} points after round ${L.round}`); tick("f1", `Verstappen P${me.position} in the championship, ${me.points} points`); } }
       else put("champ", "—", "Standings aren’t loading right now.");
-      if (next.status === "fulfilled") { const r = next.value.MRData.RaceTable.Races[0]; if (r) put("next", r.raceName.replace(" Grand Prix", " GP"), when(`${r.date}T${r.time || "12:00:00Z"}`) + " your time"); else put("next", "Season over", "The next season’s calendar isn’t out yet."); }
+      if (next.status === "fulfilled") { const r = next.value.MRData.RaceTable.Races[0]; if (r) { const at = `${r.date}T${r.time || "12:00:00Z"}`; put("next", r.raceName.replace(" Grand Prix", " GP"), when(at) + " your time"); tick("f1n", `Next F1 race: ${r.raceName}, ${when(at, { weekday: "short", month: "short", day: "numeric" })}`); } else put("next", "Season over", "The next season’s calendar isn’t out yet."); }
       else put("next", "—", "The calendar isn’t loading right now.");
       f1.querySelector(".live-note").textContent = stamp();
     });
+  }
+
+  /* ---------- F1 photo drifts sideways as you scroll ---------- */
+  const shot = $(".f1-shot img");
+  if (shot && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let ask = false; const move = () => { ask = false; const r = shot.parentElement.getBoundingClientRect(), p = (innerHeight - r.top) / (innerHeight + r.height); if (p > -0.2 && p < 1.2) shot.style.translate = `${((p - .5) * -5).toFixed(2)}% 0`; };
+    addEventListener("scroll", () => { if (!ask) { ask = true; requestAnimationFrame(move); } }, { passive: true }); move();
   }
 
   /* ---------- weather at the three spots ---------- */
@@ -89,6 +105,7 @@
     getJSON(url).then(list => {
       (Array.isArray(list) ? list : [list]).forEach((w, i) => { data[keys[i]] = w; const [txt, ic] = WMO(w.current.weather_code), b = $(`[data-spot=${keys[i]}]`), t = el("em", "wx-chip"); t.innerHTML = icon(ic); t.append(Math.round(w.current.temperature_2m) + "°F"); t.title = txt; b.append(t); });
       show(); $(".wx-note").textContent = stamp();
+      if (data.mesa) tick("mesa", `Grand Mesa ${Math.round(data.mesa.current.temperature_2m)}°F right now`); if (data.river) tick("river", `Grand Junction ${Math.round(data.river.current.temperature_2m)}°F`);
     }).catch(() => { panel.textContent = "The weather isn’t loading right now."; });
     document.querySelectorAll("[data-spot]").forEach(b => b.addEventListener("click", () => {
       map.dataset.map = b.dataset.spot;
@@ -122,7 +139,7 @@
         show.forEach((p, i) => {
           const s = num(p.score), tied = players.filter(q => num(q.score) === s).length > 1, pos = players.findIndex(q => num(q.score) === s) + 1;
           const rd = (p.linescores || []).find(l => l.period === round) || (p.linescores || []).slice(-1)[0], holes = rd?.linescores?.length || 0;
-          const r = tb.insertRow(); if (i < 1) r.className = "lead";
+          const r = tb.insertRow(); if (i < 1) r.className = "lead"; r.style.setProperty("--i", i);
           r.insertCell().textContent = (tied ? "T" : "") + pos;
           const nm = r.insertCell(); const fl = p.athlete?.flag?.href; if (fl) { const im = el("img"); im.src = fl; im.alt = p.athlete.flag.alt || ""; im.width = 18; im.height = 12; im.loading = "lazy"; nm.append(im); } nm.append(p.athlete?.displayName || "");
           const tp = r.insertCell(); tp.textContent = par(p.score); if (s < 0) tp.className = "under";
@@ -131,6 +148,7 @@
         });
         const more = el("button", "golf-more", all ? "Show the top 10" : `Show all ${players.length}`); more.type = "button"; more.onclick = () => { all = !all; load(); };
         body.replaceChildren(head, table, ...(players.length > 10 ? [more] : []));
+        if (tour === "pga" && players[0]) tick("golf", `${players[0].athlete?.displayName} ${st.state === "post" ? "won" : "leads"} the ${ev.name} at ${par(players[0].score)}`);
         note.textContent = stamp() + (live ? " · refreshing every minute" : "");
         if (live) timer = setTimeout(load, 60e3);
       } catch (e) {
