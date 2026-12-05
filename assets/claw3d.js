@@ -150,6 +150,14 @@
     [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 2, 36]].forEach(([l, s, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, s, gl.FLOAT, false, 44, o); }); gl.bindVertexArray(null); m.n = i.length;
   }
 
+  // M5 button-head socket bolt sitting on a surface at p, facing out along n (an axis direction); keeps the mesh's current colour afterwards
+  function bolt(m, p, n, r = .048) {
+    const keep = [m.c, m.g, m.t, m.m], R = n[1] ? (n[1] > 0 ? M4.id() : M4.rx(Math.PI)) : n[0] ? M4.rz(n[0] > 0 ? -Math.PI / 2 : Math.PI / 2) : M4.rx(n[2] > 0 ? Math.PI / 2 : -Math.PI / 2), B = M4.mul(M4.t(...p), R);
+    m.mat("#1c1c20", .8, 0).at(B).lathe([[0, 0], [r, 0], [r * .96, .012], [r * .72, .026], [r * .4, .031], [0, .031]], 14);
+    m.mat("#060607", .2, 0).at(M4.mul(B, M4.ry(Math.PI / 6))).lathe([[0, .0312], [r * .42, .0312], [r * .42, .0318], [0, .0318]], 6);
+    [m.c, m.g, m.t] = keep; m.m = keep[3]; return m;
+  }
+
   /* ---------- the machine ---------- */
   const COL = { black: "#26262a", print: "#232327", red: "#8e3622", pine: "#dcb37c", ply: "#e3c293", steel: "#b9bcc2", a: "#ff4f55", b: "#2f9bff" };
   const YR = 5.9, YS = 5.62, FLOOR = -.8, PIT = 2.62, CH = { x: -1.5, z: 1.5 }, CZ = 1.15, CY = .52, RP = .25;       // rail height, string height, pit floor, half pit, chute corner, crank z / y, crank pulley radius
@@ -159,8 +167,28 @@
   for (const x of [-2.9, 2.9]) for (const z of [-2.9, 2.9]) world.at(M4.t(x, 2.95, z)).rail(5.9);
   for (const s of [-2.9, 2.9]) { world.at(M4.chain(M4.t(0, YR, s), M4.rz(Math.PI / 2))).rail(5.7); world.at(M4.chain(M4.t(s, YR, 0), M4.rx(Math.PI / 2))).rail(5.7); }
   world.at().mat(COL.red, .28, 8);
-  for (const x of [-1, 1]) for (const z of [-1, 1]) { world.box(x * 2.9, YR, z * 2.9, .25, .25, .25).box(x * 2.9, YR - .36, z * 2.9, .235, .5, .235).box(x * 2.56, YR, z * 2.9, .5, .235, .235).box(x * 2.9, YR, z * 2.56, .235, .235, .5); }
+  // corner brackets, from the build photos: a small printed block where the three rails meet, with arms that sit down inside the
+  // rails' T-slot grooves (flush with the rail faces), forming an L on each outside face. Groove: 6 mm wide, 1.8 mm deep here.
+  const GV = .091, SL = .45, S0 = 2.8 - SL / 2;
+  for (const x of [-1, 1]) for (const z of [-1, 1]) {
+    world.box(x * 2.9, YR, z * 2.9, .22, .22, .22, .02);
+    world.box(x * S0, YR + GV, z * 2.9, SL, .018, .056, .004).box(x * S0, YR, z * (2.9 + GV), SL, .056, .018, .004);                       // rail along x: top and outside grooves
+    world.box(x * 2.9, YR + GV, z * S0, .056, .018, SL, .004).box(x * (2.9 + GV), YR, z * S0, .018, .056, SL, .004);                       // rail along z
+    world.box(x * (2.9 + GV), YR - .1 - SL / 2, z * 2.9, .018, SL, .056, .004).box(x * 2.9, YR - .1 - SL / 2, z * (2.9 + GV), .056, SL, .018, .004);   // post
+  }
   world.mat(COL.print, .3, 8); for (const x of [-1, 1]) for (const z of [-1, 1]) world.box(x * 2.86, .16, z * 2.86, .34, .32, .34);
+  // M5 button-head bolts, as in the build photos: each corner bracket arm is bolted into the rail through a T-nut, and so is each foot
+  for (const x of [-1, 1]) for (const z of [-1, 1]) {
+    // one M5 screw through each bracket arm into a T-nut in the groove
+    bolt(world, [x * 2.5, YR + .1, z * 2.9], [0, 1, 0], .04); bolt(world, [x * 2.9, YR + .1, z * 2.5], [0, 1, 0], .04);
+    bolt(world, [x * 2.5, YR, z * 3.0], [0, 0, z], .04); bolt(world, [x * 3.0, YR, z * 2.5], [x, 0, 0], .04);
+    bolt(world, [x * 3.0, YR - .4, z * 2.9], [x, 0, 0], .04); bolt(world, [x * 2.9, YR - .4, z * 3.0], [0, 0, z], .04);
+    bolt(world, [x * 3.031, .22, z * 2.86], [x, 0, 0]); bolt(world, [x * 2.86, .22, z * 3.031], [0, 0, z]);
+  }
+  // string guides, from the build photo: on each back post, just below the corner bracket, two small printed blocks are bolted
+  // into the groove and the string runs up through them on its way to the top corner pulley
+  world.mat(COL.red, .28, 8);
+  for (const x of [-1, 1]) for (const y of [YR - .66, YR - .84]) { world.box(x * 2.665, y, -2.61, .27, .1, .12, .015); bolt(world, [x * 2.53, y, -2.61], [-x, 0, 0], .04); }
   const gFrame = world.done(); world = new Mesh();
   // base: 2x4 sides, plywood floor, chute in the front-left corner
   world.mat(COL.pine, .12, 1); const W = PIT + .19, BH = .95;
@@ -177,21 +205,41 @@
       const e = world.vert([CUP.x, CUP.y, 3], u), f = world.vert(P(R + o, a0, CUP.y), u), g = world.vert(P(R + o, a1, CUP.y), u); world.tri(e, f, g); } }
   // crank mounts and axles, front panel
   for (const s of [-1, 1]) { world.mat(COL.print, .35, 8).box(s * 2.81, .2, CZ, .3, .4, .62).box(s * 2.81, CY, CZ, .28, .36, .36, .08); world.mat(COL.steel, .8, 0).at(M4.chain(M4.t(s * 2.95, CY, CZ), M4.rz(Math.PI / 2))).cyl(.07, 1.0).at(); }
-  world.mat(COL.print, .4, 8).box(.15, -.47, 3.03, .26, .44, .07, .03).box(1.85, -.47, 3.035, 1, .15, .07, .03).box(1.85, -.58, 3.14, .64, .26, .24, .03);
+  world.mat("#2f6fd0", .35, 8).box(.15, -.47, 3.03, .2, .4, .05, .02).mat("#ffffff", .2, 0).box(.15, -.36, 3.056, .03, .08, .004, .001).box(.15, -.31, 3.056, .08, .02, .004, .001).mat(COL.print, .4, 8).box(1.85, -.47, 3.035, 1, .15, .07, .03).box(1.85, -.58, 3.14, .64, .26, .24, .03);
   world.mat("#3a7fd0", .35, 8).box(1.85, -.2, 3.025, 1, .3, .05, .02).mat("#ffffff", .2, 0).box(1.44, -.2, 3.052, .016, .17, .006, .002);
   const gWorld = world.done();
 
+  // screws that hold each plexiglass panel to the frame: six per wall, four on the lid
+  // top skirt, from the build photos: plywood boards stand on the top edge so the lid sits above the gantry and it can move freely.
+  // Red brackets join the boards at the corners, the lid overhangs the boards a little, and a black handle sits in the middle of it.
+  const LID = 6.83, SK = { lo: 6.0, hi: 6.8, t: .12 };
+  const gSkirt = (() => { const m = new Mesh().mat(COL.ply, .12, 2), h = SK.hi - SK.lo, y = (SK.lo + SK.hi) / 2, e = 3.07 - SK.t / 2;
+    for (const s of [-1, 1]) { m.box(s * e, y, 0, SK.t, h, 6.14, .01); m.box(0, y, s * e, 6.14 - 2 * SK.t, h, SK.t, .01); }
+    m.mat(COL.red, .28, 8); for (const x of [-1, 1]) for (const z of [-1, 1]) { m.box(x * 2.82, SK.hi - .1, z * (e - .1), .38, .2, .1, .015).box(x * (e - .1), SK.hi - .1, z * 2.82, .1, .2, .38, .015); bolt(m, [x * 2.72, SK.hi - .1, z * (e - .155)], [0, 0, -z], .036); bolt(m, [x * (e - .155), SK.hi - .1, z * 2.72], [-x, 0, 0], .036); }
+    return m.done(); })();
+  const gHandle = new Mesh().mat("#141416", .55, 0).box(0, LID + .17, 0, .95, .045, .09, .02).box(-.43, LID + .1, 0, .08, .14, .09, .02).box(.43, LID + .1, 0, .08, .14, .09, .02).done();
+  const paneBolts = [[0, 3.07, 2], [0, -3.07, 2], [3.07, 0, 0], [-3.07, 0, 0], [0, 6.07, 1]].map(([x, z, k], i) => { const m = new Mesh(); if (i === 4) { for (const a of [-2.88, 2.88]) for (const b of [-2.88, 2.88]) bolt(m, [a, LID + .03, b], [0, 1, 0], .042); } else for (const y of [.3, 3, 5.7]) for (const s of [-2.85, 2.85]) i < 2 ? bolt(m, [s, y, z], [0, 0, Math.sign(z)], .042) : bolt(m, [x, y, s], [Math.sign(x), 0, 0], .042); return m.done(); });
+
   // plexiglass: side panels and lid (lid is hidden in the string view)
   const pane = (x, y, z, sx, sy, sz, m) => { m.t = 0; m.box(x, y, z, sx, sy, sz, .004); m.t = 1; const e = .03; if (sy < .1) { for (const s of [-1, 1]) m.box(x + s * sx / 2, y, z, e, sy * 1.2, sz, .002).box(x, y, z + s * sz / 2, sx, sy * 1.2, e, .002); } else { const wide = sx > sz; m.box(x, y + sy / 2, z, wide ? sx : sx * 1.2, e, wide ? sz * 1.2 : sz, .002); for (const s of [-1, 1]) wide ? m.box(x + s * sx / 2, y, z, e, sy, sz * 1.2, .002) : m.box(x, y, z + s * sz / 2, sx * 1.2, sy, e, .002); } };
-  const panes = [[0, 3, 3.04, 6.1, 6, .06], [0, 3, -3.04, 6.1, 6, .06], [3.04, 3, 0, .06, 6, 6.0], [-3.04, 3, 0, .06, 6, 6.0], [0, 6.04, 0, 6.1, .06, 6.1]].map(p => { const m = new Mesh(); pane(...p, m); return { m: m.done(), c: [p[0], p[1], p[2]] }; });
+  const panes = [[0, 3, 3.04, 6.1, 6, .06], [0, 3, -3.04, 6.1, 6, .06], [3.04, 3, 0, .06, 6, 6.0], [-3.04, 3, 0, .06, 6, 6.0], [0, LID, 0, 6.34, .06, 6.34]].map(p => { const m = new Mesh(); pane(...p, m); return { m: m.done(), c: [p[0], p[1], p[2]] }; });
 
   // moving pieces
-  const gBridge = (() => { const m = new Mesh().mat(COL.black, .55, 0); m.at(M4.rz(Math.PI / 2)).rail(5.5).at(); for (const s of [-1, 1]) { m.mat(COL.print, .4, 8).box(s * 2.74, -.02, 0, .07, .36, .62, .03); m.mat(COL.steel, .8, 0); for (const z of [-.2, .2]) m.at(M4.chain(M4.t(s * 2.72, .0, z), M4.rz(Math.PI / 2))).cyl(.028, .18, 10).at(); m.mat("#111114", .5, 0); for (const z of [-.2, .2]) m.at(M4.t(s * 2.9, .145, z)).cyl(.075, .06, 18).at(); m.mat(COL.red, .28, 8).box(s * 2.62, -.2, 0, .24, .09, .5, .02); } return m.done(); })();
-  const gTrolley = (() => { const m = new Mesh().mat(COL.red, .28, 8).box(0, -.02, .16, .56, .5, .07, .03).box(0, -.34, 0, .56, .16, .42, .03); m.mat(COL.print, .4, 8).box(0, -.02, -.16, .56, .36, .05, .02); m.mat("#111114", .5, 0); for (const x of [-.18, .18]) for (const y of [-.145, .145]) m.at(M4.chain(M4.t(x, y, 0), M4.rx(Math.PI / 2))).cyl(.05, .2, 16).at(); m.mat("#c9a23f", .75, 7).at(M4.chain(M4.t(.18, -.5, 0), M4.rz(Math.PI / 2))).cyl(.1, .24, 22).at(); m.mat(COL.print, .4, 8).box(.18, -.45, 0, .1, .18, .24, .02).box(-.12, -.45, 0, .05, .18, .24, .02); return m.done(); })();
+  // the 9V battery in its printed holster, inside the play area on the front wall, right behind the motor switch
+  const BZ = 2.62;                                           // inner face of the front 2x4
+  const gBattery = (() => { const m = new Mesh().mat(COL.print, .4, 8).box(.15, -.5, BZ - .02, .3, .36, .04, .01).box(.15, -.66, BZ - .08, .3, .04, .14, .01); for (const s of [-1, 1]) m.box(.15 + s * .13, -.5, BZ - .07, .04, .3, .1, .008); m.mat("#2b2b30", .45, 0).box(.15, -.45, BZ - .08, .2, .3, .1, .015).mat("#b87333", .75, 7).box(.15, -.32, BZ - .08, .2, .05, .1, .01); m.mat(COL.steel, .85, 0); for (const x of [.11, .19]) m.at(M4.t(x, -.28, BZ - .08)).cyl(.022, .04, 12).at(); m.mat("#111114", .5, 0).box(.15, -.25, BZ - .08, .16, .04, .07, .01); bolt(m, [.04, -.36, BZ - .04], [0, 0, -1], .036); bolt(m, [.26, -.36, BZ - .04], [0, 0, -1], .036); return m.done(); })();
+  const gBridge = (() => { const m = new Mesh().mat(COL.black, .55, 0); m.at(M4.rz(Math.PI / 2)).rail(5.5).at(); for (const s of [-1, 1]) { m.mat(COL.print, .4, 8).box(s * 2.74, -.02, 0, .07, .36, .62, .03); m.mat(COL.steel, .8, 0); for (const z of [-.2, .2]) m.at(M4.chain(M4.t(s * 2.72, .0, z), M4.rz(Math.PI / 2))).cyl(.028, .18, 10).at(); for (const z of [-.2, .2]) m.at(M4.chain(M4.t(s * 2.79, .0, z), M4.rz(Math.PI / 2))).cyl(.045, .03, 6, .004).at(); bolt(m, [s * 2.62, -.155, -.15], [0, 1, 0]); bolt(m, [s * 2.62, -.155, .15], [0, 1, 0]); m.mat("#111114", .5, 0); for (const z of [-.2, .2]) m.at(M4.t(s * 2.9, .145, z)).cyl(.075, .06, 18).at(); m.mat(COL.red, .28, 8).box(s * 2.62, -.2, 0, .24, .09, .5, .02); } return m.done(); })();
+  const gTrolley = (() => { const m = new Mesh().mat(COL.red, .28, 8).box(0, -.02, .16, .56, .5, .07, .03).box(0, -.34, 0, .56, .16, .42, .03); m.mat(COL.print, .4, 8).box(0, -.02, -.16, .56, .36, .05, .02); m.mat("#111114", .5, 0); for (const x of [-.18, .18]) for (const y of [-.145, .145]) m.at(M4.chain(M4.t(x, y, 0), M4.rx(Math.PI / 2))).cyl(.05, .2, 16).at(); m.mat("#c9a23f", .75, 7).at(M4.chain(M4.t(.18, -.5, 0), M4.rz(Math.PI / 2))).cyl(.1, .24, 22).at(); m.mat(COL.print, .4, 8).box(.18, -.45, 0, .1, .18, .24, .02).box(-.12, -.45, 0, .05, .18, .24, .02);
+    // 300 RPM DC gear motor behind the drum: steel can, black end cap, solder tabs where the red and black wires start
+    m.mat("#c3c7cd", .85, 0).at(M4.chain(M4.t(.24, -.5, 0), M4.rz(Math.PI / 2))).cyl(.09, .12, 22).at(); m.mat("#111114", .5, 0).at(M4.chain(M4.t(.32, -.5, 0), M4.rz(Math.PI / 2))).cyl(.075, .04, 20).at(); m.mat("#d9b45a", .8, 7).box(.345, -.45, .03, .012, .04, .02, .003).box(.345, -.55, -.03, .012, .04, .02, .003);
+    // white wire connector on top of the motor plate, and the three M5 x 8 bolts holding the plate to the centre roller plate
+    m.mat("#f2f2f2", .3, 0).box(.06, .25, .16, .14, .06, .08, .01); bolt(m, [-.18, .12, .196], [0, 0, 1]); bolt(m, [.18, .12, .196], [0, 0, 1]); bolt(m, [0, -.13, .196], [0, 0, 1]);
+    return m.done(); })();
   const gDrum = new Mesh().mat(COL.red, .3, 8).lathe([[0, -.08], [.12, -.08], [.12, -.055], [.06, -.05], [.06, .05], [.12, .055], [.12, .08], [0, .08]], 26).mat("#ffffff", .2).box(.085, .083, 0, .04, .008, .02, .002).done();
   const gPulley = new Mesh().mat(COL.red, .3, 8).lathe([[0, -.045], [.125, -.045], [.125, -.03], [.09, -.008], [.09, .008], [.125, .03], [.125, .045], [0, .045]], 22).mat(COL.steel, .8).cyl(.035, .13, 12).mat("#f5e6d0", .2).box(.08, .048, 0, .05, .006, .022, .002).done();
   const gCrank = (() => { const m = new Mesh().mat(COL.print, .42, 8).torus(.56, .085, 52, 14); m.cyl(.15, .2, 26); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; m.at(M4.chain(M4.ry(a), M4.t(.33, 0, 0))).box(0, 0, 0, .42, .085, .09, .03); } m.at(M4.t(.5, -.34, 0)).mat(COL.steel, .8).cyl(.035, .6, 12); m.at(M4.t(.5, -.42, 0)).mat("#ffffff", .4).lathe([[0, -.28], [.07, -.28], [.095, -.22], [.085, 0], [.095, .2], [.07, .24], [0, .24]], 22); return m.at().done(); })();
-  const gSpool = (() => { const p = [[0, -.2], [.4, -.2], [.42, -.18], [RP + .02, -.02], [RP, 0], [RP + .02, .02], [.42, .18], [.4, .2], [0, .2]], m = new Mesh().mat(COL.print, .4, 8).lathe(p, 36); for (let k = 0; k < 20; k++) for (const s of [-1, 1]) m.at(M4.chain(M4.ry(k * Math.PI / 10), M4.t(.34, s * .115, 0), M4.rz(-s * .98))).box(0, 0, 0, .025, .2, .035, .008); return m.at().done(); })();
+  // crank pulley, as in the photo: a wide rounded waist the string wraps around, between two flanges
+  const gSpool = (() => { const p = [[0, -.2], [.36, -.2], [.375, -.185], [.36, -.165], [.3, -.13], [RP + .01, -.09], [RP, -.06], [RP, .06], [RP + .01, .09], [.3, .13], [.36, .165], [.375, .185], [.36, .2], [0, .2]], m = new Mesh().mat(COL.print, .4, 8).lathe(p, 40); for (let k = 0; k < 20; k++) for (const s of [-1, 1]) m.at(M4.chain(M4.ry(k * Math.PI / 10), M4.t(.355, s * .192, 0))).box(0, 0, 0, .03, .018, .03, .006); return m.at().done(); })();
   // string tensioner, from the photos and the manual: a printed bracket on the inside of the base holding a short slotted track, with a clamp that slides in it
   const TZ = -.65, TX = 2.62, gTens = new Mesh().mat(COL.red, .28, 8).box(-.07, -.39, 0, .14, .78, .98, .04).box(-.17, -.39, 0, .22, .78, .44, .05).box(.13, .03, 0, .42, .07, .98, .03).mat("#111114", .6, 0).box(-.285, -.42, -.075, .04, .7, .07, .005).box(-.285, -.42, .075, .04, .7, .07, .005).mat("#d6b565", .8, 7).at(M4.t(-.145, -.36, -.37)).ball(.035, [.4, 1, 1], 10).at(M4.t(-.145, -.36, .37)).ball(.035, [.4, 1, 1], 10).at().done();
   const gClamp = new Mesh().mat(COL.red, .28, 8).box(0, 0, 0, .09, .13, .13, .02).mat("#111114", .7, 0).at(M4.chain(M4.t(-.06, 0, 0), M4.rz(Math.PI / 2))).cyl(.05, .05, 18).at().done();
@@ -255,7 +303,7 @@
   function spawn(p) { do { p.p = [lerp(-2.2, 2.2, rnd()), 0, lerp(-2.2, 2.2, rnd())]; } while (p.p[0] < CH.x + .5 && p.p[2] > CH.z - .5); p.p[1] = .2 + rnd() * 1.2; p.v = [0, 0, 0]; p.q = norm4([rnd() - .5, rnd() - .5, rnd() - .5, rnd()]); p.w = [0, 0, 0]; p.won = 0; p.held = 0; }
   const norm4 = q => { const l = Math.hypot(...q); return q.map(v => v / l); };
   (parts ? [] : ["soccer", "bear0", "tennis", "die", "bear1", "soccer", "bear2", "tennis", "die", "bear0", "soccer", "bear1", "tennis", "bear2", "die"]).forEach(k => { const p = { k, r: KIND[k][1], g: KIND[k][0], m: .08 + rnd() * .07 }; prizes.push(p); spawn(p); });      // 80-150 g, as tested
-  const boxes = [[TX - .3, -.8, TZ - .5, TX, .06, TZ + .5], [-TX, -.8, TZ - .5, .3 - TX, .06, TZ + .5], [-3.2, -1, -3.2, 3.2, 6, -PIT], [-3.2, -1, -3.2, -PIT, 6, 3], [PIT, -1, -3.2, 3.2, 6, 3.2], [CH.x, -1, PIT, 3.2, 6, 3.2], [-PIT, -1, CH.z - .1, CH.x + .1, .1, CH.z], [CH.x, -1, CH.z - .1, CH.x + .1, .1, PIT], [-3.2, -.02, 2.96, CH.x, 6, 3.1]];
+  const boxes = [[TX - .3, -.8, TZ - .5, TX, .06, TZ + .5], [-TX, -.8, TZ - .5, .3 - TX, .06, TZ + .5], [-3.2, -1, -3.2, 3.2, 6, -PIT], [-3.2, -1, -3.2, -PIT, 6, 3], [PIT, -1, -3.2, 3.2, 6, 3.2], [CH.x, -1, PIT, 3.2, 6, 3.2], [-PIT, -1, CH.z - .1, CH.x + .1, .1, CH.z], [CH.x, -1, CH.z - .1, CH.x + .1, .1, PIT], [-3.2, -.02, 2.96, CH.x, 6, 3.1], [-.02, -.8, PIT - .16, .32, -.2, PIT]];   // last: the battery holster
   const SUB = 4, H = 1 / 240, G = 98.1;
   function contact(p, n, d, mu, rel) {                       // push out along n by d, then friction against a surface that moved by rel
     p.p[0] += n[0] * d; p.p[1] += n[1] * d; p.p[2] += n[2] * d; const m = [p.p[0] - p.o[0] - rel[0], p.p[1] - p.o[1] - rel[1], p.p[2] - p.o[2] - rel[2]], k = dot(m, n), t = [m[0] - n[0] * k, m[1] - n[1] * k, m[2] - n[2] * k], l = len(t);
@@ -332,16 +380,26 @@
   let clampY = -.24;                                         // height of the tensioner clamps
   const EX = { f: 0, g: 0, l: 0, w: 0, c: 0, t: 0 };                // how far each section is pulled out (all 0 in the game)
   const dynMesh = () => ({ vao: gl.createVertexArray(), vb: gl.createBuffer(), ib: gl.createBuffer(), n: 0 });
-  const gStr = { A: dynMesh(), B: dynMesh(), rope: dynMesh(), air: dynMesh(), link: dynMesh(), spring: dynMesh() };
+  const gStr = { A: dynMesh(), B: dynMesh(), rope: dynMesh(), air: dynMesh(), link: dynMesh(), spring: dynMesh(), red: dynMesh(), blk: dynMesh(), bR: dynMesh(), bB: dynMesh() };
   const curve = (a, b, c, d, n) => Array.from({ length: n + 1 }, (_, k) => { const t = k / n, u = 1 - t; return add(add(mul(a, u * u * u), mul(b, 3 * u * u * t)), add(mul(c, 3 * u * t * t), mul(d, t * t * t))); });
   const HOSE = hex("#d8e6ea"), PRESS = hex("#f0b429");
   tube(gStr.link, curve([PX, -.62, PZ + .12], [PX, -.95, PZ + .34], [VX - .06, -.95, PZ + .34], [VX - .06, -.52, PZ + .12], 20), .03, HOSE, 0, 0, .8);
   tube(gStr.spring, Array.from({ length: 97 }, (_, k) => [.062 * Math.cos(k * .46), k / 96, .062 * Math.sin(k * .46)]), .009, hex(COL.steel), 0, 0, .8);
+  // short leads from the battery clip to the motor switch
+  // short leads from the battery clip up and through the wall to the back of the switch
+  for (const [m, c, o] of [[gStr.bR, "#d23a2a", -.02], [gStr.bB, "#1b1b1e", .02]]) tube(m, curve([.15 + o, -.23, BZ - .08], [.15 + o, -.12, BZ - .1], [.15 + o, -.18, BZ - .01], [.15 + o, -.3, BZ + .02], 14), .011, hex(c), 0, 0, .4);
+  const gTies = (() => { const m = new Mesh().mat("#f4f1ea", .3, 0); for (const y of [1.2, 2.6, 4.0]) m.at(M4.t(-2.86, y, 2.86)).torus(.14, .012, 24, 6); return m.at().done(); })();
   const AIR = new Set([gPumpBody, gPumpRod, gLever, gStr.link, gStr.spring, gTie]);          // light up with the claw when it is picked
   // one closed run per crank: carriage, gantry pulley, front corner, crank, tensioner clamp, eyelet at the foot of the back post, back corner, far back corner, gantry pulley, carriage
+  // The string doesn't just touch the crank pulley: it comes down the front, wraps a full turn and a bit more around the groove
+  // (friction on those wraps is what lets the crank drive it), then leaves toward the tensioner. The wraps step sideways across the groove.
+  const WRAP = { in: 0, out: -1.08 - 2 * Math.PI };
   function route(side, x, z) {
-    const s = side, y = YS + EX.g - (s > 0 ? .07 : 0), cx = s * EX.c * .5, xi = 2.62, xo = 2.74, P = [[x + s * .28, y, z + .15], [s * xi, y, z + .15], [s * xi, y, 2.5], [s * xi + cx, CY - RP, CZ + RP], [s * (TX - .35 - EX.t), clampY + .1, TZ + .56], [s * (TX - .35 - EX.t), clampY, TZ], [s * (TX - .35 - EX.t), clampY + .1, TZ - .56], [s * 2.6, .2 + EX.f, -2.6], [s * 2.6, y, -2.62], [-s * xi, y, -2.5], [-s * xi, y, z - .15], [x - s * .28, y, z - .15]];
-    return fillet(P, [0, .09, .09, RP, .04, .04, .04, .05, .09, .09, .09, 0]);
+    const s = side, y = YS + EX.g - (s > 0 ? .07 : 0), cx = s * EX.c * .5, xi = 2.62, xc = s * (2.68 + EX.c * .5), rw = RP + .017, on = f => [xc + s * (.09 * (WRAP.in - f) / (WRAP.in - WRAP.out) - .045), CY + rw * Math.sin(f), CZ + rw * Math.cos(f)];
+    const A = fillet([[x + s * .28, y, z + .15], [s * xi, y, z + .15], [s * xi, y, 2.5], on(WRAP.in)], [0, .09, .09, 0]);
+    const H = []; for (let k = 1; k < 48; k++) H.push(on(WRAP.in + (WRAP.out - WRAP.in) * k / 48));
+    const B = fillet([on(WRAP.out), [s * (TX - .35 - EX.t), clampY + .1, TZ + .56], [s * (TX - .35 - EX.t), clampY, TZ], [s * (TX - .35 - EX.t), clampY + .1, TZ - .56], [s * 2.6, .2 + EX.f, -2.6], [s * 2.6, y, -2.62], [-s * xi, y, -2.5], [-s * xi, y, z - .15], [x - s * .28, y, z - .15]], [0, .04, .04, .04, .05, .09, .09, .09, 0]);
+    return { out: [...A.out, ...H, ...B.out], cen: [...A.cen, [xc, CY, CZ], ...B.cen] };   // same pulley order as before: 2 top, crank, 3 tensioner, eyelet, 3 more
   }
 
   /* ---------- drawing ---------- */
@@ -373,6 +431,13 @@
     const C = M4.mul(M4.t(...O), R), K = M4.mul(C, M4.ry(Math.PI)), pA = tp(K, [-.14, CYL.y, CYL.z]), dA = tv(K, [-1, 0, 0]), pT = [x + .36, YR - .34 + EX.g, z + .16], loose = clamp(1 - (pT[1] - pA[1]) / 4.2, 0, 1), pE = [2.62, 5.05 + EX.f, 2.62], gap = len(sub(pE, pT)), dip = clamp(.25 + .24 * (6.4 - gap), .25, 1.3);
     const ap = curve(pA, add(pA, add(mul(dA, .35 + loose * .45), [0, -loose * .9, 0])), add(pT, [.2 + loose * .3, -.5 - loose * .5, .1]), pT, 26); ap.push(...curve(pT, add(pT, [.12, .22, .04]), add(lerp3(pT, pE, .6), [0, -dip, 0]), pE, 24).slice(1)); ap.push(...fillet([pE, [2.62, .2, 2.6], [2.5, -.7, 2.6], [2.42, -.78, 3.1], [2.3, -.86, PZ + .22], [VX + .06, -.8, PZ + .2], [VX + .06, -.52, PZ + .12]], [0, .2, .12, .08, .08, .1, 0]).out.slice(1));
     const psi = clamp(S.P / 6, 0, 1) * .75; tube(gStr.air, ap, .028, HOSE.map((v, k) => lerp(v, PRESS[k], psi)), 0, 0, .8); put(gStr.air, I); put(gTie, M4.t(...pE));
+    // motor wires: from the motor along the underside of the gantry, a loose loop to the front left post, zip-tied down it and into the base
+    grp = "gantry"; { const g = EX.g, m0 = [x + .35, YR - .5 + g, z], e0 = [-2.62, YR - .1 + g, z + .06], c0 = [-2.8, YR - .25 + EX.f, 2.8], span = len(sub(c0, e0)), sag = clamp(.25 + .22 * (5.6 - span), .25, 1.3), mid = add(mul(add(e0, c0), .5), [0, -sag, 0]);
+      const P = [m0, [x + .38, YR - .3 + g, z + .1], [x + .2, YR - .14 + g, z + .08], [-2.45, YR - .14 + g, z + .08], e0]; for (let k = 1; k <= 16; k++) { const t = k / 16; P.push(add(add(mul(e0, (1 - t) * (1 - t)), mul(mid, 2 * t * (1 - t))), mul(c0, t * t))); } P.push([-2.8, .2 + EX.f, 2.8], [-2.72, .02, 2.72]);
+      for (const [m, c, o] of [[gStr.red, "#d23a2a", [.016, .01, .016]], [gStr.blk, "#1b1b1e", [-.016, -.01, -.016]]]) { tube(m, P.map(p => add(p, o)), .012, hex(c), 0, 0, .4); put(m, I); } }
+    grp = "frame"; put(gTies, M4.t(0, EX.f, 0)); grp = "base"; put(gBattery, I); put(gStr.bR, I); put(gStr.bB, I);
+    grp = "panels"; put(gSkirt, M4.t(0, EX.l * .8, 0)); if (cam.view !== "strings") put(gHandle, M4.t(0, EX.l, 0)); paneBolts.forEach((m, k) => { if (k === 4 && cam.view === "strings") return; const c = panes[k].c; put(m, M4.t(...(k === 4 ? [0, EX.l, 0] : [Math.sign(c[0]) * EX.w, EX.f, Math.sign(c[2]) * EX.w]))); });
+    grp = "claw";
     if (claw) { const F = M4.ry(Math.PI); put(claw[PART.tube], C); put(claw[PART.plate], C); put(claw[PART.block], M4.mul(K, M4.t(0, L.h, 0))); put(claw[PART.collar], M4.mul(K, M4.t(0, CYL.collar, 0))); put(gCyl, M4.mul(K, M4.t(0, CYL.y, CYL.z))); put(gCylRod, M4.mul(K, M4.t(0, L.h, CYL.z)));
       for (const side of [I, F]) { const D = M4.mul(C, side); put(claw[PART.arm], M4.chain(D, M4.t(-LK.ux, L.h, 0), M4.rz(-phi))); const th = Math.atan2(L.hx - LK.px, L.hy); put(claw[PART.rod], M4.chain(D, M4.t(-(LK.px + L.hx) / 2, L.hy / 2, 0), M4.rz(th))); put(gPin, M4.mul(D, M4.t(-LK.ux, L.h, 0))); put(gPin, M4.mul(D, M4.t(-LK.px, 0, 0))); put(gPin, M4.mul(D, M4.t(-L.hx, L.hy, 0))); }
       const bt = armPt(phi, L.h, .03, -.43); for (const zz of [-.07, .07]) put(gBand, M4.chain(C, M4.t(0, bt[1], zz), M4.s(Math.abs(bt[0]) * 2, 1, 1))); }
@@ -401,7 +466,7 @@
   function takeApart() {
     const bar = $("input[type=range]"), act = $("[data-act=apart]"), lines = $(".parts-lines"), tags = $$("[data-part]"), cards = $$("[data-card]");
     // where each label points, and the camera target and distance when that section is picked
-    const P = { panels: { a: () => [-1.4, 6.04 + EX.l, 1.6], side: 0, t: () => [0, 4.4, 0], d: 1.75 }, gantry: { a: () => [S.x + .3, YR + EX.g, S.z + .2], side: 1, t: () => [0, YR + EX.g - .5, 0], d: .95 }, claw: { a: () => [S.O[0] - .45, S.O[1] + .6, S.O[2]], side: 0, t: () => [0, S.O[1] + .42, 0], d: .42, yaw: .34, pitch: .16 }, frame: { a: () => [2.9, 3.3 + EX.f, 2.9], side: 1, t: () => [0, 3 + EX.f, 0], d: 1.2 }, cranks: { a: () => [-3.42 - EX.c, CY + .5, CZ], side: 0, t: () => [0, 2.4, .4], d: 1.62 }, tension: { a: () => [TX - .4 - EX.t, clampY, TZ], side: 1, t: () => [1.75, .1, -.75], d: .42, yaw: -.95, pitch: .42 }, base: { a: () => [1.75, -.42, 3.1], side: 1, t: () => [.9, .5, 0], d: 1.3, yaw: -.3 } };
+    const P = { panels: { a: () => [-1.4, LID + EX.l, 1.6], side: 0, t: () => [0, 4.4, 0], d: 1.75 }, gantry: { a: () => [S.x + .3, YR + EX.g, S.z + .2], side: 1, t: () => [0, YR + EX.g - .5, 0], d: .95 }, claw: { a: () => [S.O[0] - .45, S.O[1] + .6, S.O[2]], side: 0, t: () => [0, S.O[1] + .42, 0], d: .42, yaw: .34, pitch: .16 }, frame: { a: () => [2.9, 3.3 + EX.f, 2.9], side: 1, t: () => [0, 3 + EX.f, 0], d: 1.2 }, cranks: { a: () => [-3.42 - EX.c, CY + .5, CZ], side: 0, t: () => [0, 2.4, .4], d: 1.62 }, tension: { a: () => [TX - .4 - EX.t, clampY, TZ], side: 1, t: () => [1.75, .1, -.75], d: .42, yaw: -.95, pitch: .42 }, base: { a: () => [1.75, -.42, 3.1], side: 1, t: () => [.9, .5, 0], d: 1.3, yaw: -.3 } };
     let e = 0, goal = 0, drag = null, raf = 0, last = 0, t = 0, seen = false, used = false, free = 0; const smooth = v => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); }, part = (from, to) => smooth((e - from) / (to - from));
     cam.yaw = cam.goal.yaw = -.62; cam.pitch = cam.goal.pitch = .26; S.rope = .9;
     function pose(dt) {
