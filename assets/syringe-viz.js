@@ -20,9 +20,17 @@
   const FS = `
     precision mediump float;
     varying vec3 vN; varying vec3 vL;
-    uniform vec3 uColor; uniform float uGlass, uCut, uLine;
+    uniform vec3 uColor; uniform float uGlass, uCut, uLine, uFluid, uTime;
     void main() {
       if (uCut > 0.5 && vL.z > 0.0) discard;
+      if (uFluid > 0.5) {                              // liquid: soft light, fresnel edge, slow shimmer
+        vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
+        float d = max(dot(n, normalize(vec3(-0.4, 0.75, 0.6))), 0.0);
+        float rim = pow(1.0 - abs(n.z), 2.5);
+        float sh = 0.05 * sin(vL.y * 900.0 - uTime * 2.2) + 0.04 * sin(vL.x * 1400.0 + uTime * 1.3);
+        vec3 c = uColor * (0.55 + d * 0.55 + sh) + rim * 0.25;
+        gl_FragColor = vec4(c, min(1.0, uGlass + rim * 0.3)); return;
+      }
       if (uLine > 0.5) { gl_FragColor = vec4(uColor, uGlass); return; }
       if (uCut > 0.5 && !gl_FrontFacing) {            // cut face: section hatching
         float h = step(0.72, fract((gl_FragCoord.x + gl_FragCoord.y) / 11.0));
@@ -52,7 +60,7 @@
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
     gl.bindAttribLocation(prog, 0, "aPos"); gl.bindAttribLocation(prog, 1, "aNor");
     gl.linkProgram(prog); gl.useProgram(prog);
-    const U = {}; ["uRot", "uScale", "uShift", "uCenter", "uColor", "uGlass", "uCut", "uLine"].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
+    const U = {}; ["uRot", "uScale", "uShift", "uCenter", "uColor", "uGlass", "uCut", "uLine", "uFluid", "uTime"].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
 
     // file: three parts (barrel, stopper, plunger), each = counts, positions, normals, triangles, edges
     const parts = []; let o = 0;
@@ -67,10 +75,41 @@
       parts.push({ pos, nor, tri, edge, nt, ne });
     }
 
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const st = { ml: 10, explode: 0, cut: false, yaw: -0.38, pitch: 0.42 };
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm");
+    // fluids you can load; colour is linear RGB, a = opacity
+    const FLUIDS = {
+      none: { name: "Empty", c: [0, 0, 0], a: 0 },
+      water: { name: "Water", c: [0.25, 0.6, 1.0], a: 0.6 },
+      saline: { name: "Saline 0.9%", c: [0.7, 0.86, 0.98], a: 0.45 },
+      lipid: { name: "IV lipid emulsion", c: [0.97, 0.93, 0.8], a: 0.9 },
+      dye: { name: "Gold dye", c: [0.95, 0.68, 0.2], a: 0.62 }
+    };
+    const st = { ml: 10, explode: 0, cut: false, yaw: -0.38, pitch: 0.42, fluid: "water", zoom: 1, stream: 0 };
     const q = s => root.querySelector(s);
-    const ui = { ml: q("[data-syr=ml]"), ex: q("[data-syr=explode]"), cut: q("[data-syr=cut]"), reset: q("[data-syr=reset]"), mlOut: q("[data-out=ml]"), exOut: q("[data-out=explode]"), read: q(".syr-readout") };
+    const ui = { ml: q("[data-syr=ml]"), ex: q("[data-syr=explode]"), cut: q("[data-syr=cut]"), reset: q("[data-syr=reset]"), mlOut: q("[data-out=ml]"), exOut: q("[data-out=explode]"), read: q(".syr-readout"),
+      draw: q("[data-syr=draw]"), push: q("[data-syr=push]"), full: q("[data-syr=full]"), fluids: [...root.querySelectorAll("[data-fluid]")], hud: q(".syr-hud") };
+
+    // liquid column: a capped cylinder on the barrel axis, rebuilt each frame (positions use the model's packing)
+    const fl = { pos: gl.createBuffer(), nor: gl.createBuffer(), n: 0 };
+    function liquid(segs) {
+      const P = [], N = [], SEG = 48, pk = v => (v + 0.06) / 0.2;
+      segs.forEach(([y0, y1, r]) => {
+        if (y1 - y0 < 0.002) return;
+        const R = r * IN, A = y0 * IN, B = y1 * IN;
+        for (let i = 0; i < SEG; i++) {
+          const a0 = i / SEG * Math.PI * 2, a1 = (i + 1) / SEG * Math.PI * 2;
+          const x0 = Math.cos(a0), z0 = Math.sin(a0), x1 = Math.cos(a1), z1 = Math.sin(a1);
+          const v = (x, y, z, nx, ny, nz) => { P.push(pk(x), pk(y), pk(z)); N.push(nx, ny, nz); };
+          v(R * x0, A, R * z0, x0, 0, z0); v(R * x1, A, R * z1, x1, 0, z1); v(R * x1, B, R * z1, x1, 0, z1);
+          v(R * x0, A, R * z0, x0, 0, z0); v(R * x1, B, R * z1, x1, 0, z1); v(R * x0, B, R * z0, x0, 0, z0);
+          v(0, A, 0, 0, -1, 0); v(R * x1, A, R * z1, 0, -1, 0); v(R * x0, A, R * z0, 0, -1, 0);
+          v(0, B, 0, 0, 1, 0); v(R * x0, B, R * z0, 0, 1, 0); v(R * x1, B, R * z1, 0, 1, 0);
+        }
+      });
+      gl.bindBuffer(gl.ARRAY_BUFFER, fl.pos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, fl.nor); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(N), gl.DYNAMIC_DRAW);
+      fl.n = P.length / 3;
+    }
     let queued = false, userTouched = false;
 
     function size() {
@@ -92,7 +131,7 @@
       const lo0 = MARK0 - 20 * PER_ML - SEAL_EDGE - SEAT, lo = lo0 + (plungOut - lo0) * e, hi = BARREL[1];
       const c1 = Math.cos(st.yaw), s1 = Math.sin(st.yaw), c2 = Math.cos(st.pitch), s2 = Math.sin(st.pitch);
       const rot = mul(mul([1, 0, 0, 0, c2, -s2, 0, s2, c2], [c1, 0, s1, 0, 1, 0, -s1, 0, c1]), [0, -1, 0, 1, 0, 0, 0, 0, 1]);
-      const s = Math.min(1.84 / ((hi - lo) * IN), 1.7 / (1.9 * IN) * (H / W)) * 1;   // clip units per metre, horizontally
+      const s = Math.min(1.84 / ((hi - lo) * IN), 1.7 / (1.9 * IN) * (H / W)) * st.zoom;   // clip units per metre, horizontally
       gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -111,6 +150,20 @@
       gl.disable(gl.CULL_FACE); gl.depthMask(true);
       bind(plunger, plung); fill(plunger, [0.86, 0.84, 0.78], 1); lines(plunger, [0.35, 0.29, 0.16], 0.8);
       bind(stopper, stop); fill(stopper, [0.55, 0.54, 0.55], 1); lines(stopper, gold, 0.7);
+      // liquid between the stopper's sealing edge and the tip, plus the nozzle channel and any stream
+      const F = FLUIDS[st.fluid], show = F.a * Math.max(0, 1 - e * 5);
+      if (show > 0.01) {
+        const seal = MARK0 - st.ml * PER_ML, segs = [[seal, MARK0 + 0.03, 0.372]];
+        if (st.ml > 0.05) segs.push([MARK0, BARREL[1] - 0.02, 0.032]);
+        if (st.stream > 0.01) segs.push([BARREL[1], BARREL[1] + 2.4 * st.stream, 0.024]);
+        liquid(segs);
+        gl.uniform1f(U.uShift, 0); gl.uniform1f(U.uFluid, 1); gl.uniform1f(U.uLine, 0); gl.uniform1f(U.uTime, performance.now() / 1000);
+        gl.uniform3fv(U.uColor, F.c); gl.uniform1f(U.uGlass, show);
+        gl.bindBuffer(gl.ARRAY_BUFFER, fl.pos); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, fl.nor); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+        gl.depthMask(show > 0.8); gl.drawArrays(gl.TRIANGLES, 0, fl.n); gl.depthMask(true);
+        gl.uniform1f(U.uFluid, 0);
+      }
       bind(barrel, 0);
       if (st.cut) { fill(barrel, [0.62, 0.7, 0.76], 1); lines(barrel, gold, 0.7); }
       else {
@@ -128,16 +181,52 @@
       if (ui.mlOut) ui.mlOut.textContent = st.ml.toFixed(1) + " mL";
       if (ui.exOut) ui.exOut.textContent = Math.round(st.explode * 100) + "%";
       if (ui.cut) ui.cut.setAttribute("aria-pressed", st.cut);
-      if (ui.read) {
-        const travel = st.ml * PER_ML, vol = Math.PI / 4 * 0.753 * 0.753 * travel * 16.387064;
-        ui.read.innerHTML = `Scale reading <b>${st.ml.toFixed(1)} mL</b> · Travel <b>${travel.toFixed(3)} in</b> · Bore area × travel <b>${vol.toFixed(2)} mL</b>`;
-      }
+      ui.fluids.forEach(b => b.setAttribute("aria-pressed", b.dataset.fluid === st.fluid));
+      const travel = st.ml * PER_ML, vol = Math.PI / 4 * 0.753 * 0.753 * travel * 16.387064;
+      if (ui.read) ui.read.innerHTML = `Scale reading <b>${st.ml.toFixed(1)} mL</b> · Travel <b>${travel.toFixed(3)} in</b> · Bore area × travel <b>${vol.toFixed(2)} mL</b>`;
+      if (ui.hud) ui.hud.innerHTML = `<b>${st.ml.toFixed(1)}<small> mL</small></b><span>${st.fluid === "none" ? "Air" : FLUIDS[st.fluid].name}</span><i style="--f:${(st.ml / 20 * 100).toFixed(1)}%"></i>`;
       ask();
     }
+
+    // animated draw / push; the shimmer keeps redrawing while liquid is on screen
+    let anim = 0;
+    function run(to, ms) {
+      cancelAnimationFrame(anim); userTouched = true; st.explode = 0;
+      const from = st.ml, t0 = performance.now(), pushing = to < from;
+      (function step(now) {
+        const p = Math.min(1, (now - t0) / ms), k = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        st.ml = from + (to - from) * k;
+        if (pushing && st.fluid !== "none") st.stream = Math.min(1, p * 4) * (p < 0.92 ? 1 : (1 - p) / 0.08);
+        sync();
+        if (p < 1) anim = requestAnimationFrame(step); else { st.stream = 0; sync(); }
+      })(t0);
+    }
+    ui.draw?.addEventListener("click", () => run(20, reduce ? 1 : 2200 * (20 - st.ml) / 20 + 300));
+    ui.push?.addEventListener("click", () => run(0, reduce ? 1 : 2000 * st.ml / 20 + 300));
+    ui.fluids.forEach(b => b.addEventListener("click", () => { st.fluid = b.dataset.fluid; userTouched = true; sync(); }));
+    let shimmer = false;
+    function tick() { if (!shimmer) return; if (st.fluid !== "none" && st.ml > 0 && st.explode < 0.2) ask(); requestAnimationFrame(tick); }
+    if (!reduce && "IntersectionObserver" in window) new IntersectionObserver(es => { const was = shimmer; shimmer = es[0].isIntersecting; if (shimmer && !was) tick(); }).observe(canvas);
+
+    // full screen: real fullscreen where allowed, otherwise a fixed overlay
+    function setFull(on) {
+      root.classList.toggle("syr-full", on); document.documentElement.classList.toggle("syr-lock", on);
+      ui.full?.setAttribute("aria-pressed", on); if (ui.full) ui.full.lastChild.textContent = on ? "Exit full screen" : "Full screen";
+      st.zoom = 1; ask();
+    }
+    ui.full?.addEventListener("click", () => {
+      const on = !root.classList.contains("syr-full");
+      if (on && root.requestFullscreen) root.requestFullscreen().catch(() => {});
+      if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      setFull(on);
+    });
+    document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && root.classList.contains("syr-full")) setFull(false); });
+    addEventListener("keydown", e => { if (e.key === "Escape" && root.classList.contains("syr-full") && !document.fullscreenElement) setFull(false); });
+    canvas.addEventListener("wheel", e => { if (!root.classList.contains("syr-full")) return; e.preventDefault(); st.zoom = Math.max(0.6, Math.min(3, st.zoom * Math.exp(-e.deltaY * 0.0015))); ask(); }, { passive: false });
     ui.ml?.addEventListener("input", () => { userTouched = true; st.ml = +ui.ml.value; sync(); });
     ui.ex?.addEventListener("input", () => { userTouched = true; st.explode = +ui.ex.value / 100; sync(); });
     ui.cut?.addEventListener("click", () => { userTouched = true; st.cut = !st.cut; sync(); });
-    ui.reset?.addEventListener("click", () => { userTouched = true; Object.assign(st, { ml: 10, explode: 0, cut: false, yaw: -0.38, pitch: 0.42 }); sync(); });
+    ui.reset?.addEventListener("click", () => { userTouched = true; cancelAnimationFrame(anim); Object.assign(st, { ml: 10, explode: 0, cut: false, yaw: -0.38, pitch: 0.42, zoom: 1, stream: 0 }); sync(); });
 
     let drag = null;
     canvas.addEventListener("pointerdown", e => { userTouched = true; drag = [e.clientX, e.clientY]; try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* optional */ } });

@@ -73,6 +73,17 @@
           <img data-fallback src="../assets/img/syringe-exploded.png" alt="" width="1600" height="700">
           <canvas role="img" aria-label="Interactive 3D model of the syringe: barrel, rubber stopper and plunger"></canvas>
           <span class="viz-hint">Drag to rotate</span>
+          <div class="syr-hud" aria-live="polite"></div>
+          <button type="button" class="syr-fs" data-syr="full" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button>
+        </div>
+        <div class="syr-fluid" role="group" aria-label="Fluid in the syringe">
+          <span>Fill with</span>
+          <button type="button" data-fluid="water" aria-pressed="true"><i style="--c:#5ca8f2"></i>Water</button>
+          <button type="button" data-fluid="saline" aria-pressed="false"><i style="--c:#c7e5f5"></i>Saline</button>
+          <button type="button" data-fluid="lipid" aria-pressed="false"><i style="--c:#f7eed0"></i>IV lipid</button>
+          <button type="button" data-fluid="dye" aria-pressed="false"><i style="--c:#f2ae33"></i>Gold dye</button>
+          <button type="button" data-fluid="none" aria-pressed="false"><i style="--c:transparent"></i>Empty</button>
+          <span class="syr-act"><button type="button" data-syr="draw">Draw up</button><button type="button" data-syr="push">Push out</button></span>
         </div>
         <div class="syr-controls">
           <label>Plunger <span data-out="ml">10.0 mL</span><input type="range" data-syr="ml" min="0" max="20" step="0.1" value="10"></label>
