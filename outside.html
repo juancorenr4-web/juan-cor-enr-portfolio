@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/theme.css">
+  <link rel="stylesheet" href="assets/tech.css">
   <script src="assets/theme.js"></script>
   <link rel="stylesheet" href="assets/motion.css">
   <link rel="stylesheet" href="assets/outside.css">
@@ -53,23 +54,40 @@
   <header class="band">
     <div class="wrap">
       <p class="crumbs"><a href="index.html">Home</a> / <a href="index.html#about">About</a> / Outside engineering</p>
-      <div class="detail-hero">
-        <h1>Outside engineering</h1>
+      <div class="detail-hero ox-hero">
+        <p class="ox-kicker"><i aria-hidden="true"></i>Live right now · 4 feeds</p>
+        <h1>Outside <em>engineering</em></h1>
         <p class="lede">When I’m not at the hospital or in class, I’m probably watching a race, playing fútbol, out on a golf course, or somewhere outside around Grand Junction.</p>
-        <ul class="ox-jump">
-          <li><a href="#f1">Formula 1</a></li>
-          <li><a href="#futbol">Fútbol</a></li>
-          <li><a href="#golf">Golf</a></li>
-          <li><a href="#outdoors">Outdoors</a></li>
-        </ul>
       </div>
-      <div class="ox-ticker" aria-hidden="true"><p class="ox-tick-label"><i class="dot"></i>Live</p><div class="ox-tick-view"><div class="ox-track"><span>Loading live scores, results and weather…</span></div></div>
+      <div class="ox-dash" aria-label="Live right now">
+        <a href="#f1" data-dash="f1" class="d-f1"><img src="assets/img/redbull-rb19.jpg" alt="" loading="lazy"><span class="d-k">Formula 1</span><b>…</b><small>Verstappen this season</small><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M6 44h20M14 44l58-18h16l10 10h16v10H6z"/><circle cx="28" cy="46" r="8"/><circle cx="96" cy="46" r="8"/></svg></a>
+        <a href="#futbol" data-dash="futbol"><span class="d-k">Barça</span><b>…</b><small>Latest result</small><svg viewBox="0 0 120 60" aria-hidden="true"><circle cx="60" cy="30" r="22"/><path d="m60 20 9.5 7-3.6 11.2H54.1L50.5 27z"/></svg></a>
+        <a href="#golf" data-dash="golf"><span class="d-k">Golf</span><b>…</b><small>Leader on tour this week</small><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M84 52V8l20 7-20 7"/><path d="M10 52c30-6 60-6 100 0"/><circle cx="34" cy="46" r="5"/></svg></a>
+        <a href="#outdoors" data-dash="outdoors"><span class="d-k">Grand Mesa</span><b>…</b><small>Weather right now</small><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M8 54 44 14l20 22 14-14 34 32z"/></svg></a>
       </div>
     </div>
   </header>
 
+  <nav class="ox-sub" aria-label="Sections on this page">
+    <div class="wrap">
+      <span class="ox-sub-t">Off the clock</span>
+      <a href="#f1"><b>01</b>Formula 1</a><a href="#futbol"><b>02</b>Fútbol</a><a href="#golf"><b>03</b>Golf</a><a href="#outdoors"><b>04</b>Outdoors</a>
+    </div>
+  </nav>
+
   <main id="main">
     <div class="wrap">
+
+      <section class="statement" aria-label="What I follow">
+        <div class="st-pin">
+          <svg class="st-lasers" viewBox="0 0 1200 700" preserveAspectRatio="none" aria-hidden="true">
+            <path pathLength="1" d="M-40 120 L1240 520"/><path pathLength="1" d="M180 -20 L520 720"/><path pathLength="1" d="M1240 60 L-40 640"/><path pathLength="1" d="M900 -20 L760 720"/>
+          </svg>
+          <p class="st-kicker">What I follow</p>
+          <p class="st-text" data-gold="Red|Bull|Barça|Golf|Mesa">Red Bull. Barça. Golf. The Grand Mesa.</p>
+          <p class="st-sub">Live scores, a leaderboard and the weather, all on this page.</p>
+        </div>
+      </section>
 
       <section class="ox reveal" id="f1" aria-labelledby="f1-title">
         <figure class="ox-art f1-photo">
@@ -112,6 +130,21 @@
           <h2 id="futbol-title">Fútbol</h2>
           <p>I play it, and I watch it every chance I get. These are the teams I follow, with their latest scores live on this page.</p>
           <ul class="ox-chips"><li><span>Europe</span>FC Barcelona</li><li><span>Liga MX</span>Santos Laguna</li><li><span>National team</span>Mexico</li><li><span>Favorite player</span>Lionel Messi</li></ul>
+          <div class="pk" data-pk>
+            <p class="pk-head">Take a penalty<span><b data-pk-you>0</b> you · keeper <b data-pk-gk>0</b></span></p>
+            <div class="pk-pitch">
+              <svg viewBox="0 0 300 160" aria-hidden="true">
+                <path class="pk-net" d="M48 24h204v88H48z"/>
+                <path class="pk-mesh" d="M62 24v88M76 24v88M90 24v88M104 24v88M118 24v88M132 24v88M146 24v88M160 24v88M174 24v88M188 24v88M202 24v88M216 24v88M230 24v88M244 24v88M48 38h204M48 52h204M48 66h204M48 80h204M48 94h204"/>
+                <path class="pk-frame" d="M44 114V20h212v94"/>
+                <path class="pk-line" d="M4 114h292M110 150h80"/>
+                <g class="pk-gk"><rect x="140" y="62" width="20" height="30" rx="6"/><circle cx="150" cy="54" r="8"/><path d="M140 70l-14-12M160 70l14-12M144 92l-4 20M156 92l4 20"/></g>
+                <g class="pk-ball"><circle cx="150" cy="146" r="8"/><path d="m150 141 4.8 3.5-1.8 5.6h-6l-1.8-5.6z"/></g>
+              </svg>
+              <div class="pk-aim" role="group" aria-label="Pick where to shoot"><button type="button" data-aim="l">Left</button><button type="button" data-aim="c">Middle</button><button type="button" data-aim="r">Right</button></div>
+            </div>
+            <p class="pk-msg" aria-live="polite">Pick a corner and shoot.</p>
+          </div>
         </div>
       </section>
 
@@ -152,6 +185,7 @@
       </section>
 
       <section class="ox-end reveal">
+        <p class="ox-end-k">Open channel</p>
         <h2>Talk F1, fútbol or golf with me</h2>
         <p>I’m always up for talking about any of it, and about a Summer 2027 internship.</p>
         <div class="doc-actions">
@@ -177,6 +211,7 @@
   </footer>
 
   <script src="assets/site.js"></script>
+  <script src="assets/tech.js" defer></script>
   <script src="assets/motion.js"></script>
 <script src="assets/outside.js"></script>
 </body>

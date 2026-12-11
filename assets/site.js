@@ -690,3 +690,191 @@ document.querySelectorAll("[data-board]").forEach(root => {
   [["", "All tools"], ...projects].forEach(([href, name]) => { const b = document.createElement("button"); b.type = "button"; b.value = href; b.textContent = name; b.addEventListener("click", () => pick(href)); bar.append(b); });
   root.classList.add("ready"); root.prepend(bar, say); pick("");
 });
+
+/* ---------- Projects: search, focus filters and sorting on the home page ---------- */
+(() => {
+  const grid = document.querySelector("#projects .projects"); if (!grid) return;
+  const cards = [...grid.querySelectorAll(".project-card[data-focus]")], start = cards.slice();
+  const FOCUS = [["", "All"], ["design", "Design & CAD"], ["build", "Building"], ["test", "Testing"], ["analysis", "Analysis & code"], ["medical", "Medical devices"]];
+  const bar = document.createElement("div"); bar.className = "proj-tools reveal in";
+  bar.innerHTML = `<label class="proj-search"><span class="sr-only">Search projects</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input type="search" placeholder="Search: SolidWorks, MATLAB, wind tunnel…" autocomplete="off"></label>
+    <div class="proj-focus" role="group" aria-label="Focus">${FOCUS.map(([v, t]) => `<button type="button" data-f="${v}" aria-pressed="${!v}">${t}</button>`).join("")}</div>
+    <label class="proj-sort"><span>Order</span><select><option value="pick">Recommended</option><option value="new">Newest first</option><option value="old">Oldest first</option></select></label>
+    <p class="proj-count" role="status"></p>`;
+  const empty = document.createElement("p"); empty.className = "proj-empty"; empty.hidden = true; empty.innerHTML = 'No project matches that. <button type="button">Show all projects</button>';
+  grid.before(bar); grid.after(empty);
+  const q = bar.querySelector("input"), sel = bar.querySelector("select"), count = bar.querySelector(".proj-count"); let focus = "";
+  const text = c => (c.textContent + " " + c.dataset.words + " " + c.dataset.focus).toLowerCase();
+  function run() {
+    const words = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean), order = sel.value;
+    const list = order === "pick" ? start : start.slice().sort((a, b) => order === "new" ? b.dataset.date.localeCompare(a.dataset.date) : a.dataset.date.localeCompare(b.dataset.date));
+    let n = 0;
+    list.forEach(c => { const ok = (!focus || c.dataset.focus.split(" ").includes(focus)) && words.every(w => text(c).includes(w)); c.hidden = !ok; n += ok; grid.append(c); if (ok) c.classList.add("in"); });
+    grid.classList.toggle("sorted", order !== "pick" || !!focus || words.length > 0);
+    count.textContent = n === cards.length ? `${n} projects` : `${n} of ${cards.length} projects`; empty.hidden = n > 0;
+  }
+  q.addEventListener("input", run); sel.addEventListener("change", run);
+  bar.querySelectorAll("[data-f]").forEach(b => b.addEventListener("click", () => { focus = b.dataset.f; bar.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); run(); }));
+  empty.querySelector("button").addEventListener("click", () => { q.value = ""; focus = ""; sel.value = "pick"; bar.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", String(!x.dataset.f))); run(); q.focus(); });
+  run();
+})();
+
+/* ---------- Shadow board: pick a tool off its hook to see where I used it ---------- */
+// The tags keep their full text for search engines and no-JS visitors; with JS the board shows tools and name tapes only,
+// and the picked tool's details open in a tray under the board. Project photos come from the project cards on this page.
+document.querySelectorAll("[data-board]").forEach(root => {
+  const pegs = root.querySelector(".pegs"), items = [...pegs.children]; if (!items.length) return;
+  const tray = document.createElement("div"); tray.className = "tray-out"; tray.setAttribute("aria-live", "polite");
+  pegs.after(tray); root.classList.add("shadow");
+  const photo = href => { const a = document.querySelector(`.project-card[href="${href}"] img`); return a ? a.getAttribute("src") : ""; };
+  function show(li) {
+    items.forEach(x => { const on = x === li; x.classList.toggle("picked", on); x.setAttribute("aria-pressed", String(on)); });
+    const tag = li.querySelector(".peg-tag"), name = tag.querySelector("h3").textContent, desc = tag.querySelector("p:not(.slot-used)")?.textContent || "", links = [...tag.querySelectorAll(".slot-used a")];
+    const icon = li.querySelector(".hang svg").cloneNode(true);
+    tray.innerHTML = ""; const art = document.createElement("div"); art.className = "tray-tool"; art.append(icon);
+    const body = document.createElement("div"); body.className = "tray-body";
+    body.innerHTML = `<p class="tray-kicker">${li.classList.contains("peg-open") ? "Empty hook" : "Off the board"}</p><h3></h3><p class="tray-desc"></p>`;
+    body.querySelector("h3").textContent = name; body.querySelector(".tray-desc").textContent = desc;
+    const used = document.createElement("div"); used.className = "tray-used";
+    links.forEach((a, i) => { const c = document.createElement("a"); c.href = a.getAttribute("href"); c.style.setProperty("--i", i); const src = a.getAttribute("href").startsWith("#") ? "" : photo(a.getAttribute("href")); c.innerHTML = (src ? `<img src="${src}" alt="" loading="lazy">` : `<i aria-hidden="true">→</i>`) + "<span></span>"; c.querySelector("span").textContent = a.textContent; used.append(c); });
+    if (links.length) body.append(Object.assign(document.createElement("p"), { className: "tray-label", textContent: li.classList.contains("peg-open") ? "" : `Used on ${links.length} ${links.length === 1 ? "project" : "projects"}` }), used);
+    tray.append(art, body); tray.classList.remove("swap"); void tray.offsetWidth; tray.classList.add("swap");
+  }
+  items.forEach((li, i) => {
+    li.tabIndex = 0; li.setAttribute("role", "button"); li.style.setProperty("--i", i);
+    li.setAttribute("aria-label", li.querySelector("h3").textContent + ": show where I used it");
+    li.addEventListener("click", e => { if (e.target.closest("a")) return; show(li); });
+    li.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(li); } });
+  });
+  // picking a project in the bar above opens its first tool, so the tray always matches what's lit
+  root.addEventListener("click", e => { const b = e.target.closest(".board-pick button"); if (!b) return; setTimeout(() => { const lit = items.find(x => x.classList.contains("on")); show(lit || items[0]); }, 0); });
+  show(items[0]);
+});
+
+/* ---------- About: the gold line fills with scrolling and lights each stage as you reach it ---------- */
+(() => {
+  const arc = document.querySelector(".arc"); if (!arc || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const steps = [...arc.children]; arc.classList.add("live"); let ask = false;
+  const run = () => { ask = false; const r = arc.getBoundingClientRect(), line = innerHeight * .62, p = Math.min(1, Math.max(0, (line - r.top) / r.height)); arc.style.setProperty("--rail", p.toFixed(3)); steps.forEach(li => li.classList.toggle("lit", li.getBoundingClientRect().top + 14 < line)); };
+  addEventListener("scroll", () => { if (!ask) { ask = true; requestAnimationFrame(run); } }, { passive: true }); addEventListener("resize", run); run();
+})();
+
+/* ---------- Hobby drawings play once, one after another, when the strip scrolls in ---------- */
+(() => {
+  const strip = document.querySelector(".off-clock"); if (!strip || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  new IntersectionObserver((es, io) => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); [...strip.children].forEach((li, i) => { setTimeout(() => li.classList.add("play"), 250 + i * 300); setTimeout(() => li.classList.remove("play"), 1900 + i * 300); }); }, { threshold: .5 }).observe(strip);
+})();
+
+/* ---------- Drawing-sheet numbers: each home section is labeled like a sheet in a drawing set ---------- */
+(() => {
+  const NAMES = { internship: "Internship", medical: "Why medical", projects: "Projects", skills: "Skills", experience: "Experience", shpe: "SHPE", about: "About", contact: "Contact" };
+  const order = [...document.querySelectorAll("main section[id]")].filter(s => NAMES[s.id]).map(s => [s.id, NAMES[s.id]]);
+  order.forEach(([id, name], i) => { const h = document.getElementById(id).querySelector("h2"); if (!h) return; const p = document.createElement("span"); p.className = "sheet-no"; p.setAttribute("aria-hidden", "true"); p.innerHTML = `Sheet <b>${String(i + 1).padStart(2, "0")}</b> / ${String(order.length).padStart(2, "0")} · ${name}`; h.prepend(p); });
+})();
+
+/* ---------- Tool chest under the board: each drawer is a project ---------- */
+document.querySelectorAll("[data-board].shadow").forEach(root => {
+  const bar = root.querySelector(".board-pick"), tray = root.querySelector(".tray-out"); if (!bar || !tray) return;
+  const chest = document.createElement("div"); chest.className = "chest2"; chest.setAttribute("role", "group"); chest.setAttribute("aria-label", "Pull a project drawer to light up the tools it used");
+  [...bar.querySelectorAll("button")].forEach(b => {
+    const d = document.createElement("button"); d.type = "button"; d.className = "drawer2"; d.setAttribute("aria-pressed", b.getAttribute("aria-pressed"));
+    const n = b.value ? root.querySelectorAll(`.slot-used a[href="${b.value}"]`).length : root.querySelectorAll(".pegs li:not(.peg-open)").length;
+    d.innerHTML = `<span></span><small>${b.value ? n + (n === 1 ? " tool" : " tools") : "Every tool"}</small>`; d.querySelector("span").textContent = b.value ? b.textContent : "All projects";
+    d.addEventListener("click", () => { b.click(); chest.querySelectorAll(".drawer2").forEach(x => x.setAttribute("aria-pressed", String(x === d))); });
+    chest.append(d);
+  });
+  tray.after(chest);
+});
+
+/* ---------- Work order countdown: days until mid-May 2027, counting up when it scrolls in ---------- */
+document.querySelectorAll("[data-countdown]").forEach(el => {
+  const days = Math.max(0, Math.ceil((new Date(el.dataset.countdown + "T08:00:00") - Date.now()) / 864e5)); el.textContent = days;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !days) return;
+  new IntersectionObserver((es, io) => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); const t0 = performance.now(); const step = t => { const k = Math.min(1, (t - t0) / 1400), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(days * e); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }, { threshold: .6 }).observe(el);
+});
+
+/* ---------- Sheet index under the opening numbers: what's on the page, in order, like page 1 of a drawing set ---------- */
+(() => {
+  const stats = document.querySelector("main .stats"); if (!stats) return;
+  const INFO = { internship: ["Internship", "Summer 2027 and what I bring"], projects: ["Projects", "Six builds, tests and studies"], skills: ["Skills", "The tool board and coursework"], experience: ["Experience", "School and the hospital job"], medical: ["Why medical", "How the pharmacy led me here"], shpe: ["SHPE", "The national convention"], about: ["About", "Where I come from"], contact: ["Contact", "Email, phone, references"] };
+  const secs = [...document.querySelectorAll("main section[id]")].filter(s => INFO[s.id]); if (secs.length < 4) return;
+  const nav = document.createElement("nav"); nav.className = "sheet-index reveal"; nav.setAttribute("aria-label", "On this page");
+  nav.innerHTML = `<p class="si-title">Sheet index<span>${secs.length} sheets · tap one to jump</span></p><ol>${secs.map((s, i) => `<li><a href="#${s.id}"><b>${String(i + 1).padStart(2, "0")}</b><span>${INFO[s.id][0]}</span><small>${INFO[s.id][1]}</small></a></li>`).join("")}</ol>`;
+  stats.after(nav);
+  const links = [...nav.querySelectorAll("a")];
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle("here", a.hash === "#" + e.target.id)); }), { rootMargin: "-45% 0px -50% 0px" });
+  secs.forEach(s => io.observe(s));
+})();
+
+/* ---------- OnePlus-style: scroll-lit statement ---------- */
+(() => {
+  const sec = document.querySelector(".statement"); if (!sec) return;
+  const t = sec.querySelector(".st-text"), GOLD = t.dataset.gold ? new RegExp(t.dataset.gold, "i") : /SolidWorks|working|tested|build/i;
+  t.innerHTML = t.textContent.trim().split(/\s+/).map(w => `<span${GOLD.test(w) ? ' class="gold"' : ""}>${w}</span>`).join(" ");
+  const words = [...t.children];
+  if (document.documentElement.classList.contains("calm")) { words.forEach(w => w.classList.add("on")); return; }
+  let raf = 0;
+  const run = () => { raf = 0; const r = sec.getBoundingClientRect(), span = r.height - innerHeight; const p = Math.min(1, Math.max(0, -r.top / span));
+    sec.style.setProperty("--p", p.toFixed(3)); const lit = Math.round(p * 1.35 * words.length); words.forEach((w, i) => w.classList.toggle("on", i < lit)); };
+  addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(run); }, { passive: true }); addEventListener("resize", run); run();
+})();
+
+/* ---------- OnePlus-style: highlights reel ---------- */
+(() => {
+  const reel = document.querySelector("[data-reel]"); if (!reel) return;
+  const track = reel.querySelector(".reel-track"), slides = [...track.children], tabs = [...reel.querySelectorAll(".reel-tabs button")], view = reel.querySelector(".reel-view");
+  const calm = document.documentElement.classList.contains("calm"); const DUR = 6000; reel.style.setProperty("--dur", DUR + "ms");
+  let i = 0, timer = 0, left = DUR, start = 0, visible = false, held = false;
+  tabs.forEach((b, k) => { b.id = "reel-tab-" + k; b.setAttribute("aria-controls", "reel-slide-" + k); slides[k].id = "reel-slide-" + k; slides[k].setAttribute("role", "tabpanel"); slides[k].setAttribute("aria-labelledby", b.id); });
+  function place() { const s = slides[i]; const x = s.offsetLeft - (view.clientWidth - s.offsetWidth) / 2; track.style.transform = `translateX(${-x}px)`; }
+  function go(n, user) {
+    i = (n + slides.length) % slides.length;
+    slides.forEach((s, k) => { s.classList.toggle("on", k === i); s.classList.toggle("prev", k < i); s.classList.toggle("next", k > i); s.inert = k !== i;
+      const v = s.querySelector("video"); if (v) { if (k === i && !calm && visible) v.play().catch(() => {}); else v.pause(); } });
+    tabs.forEach((b, k) => { b.setAttribute("aria-selected", k === i); b.tabIndex = k === i ? 0 : -1; const bar = b.querySelector("i"); bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; });
+    place(); left = DUR; schedule();
+    if (user) tabs[i].scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  function schedule() { clearTimeout(timer); if (calm || !visible || held) return; start = Date.now(); timer = setTimeout(() => go(i + 1), left); }
+  function pause(h) { held = h; reel.classList.toggle("paused", h || !visible); if (h) { clearTimeout(timer); left = Math.max(400, left - (Date.now() - start)); } else schedule(); }
+  tabs.forEach((b, k) => b.addEventListener("click", () => go(k, true)));
+  reel.querySelector(".reel-tabs").addEventListener("keydown", e => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return; e.preventDefault(); go(i + d, true); tabs[i].focus(); });
+  slides.forEach((s, k) => s.addEventListener("click", e => { if (k !== i) { e.preventDefault(); go(k, true); } }));
+  reel.addEventListener("pointerenter", () => pause(true)); reel.addEventListener("pointerleave", () => pause(false));
+  reel.addEventListener("focusin", () => pause(true)); reel.addEventListener("focusout", e => { if (!reel.contains(e.relatedTarget)) pause(false); });
+  let sx = null; view.addEventListener("touchstart", e => sx = e.touches[0].clientX, { passive: true });
+  view.addEventListener("touchend", e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1), true); });
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; reel.classList.toggle("paused", !visible || held); go(i); }, { threshold: .35 }).observe(reel);
+  else visible = true;
+  addEventListener("resize", place); go(0);
+})();
+
+/* ---------- OnePlus-style: floating chapter pill ---------- */
+(() => {
+  const NAMES = { internship: "Internship", projects: "Projects", skills: "Skills", experience: "Experience", medical: "Why medical", shpe: "SHPE", about: "About", contact: "Contact" };
+  const secs = [...document.querySelectorAll("main section[id]")].filter(s => NAMES[s.id]); if (!secs.length) return;
+  const pill = document.createElement("button"); pill.type = "button"; pill.className = "chapter-pill";
+  pill.innerHTML = `<b></b><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`; document.body.append(pill);
+  const num = pill.querySelector("b"), name = pill.querySelector("span"); let cur = -1, raf = 0;
+  function set(k) { if (k === cur) return; cur = k; pill.classList.add("swap"); setTimeout(() => { num.textContent = String(k + 1).padStart(2, "0"); name.textContent = NAMES[secs[k].id]; pill.classList.remove("swap"); }, 160);
+    const nx = secs[k + 1]; pill.setAttribute("aria-label", nx ? `Now: ${NAMES[secs[k].id]}. Go to ${NAMES[nx.id]}` : `Now: ${NAMES[secs[k].id]}. Back to top`); }
+  function run() { raf = 0; const mid = innerHeight * .4; let k = -1; secs.forEach((s, n) => { if (s.getBoundingClientRect().top < mid) k = n; });
+    const last = secs[secs.length - 1].getBoundingClientRect(); const end = last.bottom < innerHeight * .6;
+    pill.classList.toggle("show", k >= 0 && !end); if (k >= 0) set(k);
+    const d = document.documentElement; pill.style.setProperty("--read", (scrollY / Math.max(1, d.scrollHeight - innerHeight)).toFixed(3)); }
+  pill.addEventListener("click", () => { const nx = secs[cur + 1]; if (nx) nx.scrollIntoView({ behavior: "smooth" }); else scrollTo({ top: 0, behavior: "smooth" }); });
+  addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(run); }, { passive: true }); run();
+})();
+
+/* ---------- Bento: play the trebuchet clip while the tile is on screen ---------- */
+(() => {
+  const v = document.querySelector(".bento video"); if (!v || document.documentElement.classList.contains("calm") || !("IntersectionObserver" in window)) return;
+  new IntersectionObserver(es => es[0].isIntersecting ? v.play().catch(() => {}) : v.pause(), { threshold: .4 }).observe(v);
+})();
+
+/* ---------- Case-study section bar: keep the active pill in view on phones ---------- */
+(() => {
+  const toc = document.querySelector(".prose aside .toc"); if (!toc) return;
+  new MutationObserver(() => { const a = toc.querySelector("a.active"); if (a && toc.scrollWidth > toc.clientWidth) toc.scrollTo({ left: a.offsetLeft - toc.clientWidth / 2 + a.offsetWidth / 2 }); })
+    .observe(toc, { subtree: true, attributeFilter: ["class"] });
+})();

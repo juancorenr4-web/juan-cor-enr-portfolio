@@ -1,0 +1,118 @@
+/* High-tech layer, black and gold only: HUD corners, scan sweeps,
+   decoding headings, load meters and a hero crosshair. Loaded last on every page. */
+
+/* ---- HUD corner brackets (added by tech.js) ---- */
+.hud-host { position: relative; }
+.hud-c {
+  position: absolute;
+  inset: 8px;
+  z-index: 7;
+  pointer-events: none;
+  --c: #dfb45d;
+  --l: 18px;
+  background:
+    linear-gradient(var(--c), var(--c)) left top / var(--l) 2px, linear-gradient(var(--c), var(--c)) left top / 2px var(--l),
+    linear-gradient(var(--c), var(--c)) right top / var(--l) 2px, linear-gradient(var(--c), var(--c)) right top / 2px var(--l),
+    linear-gradient(var(--c), var(--c)) left bottom / var(--l) 2px, linear-gradient(var(--c), var(--c)) left bottom / 2px var(--l),
+    linear-gradient(var(--c), var(--c)) right bottom / var(--l) 2px, linear-gradient(var(--c), var(--c)) right bottom / 2px var(--l);
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 3px #dfb45d99);
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity .5s ease, transform .7s var(--ease);
+}
+.hud-host.hud-on .hud-c { opacity: .85; transform: none; }
+.hud-host:hover .hud-c { opacity: 1; --l: 26px; }
+/* scan sweep that runs once when the panel comes into view */
+.hud-c::after {
+  content: "";
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #f0cf89 20%, #fff3d0 50%, #f0cf89 80%, transparent);
+  box-shadow: 0 0 12px #dfb45d, 0 0 30px #dfb45d88;
+  opacity: 0;
+}
+.hud-host.hud-on .hud-c::after { animation: hud-scan 1.3s var(--ease) .1s 1; }
+@keyframes hud-scan { 0% { top: 0; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+/* small tag in the top-left corner */
+.hud-c b {
+  position: absolute;
+  left: 24px;
+  top: -2px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #0b0b0bcc;
+  color: #f0cf89;
+  font: 600 10px/1.4 var(--mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity .4s ease .5s;
+}
+.hud-host.hud-on .hud-c b { opacity: .9; }
+
+/* ---- Load meter beside each home section label ---- */
+.sheet-no .load { display: inline-flex; gap: 2px; margin-left: 4px; }
+.sheet-no .load i { width: 5px; height: 9px; background: currentColor; opacity: .18; transition: opacity .2s; }
+.sheet-no .load i.on { opacity: .9; }
+.sheet-no .load-pct { min-width: 4ch; font-weight: 700; }
+h2 > .sheet-no::after { display: none; }
+.sheet-no::before { content: ">"; opacity: .7; }
+.sheet-no .caret { width: 8px; height: 13px; background: currentColor; opacity: .8; animation: caret 1.1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+
+/* ---- Decoding headings ---- */
+.decoding .dc { color: var(--gold); opacity: .9; -webkit-text-fill-color: var(--gold); }
+
+/* ---- Fine scan-line texture on the dark panels ---- */
+.band::before { background: repeating-linear-gradient(0deg, #ffffff07 0 1px, transparent 1px 3px), radial-gradient(420px circle at var(--hx, 70%) var(--hy, 20%), #dfb45d1f, transparent 70%); }
+.st-pin::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, #ffffff07 0 1px, transparent 1px 3px);
+}
+.hire2::before, .stats.bento::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 3px);
+}
+
+
+/* ---- Project cards: gold edge that circles on hover ---- */
+.project-card { position: relative; }
+.project-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--spin, 0deg), transparent 0 60%, #f0cf89 80%, #fff3d0 85%, transparent 92%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .4s;
+}
+.project-card:hover::after, .project-card:focus-visible::after { opacity: 1; animation: spin-edge 2.4s linear infinite; }
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes spin-edge { to { --spin: 360deg; } }
+
+/* ---- Status dots on live bits ---- */
+.reel-kicker::before, .shpe2-badge::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 8px 1px 0; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; vertical-align: middle; }
+
+/* ---- Calm mode / touch / print ---- */
+html.calm .hud-c::after, html.calm .sheet-no .caret, html.calm .project-card:hover::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { .hud-c::after, .sheet-no .caret, .project-card:hover::after { animation: none; } }
+@media print { .hud-c { display: none; } }

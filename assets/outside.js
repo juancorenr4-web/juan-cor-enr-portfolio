@@ -8,6 +8,8 @@
   const stamp = () => "Updated " + new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   // ticker under the page title: each live panel adds a line
   const ticks = new Map(), track = $(".ox-track"), ORDER = ["f1", "f1n", "barca", "golf", "mesa", "river"];
+  // dashboard tiles at the top of the page: big live number, one line under it
+  function dash(key, big, small) { const a = $(`[data-dash=${key}]`); if (!a) return; a.querySelector("b").textContent = big; if (small) a.querySelector("small").textContent = small; a.classList.add("live"); }
   function tick(key, text) {
     if (!track) return; ticks.set(key, text);
     const items = ORDER.filter(k => ticks.has(k)).map(k => ticks.get(k)), make = () => items.map(s => el("span", "", s));
@@ -44,7 +46,7 @@
         if (done[0]) cards.push(match("Last result", done[0], done[0].competitions[0]));
         const up = ahead.find(e => e !== now); if (up) cards.push(match("Next match", up, up.competitions[0]));
         out.replaceChildren(...(cards.length ? cards : [el("p", "score-msg", "No matches listed right now.")]));
-        if (team === "83") { const e = done[0]; if (now) tick("barca", "Barça playing now: " + cards[0].querySelector(".sc").textContent); else if (e) { const c = e.competitions[0].competitors, h = c.find(x => x.homeAway === "home"), a = c.find(x => x.homeAway === "away"), nm = x => x.team.shortDisplayName || x.team.displayName; tick("barca", `${nm(h)} ${score(h)}–${score(a)} ${nm(a)}`); } }
+        if (team === "83") { const e = done[0]; if (now) { tick("barca", "Barça playing now: " + cards[0].querySelector(".sc").textContent); dash("futbol", cards[0].querySelector(".sc").textContent, "Playing right now"); } else if (e) { const c = e.competitions[0].competitors, h = c.find(x => x.homeAway === "home"), a = c.find(x => x.homeAway === "away"), nm = x => x.team.shortDisplayName || x.team.displayName; dash("futbol", `${score(h)}–${score(a)}`, `${nm(h)} vs ${nm(a)}`); tick("barca", `${nm(h)} ${score(h)}–${score(a)} ${nm(a)}`); } }
         note.textContent = stamp() + (live ? " · refreshing every 30 seconds" : "");
         // refresh fast during a match, and around kickoff so the live score appears on its own
         const soon = up && new Date(up.date) - Date.now() < 15 * 60e3;
@@ -69,7 +71,7 @@
     Promise.allSettled([getJSON(`${API}/last/results.json`), getJSON(`${API}/driverStandings.json`), getJSON(`${API}/next.json`)]).then(([last, table, next]) => {
       if (last.status === "fulfilled") { const r = last.value.MRData.RaceTable.Races[0]; if (r) { const max = r.Results.find(x => x.Driver.driverId === "max_verstappen"), win = r.Results[0]; put("last", max ? "P" + max.positionText : "—", `${r.raceName}. Won by ${win.Driver.givenName} ${win.Driver.familyName}.`); } }
       else put("last", "—", "Results aren’t loading right now.");
-      if (table.status === "fulfilled") { const L = table.value.MRData.StandingsTable.StandingsLists[0], me = L?.DriverStandings.find(x => x.Driver.driverId === "max_verstappen"); if (me) { put("champ", "P" + me.position, `${me.points} points after round ${L.round}`); tick("f1", `Verstappen P${me.position} in the championship, ${me.points} points`); } }
+      if (table.status === "fulfilled") { const L = table.value.MRData.StandingsTable.StandingsLists[0], me = L?.DriverStandings.find(x => x.Driver.driverId === "max_verstappen"); if (me) { dash("f1", "P" + me.position, `Verstappen · ${me.points} points`); put("champ", "P" + me.position, `${me.points} points after round ${L.round}`); tick("f1", `Verstappen P${me.position} in the championship, ${me.points} points`); } }
       else put("champ", "—", "Standings aren’t loading right now.");
       if (next.status === "fulfilled") { const r = next.value.MRData.RaceTable.Races[0]; if (r) { const at = `${r.date}T${r.time || "12:00:00Z"}`; put("next", r.raceName.replace(" Grand Prix", " GP"), when(at) + " your time"); tick("f1n", `Next F1 race: ${r.raceName}, ${when(at, { weekday: "short", month: "short", day: "numeric" })}`); } else put("next", "Season over", "The next season’s calendar isn’t out yet."); }
       else put("next", "—", "The calendar isn’t loading right now.");
@@ -105,6 +107,7 @@
     getJSON(url).then(list => {
       (Array.isArray(list) ? list : [list]).forEach((w, i) => { data[keys[i]] = w; const [txt, ic] = WMO(w.current.weather_code), b = $(`[data-spot=${keys[i]}]`), t = el("em", "wx-chip"); t.innerHTML = icon(ic); t.append(Math.round(w.current.temperature_2m) + "°F"); t.title = txt; b.append(t); });
       show(); $(".wx-note").textContent = stamp();
+      if (data.mesa) dash("outdoors", Math.round(data.mesa.current.temperature_2m) + "°F", WMO(data.mesa.current.weather_code)[0] + " at 10,700 ft");
       if (data.mesa) tick("mesa", `Grand Mesa ${Math.round(data.mesa.current.temperature_2m)}°F right now`); if (data.river) tick("river", `Grand Junction ${Math.round(data.river.current.temperature_2m)}°F`);
     }).catch(() => { panel.textContent = "The weather isn’t loading right now."; });
     document.querySelectorAll("[data-spot]").forEach(b => b.addEventListener("click", () => {
@@ -148,6 +151,7 @@
         });
         const more = el("button", "golf-more", all ? "Show the top 10" : `Show all ${players.length}`); more.type = "button"; more.onclick = () => { all = !all; load(); };
         body.replaceChildren(head, table, ...(players.length > 10 ? [more] : []));
+        if (tour === "pga" && players[0] && !golf.dataset.dashed) { golf.dataset.dashed = 1; dash("golf", par(players[0].score), `${players[0].athlete?.displayName} · ${st.state === "post" ? "won" : "leads"}`); }
         if (tour === "pga" && players[0]) tick("golf", `${players[0].athlete?.displayName} ${st.state === "post" ? "won" : "leads"} the ${ev.name} at ${par(players[0].score)}`);
         note.textContent = stamp() + (live ? " · refreshing every minute" : "");
         if (live) timer = setTimeout(load, 60e3);
@@ -158,4 +162,30 @@
     golf.querySelectorAll("[data-tour]").forEach(b => b.addEventListener("click", () => { tour = b.dataset.tour; all = false; golf.querySelectorAll("[data-tour]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); load(); }));
     load();
   }
+})();
+
+/* ---------- Penalty kick: pick a corner, the keeper guesses ---------- */
+document.querySelectorAll("[data-pk]").forEach(pk => {
+  const ball = pk.querySelector(".pk-ball"), gk = pk.querySelector(".pk-gk"), msg = pk.querySelector(".pk-msg"), you = pk.querySelector("[data-pk-you]"), keep = pk.querySelector("[data-pk-gk]"), btns = [...pk.querySelectorAll("[data-aim]")];
+  const SHOT = { l: "translate(-78px,-86px) scale(.62)", c: "translate(0,-92px) scale(.6)", r: "translate(78px,-86px) scale(.62)" }, DIVE = { l: "translate(-62px,8px) rotate(-72deg)", c: "translate(0,-12px)", r: "translate(62px,8px) rotate(72deg)" };
+  const SAY = { goal: ["Goal! Top corner.", "Goal. The keeper went the wrong way.", "Back of the net."], save: ["Saved. The keeper guessed right.", "Denied! Try another corner.", "Stopped on the line."] };
+  let score = [0, 0], busy = false;
+  btns.forEach(b => b.addEventListener("click", () => {
+    if (busy) return; busy = true; btns.forEach(x => x.disabled = true);
+    const aim = b.dataset.aim, guess = "lcr"[Math.floor(Math.random() * 3)], goal = aim !== guess;
+    ball.style.transform = SHOT[aim]; gk.style.transform = DIVE[guess];
+    setTimeout(() => {
+      goal ? score[0]++ : score[1]++; you.textContent = score[0]; keep.textContent = score[1];
+      const list = SAY[goal ? "goal" : "save"]; msg.textContent = list[Math.floor(Math.random() * list.length)]; pk.classList.toggle("scored", goal); pk.classList.toggle("saved", !goal);
+    }, 520);
+    setTimeout(() => { ball.style.transform = ""; gk.style.transform = ""; pk.classList.remove("scored", "saved"); busy = false; btns.forEach(x => x.disabled = false); }, 1800);
+  }));
+});
+
+/* Sticky section bar: highlight the section in view */
+(() => {
+  const links = [...document.querySelectorAll(".ox-sub a")]; if (!links.length || !("IntersectionObserver" in window)) return;
+  const by = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { links.forEach(a => a.classList.remove("on")); const a = by.get(e.target.id); if (a) { a.classList.add("on"); const w = a.parentElement; if (w.scrollWidth > w.clientWidth) w.scrollTo({ left: a.offsetLeft - w.clientWidth / 2 + a.offsetWidth / 2 }); } } }), { rootMargin: "-40% 0px -55% 0px" });
+  by.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
 })();

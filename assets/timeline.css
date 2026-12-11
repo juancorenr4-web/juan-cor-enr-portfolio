@@ -115,3 +115,63 @@ a.tl-card:hover .tl-media > :is(img, video) { transform: scale(1.04); }
 .in-order p { margin: 0; color: var(--muted); font-size: 16px; }
 .in-order + .gantt { margin-bottom: 46px; }
 .tl-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; } .tl-actions .btn { margin: 0; }
+
+/* ---------- Experience chart v2: lanes, zoom, readouts ---------- */
+.gantt { --lab: 236px; padding: 26px 28px 20px; border-radius: 20px; background: radial-gradient(ellipse 60% 40% at 80% 0%, #2a2112, transparent 70%), #0b0a08; box-shadow: 0 30px 70px #0000003d; }
+.gantt-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 30px; }
+.gantt-kpis { display: grid; grid-template-columns: repeat(4, auto); gap: 0; margin: 0; }
+.gantt-kpis div { padding: 0 26px 0 0; margin-right: 26px; border-right: 1px solid #ffffff14; }
+.gantt-kpis div:last-child { border: 0; margin: 0; padding: 0; }
+.gantt-kpis dt { color: #8f8778; font: 600 10.5px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.gantt-kpis dd { margin: 6px 0 0; font-size: clamp(22px, 2.4vw, 30px); font-weight: 900; line-height: 1; letter-spacing: -.02em; background: linear-gradient(180deg, #fff8e8, #c9a35a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.gantt-zoom { display: inline-flex; padding: 3px; border: 1px solid #ffffff1a; border-radius: 999px; background: #151412; }
+.gantt-zoom button { padding: 7px 14px; border: 0; border-radius: 999px; background: none; color: #a39b8b; font: 600 13px var(--sans); cursor: pointer; transition: background .25s, color .25s; }
+.gantt-zoom button[aria-pressed="true"] { background: #f4efe4; color: #111; }
+.gantt-rows { padding-top: 26px; gap: 0; }
+.gantt-group { margin: 14px 0 4px; color: var(--gold); font: 600 10.5px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+.gantt-group::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #dfb45d44, transparent); }
+.gantt-rows > .gantt-group:nth-child(2) { margin-top: 0; }
+.gantt a, .gantt-axis { grid-template-columns: var(--lab) 1fr; gap: 14px; }
+.gantt a { padding: 6px 8px; }
+.gantt-label { display: grid; gap: 1px; }
+.gantt-label b { color: #eee7d8; font-size: 14.5px; font-weight: 700; line-height: 1.2; }
+.gantt-label small { color: #8f8778; font-size: 12px; line-height: 1.25; }
+.gantt a:hover .gantt-label b { color: #f0cf89; }
+.gantt-track { height: 26px; }
+.gantt-bar { top: 3px; bottom: 3px; overflow: hidden; border-radius: 5px; background: linear-gradient(180deg, #f0cf89, #c9963c); box-shadow: 0 0 0 1px #00000040, 0 0 14px #dfb45d33; transition: left .7s var(--ease), width .7s var(--ease), filter .25s, transform .9s var(--ease); }
+.gantt-bar.work { background: linear-gradient(180deg, #faf4e4, #d9ceb4); box-shadow: 0 0 14px #f4efe422; }
+.gantt-bar.school { background: repeating-linear-gradient(135deg, #b48c46 0 6px, #8a6a32 6px 12px); }
+.gantt-bar.ahead { border: 1.5px dashed #dfb45d99; border-left: 0; background: #dfb45d0d; box-shadow: none; }
+.gantt-bar.open { border: 1.5px dashed #dfb45d; background: repeating-linear-gradient(135deg, #dfb45d22 0 6px, transparent 6px 12px); box-shadow: 0 0 18px #dfb45d33; animation: gantt-open 2.4s ease-in-out infinite; }
+@keyframes gantt-open { 50% { box-shadow: 0 0 26px #dfb45d66; } }
+.gantt-bar.cut-l { border-top-left-radius: 0; border-bottom-left-radius: 0; -webkit-mask: linear-gradient(90deg, transparent, #000 18px); mask: linear-gradient(90deg, transparent, #000 18px); }
+.gantt-bar em { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #1b1408; font: 700 11px/1 var(--mono); font-style: normal; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.gantt-bar.school em { color: #fff8e8; text-shadow: 0 1px 2px #0008; }
+.gantt-when { position: absolute; top: 50%; margin-left: 10px; transform: translateY(-50%); color: #b8a77f; font: 600 11.5px/1 var(--mono); white-space: nowrap; transition: left .7s var(--ease); }
+.gantt-when.left { margin-left: -10px; transform: translate(-100%, -50%); }
+.gantt-lines { inset: 26px 0 0 calc(var(--lab) + 14px); }
+.gantt-lines i.yr { background: #dfb45d26; }
+.gantt-lines i.q { background: #ffffff08; }
+.gantt-lines i { transition: left .7s var(--ease); }
+.gantt-lines .now { width: 2px; background: linear-gradient(180deg, #f0cf89, #dfb45d88); box-shadow: 0 0 12px #dfb45d; }
+.gantt-lines .now b { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); padding: 3px 9px; border-radius: 999px; background: #f0cf89; color: #111; font: 700 10.5px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.gantt-lines .now::after { content: ""; position: absolute; left: 50%; top: -3px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #f0cf89; animation: gantt-ping 1.8s ease-out infinite; }
+@keyframes gantt-ping { 0% { box-shadow: 0 0 0 0 #f0cf89aa; } 100% { box-shadow: 0 0 0 12px #f0cf8900; } }
+.gantt-axis { margin-top: 10px; padding-top: 8px; border-top: 1px solid #ffffff12; }
+.gantt-axis i { transition: left .7s var(--ease); }
+.gantt-key { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 16px 0 0; padding: 0; list-style: none; color: #a39b8b; font-size: 12.5px; }
+.gantt-key li { display: flex; align-items: center; gap: 7px; }
+.gantt-key i { width: 18px; height: 9px; border-radius: 3px; }
+.k-work { background: #f4efe4; } .k-school { background: repeating-linear-gradient(135deg, #b48c46 0 4px, #8a6a32 4px 8px); } .k-proj { background: #dfb45d; } .k-open { border: 1.5px dashed #dfb45d; }
+html.calm .gantt-bar.open, html.calm .gantt-lines .now::after { animation: none; }
+@media (max-width: 900px) {
+  .gantt { padding: 20px 14px 14px; }
+  .gantt-kpis { grid-template-columns: 1fr 1fr; gap: 14px 0; width: 100%; }
+  .gantt-kpis div, .gantt-kpis div:nth-child(2) { margin: 0; padding: 0 12px 0 0; border: 0; }
+  .gantt a, .gantt-axis { grid-template-columns: 1fr; gap: 3px; }
+  .gantt-label { grid-auto-flow: column; justify-content: start; align-items: baseline; gap: 8px; }
+  .gantt-lines { inset: 26px 0 0 0; }
+  .gantt-track { height: 20px; }
+  .gantt-bar em { font-size: 9.5px; right: 6px; }
+}
+@media (max-width: 520px) { .gantt-label small { display: none; } .gantt-when { font-size: 10px; } }
