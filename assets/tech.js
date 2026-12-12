@@ -6,9 +6,9 @@
 
   /* ---- HUD corners on the main panels and pictures ---- */
   const TARGETS = [
-    [".project-media", "IMG"], [".reel", "REEL"], [".stats.bento", "DATA"], [".picks", "FIELD"],
-    [".board", "TOOLS"], [".shpe2-hero", "SHPE"], [".film", "FILM"], [".about-side .photo, .about-side > img, .about-side figure", "ID"],
-    [".h2-specs", "SPEC"], [".terms", "COURSES"], [".med .why, .med article", "MED"],
+    [".project-media", "IMG"], [".stats.bento", "DATA"], [".picks", "FIELD"],
+    [".board", "TOOLS"], [".shpe2-hero", "SHPE"], [".film", "FILM"], [".ab-stage", "ID"], [".role-main", "JOB"],
+    [".h2-specs", "SPEC"], [".med .why, .med article", "MED"],
     [".prose figure", "FIG"], [".hero-figure", "VIEW"], [".viz-root", "PLOT"], [".ox-art", "VIEW"], [".ox-map .map", "MAP"],
     [".contact-band, .contact-card", "LINK"]
   ];
@@ -32,15 +32,15 @@
     while (walk.nextNode()) nodes.push([walk.currentNode, walk.currentNode.nodeValue]);
     if (!nodes.length) return;
     const total = nodes.reduce((n, [, t]) => n + t.length, 0), dur = Math.min(900, 300 + total * 18), t0 = performance.now();
-    h.setAttribute("aria-label", nodes.map(([, t]) => t).join("").trim()); h.classList.add("decoding");
+    h.setAttribute("aria-label", nodes.map(([, t]) => t).join("").trim()); h.classList.add("decoding"); h.style.height = h.offsetHeight + "px"; h.style.overflow = "hidden";
     (function frame(now) {
       const p = Math.min(1, (now - t0) / dur), locked = Math.floor(p * total); let k = 0;
       nodes.forEach(([n, t]) => { n.nodeValue = [...t].map(ch => { const i = k++; return i < locked || ch === " " ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0]; }).join(""); });
-      if (p < 1) requestAnimationFrame(frame); else { nodes.forEach(([n, t]) => n.nodeValue = t); h.classList.remove("decoding"); h.removeAttribute("aria-label"); }
+      if (p < 1) requestAnimationFrame(frame); else { nodes.forEach(([n, t]) => n.nodeValue = t); h.classList.remove("decoding"); h.removeAttribute("aria-label"); h.style.height = h.style.overflow = ""; }
     })(t0);
   }
   if (!calm && IO) {
-    const heads = document.querySelectorAll("main section h2, .prose h2, .reel-cap h3, .hire2 h2, .shpe2 h2");
+    const heads = document.querySelectorAll("main section h2, .prose h2, .hire2 h2, .shpe2 h2");
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); decode(e.target); } }), { threshold: .6 });
     heads.forEach(h => io.observe(h));
   }

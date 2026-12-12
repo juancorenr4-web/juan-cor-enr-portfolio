@@ -17,7 +17,7 @@
   <link rel="apple-touch-icon" href="jce-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Chakra+Petch:wght@600;700&display=swap">
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/theme.css">
   <link rel="stylesheet" href="assets/tech.css">
@@ -66,6 +66,7 @@
   <main id="main">
     <div class="wrap">
       <div class="tl-tools">
+        <button type="button" class="btn gold tl-run" data-run aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span>Run the gear</span></button>
         <div class="tl-set" role="group" aria-label="Highlight projects that used">
           <button type="button" data-filter="" aria-pressed="true">Everything</button>
           <button type="button" data-filter="cad" aria-pressed="false">CAD</button>
@@ -82,7 +83,7 @@
       <div class="tl">
         <div class="tl-rail" aria-hidden="true">
           <svg class="rack"></svg><svg class="rack rack-gold"></svg>
-          <div class="pinion"><svg></svg><div class="hub"><span class="mon"></span><span class="yr"></span></div></div>
+          <div class="pinion"><svg class="idler"></svg><svg class="drive"></svg><div class="hub"><span class="mon"></span><span class="yr"></span><span class="pos"></span></div></div>
         </div>
         <ol class="tl-list">
           <li class="tl-item slim" id="degree" data-date="2028-5">
@@ -131,7 +132,7 @@
           </li>
           <li class="tl-item" id="claw" data-date="2025-3">
             <a class="tl-card reveal" href="case-studies/claw-machine.html">
-              <div class="tl-media" style="view-transition-name: media-claw"><img class="fit" src="assets/img/claw-cad.jpg" alt="SolidWorks assembly of the claw machine" width="1400" height="674" loading="lazy"></div>
+              <div class="tl-media" style="view-transition-name: media-claw"><img class="fit" src="assets/img/lineup-claw.webp" alt="3D model of the claw machine" width="1100" height="1200" loading="lazy"></div>
               <div class="tl-body"><p class="tl-when">March to May 2025</p><h2>Claw machine</h2>
                 <p>A hand-cranked, two-player machine with a pneumatic claw, built by a team of five. I led the frame and gantry base build.</p>
                 <div class="tl-result"><b>1st place</b> with 93% grab success over 30 trials</div></div>
@@ -147,7 +148,7 @@
           </li>
           <li class="tl-item" id="syringe" data-date="2024-12">
             <a class="tl-card reveal" href="case-studies/syringe.html">
-              <div class="tl-media" style="view-transition-name: media-syringe;background:radial-gradient(ellipse at 100% 0,#3c3019,transparent 60%),#0b0b0b"><img src="assets/img/syringe-exploded.png" alt="Exploded 3D view of the syringe" width="1600" height="700" loading="lazy" style="object-fit:contain"></div>
+              <div class="tl-media" style="view-transition-name: media-syringe;background:radial-gradient(ellipse at 100% 0,#3c3019,transparent 60%),#0b0b0b"><img class="fit" src="assets/img/lineup-syringe.webp" alt="3D model of the 20 mL syringe" width="1500" height="365" loading="lazy"></div>
               <div class="tl-body"><p class="tl-when">December 2024</p><h2>20 mL syringe</h2>
                 <p>My freshman CAD project: every part modeled in SolidWorks, assembled and fully dimensioned.</p>
                 <div class="tl-result"><b>3 parts</b> and 4 drawings</div></div>

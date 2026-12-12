@@ -698,7 +698,7 @@ document.querySelectorAll("[data-board]").forEach(root => {
   const FOCUS = [["", "All"], ["design", "Design & CAD"], ["build", "Building"], ["test", "Testing"], ["analysis", "Analysis & code"], ["medical", "Medical devices"]];
   const bar = document.createElement("div"); bar.className = "proj-tools reveal in";
   bar.innerHTML = `<label class="proj-search"><span class="sr-only">Search projects</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input type="search" placeholder="Search: SolidWorks, MATLAB, wind tunnel…" autocomplete="off"></label>
-    <div class="proj-focus" role="group" aria-label="Focus">${FOCUS.map(([v, t]) => `<button type="button" data-f="${v}" aria-pressed="${!v}">${t}</button>`).join("")}</div>
+    <div class="proj-focus" role="group" aria-label="Focus">${FOCUS.map(([v, t]) => `<button type="button" data-f="${v}" aria-pressed="${!v}">${t}<i>${v ? cards.filter(c => c.dataset.focus.split(" ").includes(v)).length : cards.length}</i></button>`).join("")}</div>
     <label class="proj-sort"><span>Order</span><select><option value="pick">Recommended</option><option value="new">Newest first</option><option value="old">Oldest first</option></select></label>
     <p class="proj-count" role="status"></p>`;
   const empty = document.createElement("p"); empty.className = "proj-empty"; empty.hidden = true; empty.innerHTML = 'No project matches that. <button type="button">Show all projects</button>';
@@ -755,7 +755,7 @@ document.querySelectorAll("[data-board]").forEach(root => {
 (() => {
   const arc = document.querySelector(".arc"); if (!arc || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const steps = [...arc.children]; arc.classList.add("live"); let ask = false;
-  const run = () => { ask = false; const r = arc.getBoundingClientRect(), line = innerHeight * .62, p = Math.min(1, Math.max(0, (line - r.top) / r.height)); arc.style.setProperty("--rail", p.toFixed(3)); steps.forEach(li => li.classList.toggle("lit", li.getBoundingClientRect().top + 14 < line)); };
+  const run = () => { ask = false; const r = arc.getBoundingClientRect(), side = steps[0].offsetTop === steps[1].offsetTop, line = innerHeight * (side ? .85 : .62), p = Math.min(1, Math.max(0, (line - r.top) / (side ? innerHeight * .4 : r.height))); arc.style.setProperty("--rail", p.toFixed(3)); steps.forEach((li, i) => li.classList.toggle("lit", side ? p > i / 3 + .04 : li.getBoundingClientRect().top + 14 < line)); };
   addEventListener("scroll", () => { if (!ask) { ask = true; requestAnimationFrame(run); } }, { passive: true }); addEventListener("resize", run); run();
 })();
 
@@ -819,51 +819,22 @@ document.querySelectorAll("[data-countdown]").forEach(el => {
   addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(run); }, { passive: true }); addEventListener("resize", run); run();
 })();
 
-/* ---------- OnePlus-style: highlights reel ---------- */
-(() => {
-  const reel = document.querySelector("[data-reel]"); if (!reel) return;
-  const track = reel.querySelector(".reel-track"), slides = [...track.children], tabs = [...reel.querySelectorAll(".reel-tabs button")], view = reel.querySelector(".reel-view");
-  const calm = document.documentElement.classList.contains("calm"); const DUR = 6000; reel.style.setProperty("--dur", DUR + "ms");
-  let i = 0, timer = 0, left = DUR, start = 0, visible = false, held = false;
-  tabs.forEach((b, k) => { b.id = "reel-tab-" + k; b.setAttribute("aria-controls", "reel-slide-" + k); slides[k].id = "reel-slide-" + k; slides[k].setAttribute("role", "tabpanel"); slides[k].setAttribute("aria-labelledby", b.id); });
-  function place() { const s = slides[i]; const x = s.offsetLeft - (view.clientWidth - s.offsetWidth) / 2; track.style.transform = `translateX(${-x}px)`; }
-  function go(n, user) {
-    i = (n + slides.length) % slides.length;
-    slides.forEach((s, k) => { s.classList.toggle("on", k === i); s.classList.toggle("prev", k < i); s.classList.toggle("next", k > i); s.inert = k !== i;
-      const v = s.querySelector("video"); if (v) { if (k === i && !calm && visible) v.play().catch(() => {}); else v.pause(); } });
-    tabs.forEach((b, k) => { b.setAttribute("aria-selected", k === i); b.tabIndex = k === i ? 0 : -1; const bar = b.querySelector("i"); bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; });
-    place(); left = DUR; schedule();
-    if (user) tabs[i].scrollIntoView({ block: "nearest", inline: "nearest" });
-  }
-  function schedule() { clearTimeout(timer); if (calm || !visible || held) return; start = Date.now(); timer = setTimeout(() => go(i + 1), left); }
-  function pause(h) { held = h; reel.classList.toggle("paused", h || !visible); if (h) { clearTimeout(timer); left = Math.max(400, left - (Date.now() - start)); } else schedule(); }
-  tabs.forEach((b, k) => b.addEventListener("click", () => go(k, true)));
-  reel.querySelector(".reel-tabs").addEventListener("keydown", e => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return; e.preventDefault(); go(i + d, true); tabs[i].focus(); });
-  slides.forEach((s, k) => s.addEventListener("click", e => { if (k !== i) { e.preventDefault(); go(k, true); } }));
-  reel.addEventListener("pointerenter", () => pause(true)); reel.addEventListener("pointerleave", () => pause(false));
-  reel.addEventListener("focusin", () => pause(true)); reel.addEventListener("focusout", e => { if (!reel.contains(e.relatedTarget)) pause(false); });
-  let sx = null; view.addEventListener("touchstart", e => sx = e.touches[0].clientX, { passive: true });
-  view.addEventListener("touchend", e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1), true); });
-  if ("IntersectionObserver" in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; reel.classList.toggle("paused", !visible || held); go(i); }, { threshold: .35 }).observe(reel);
-  else visible = true;
-  addEventListener("resize", place); go(0);
-})();
-
 /* ---------- OnePlus-style: floating chapter pill ---------- */
 (() => {
   const NAMES = { internship: "Internship", projects: "Projects", skills: "Skills", experience: "Experience", medical: "Why medical", shpe: "SHPE", about: "About", contact: "Contact" };
   const secs = [...document.querySelectorAll("main section[id]")].filter(s => NAMES[s.id]); if (!secs.length) return;
   const pill = document.createElement("button"); pill.type = "button"; pill.className = "chapter-pill";
   pill.innerHTML = `<b></b><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`; document.body.append(pill);
-  const num = pill.querySelector("b"), name = pill.querySelector("span"); let cur = -1, raf = 0;
+  const num = pill.querySelector("b"), name = pill.querySelector("span"); let cur = -1, raf = 0, idle = 0, moved = false;
   function set(k) { if (k === cur) return; cur = k; pill.classList.add("swap"); setTimeout(() => { num.textContent = String(k + 1).padStart(2, "0"); name.textContent = NAMES[secs[k].id]; pill.classList.remove("swap"); }, 160);
     const nx = secs[k + 1]; pill.setAttribute("aria-label", nx ? `Now: ${NAMES[secs[k].id]}. Go to ${NAMES[nx.id]}` : `Now: ${NAMES[secs[k].id]}. Back to top`); }
   function run() { raf = 0; const mid = innerHeight * .4; let k = -1; secs.forEach((s, n) => { if (s.getBoundingClientRect().top < mid) k = n; });
     const last = secs[secs.length - 1].getBoundingClientRect(); const end = last.bottom < innerHeight * .6;
-    pill.classList.toggle("show", k >= 0 && !end); if (k >= 0) set(k);
+    // shows while you scroll, then steps out of the way so it never sits on a button
+    pill.classList.toggle("show", k >= 0 && !end && moved); clearTimeout(idle); idle = setTimeout(() => { if (!pill.matches(":hover, :focus-visible")) pill.classList.remove("show"); }, 1400); if (k >= 0) set(k);
     const d = document.documentElement; pill.style.setProperty("--read", (scrollY / Math.max(1, d.scrollHeight - innerHeight)).toFixed(3)); }
   pill.addEventListener("click", () => { const nx = secs[cur + 1]; if (nx) nx.scrollIntoView({ behavior: "smooth" }); else scrollTo({ top: 0, behavior: "smooth" }); });
-  addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(run); }, { passive: true }); run();
+  addEventListener("scroll", () => { moved = true; if (!raf) raf = requestAnimationFrame(run); }, { passive: true }); run();
 })();
 
 /* ---------- Bento: play the trebuchet clip while the tile is on screen ---------- */
@@ -878,3 +849,49 @@ document.querySelectorAll("[data-countdown]").forEach(el => {
   new MutationObserver(() => { const a = toc.querySelector("a.active"); if (a && toc.scrollWidth > toc.clientWidth) toc.scrollTo({ left: a.offsetLeft - toc.clientWidth / 2 + a.offsetWidth / 2 }); })
     .observe(toc, { subtree: true, attributeFilter: ["class"] });
 })();
+
+/* ---------- Lineup: scroll slides four models past their giant names; phones swipe instead ---------- */
+(() => {
+  const root = document.querySelector("[data-lineup]"); if (!root) return;
+  const track = root.querySelector(".lu-track"), cars = [...track.children], nav = root.querySelector(".lu-nav"), pin = root.querySelector(".lu-pin");
+  const still = matchMedia("(prefers-reduced-motion: reduce)"), roomy = matchMedia("(min-width: 901px) and (min-height: 640px)");
+  const btns = cars.map((c, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = c.dataset.name; b.addEventListener("click", () => go(i)); nav.append(b); return b; });
+  let raf = 0, on = -1;
+  const swipe = () => root.classList.contains("swipe");
+  const travel = () => root.offsetHeight - pin.offsetHeight;
+  function mark(i) { if (i === on) return; on = i; btns.forEach((b, n) => b.setAttribute("aria-pressed", n === i)); }
+  function draw() {
+    raf = 0;
+    if (swipe()) { mark(Math.round(track.scrollLeft / Math.max(1, track.clientWidth))); return; }
+    // each model rests in the middle for a moment before the next one slides in
+    const p = Math.min(1, Math.max(0, (64 - root.getBoundingClientRect().top) / Math.max(1, travel()))) * (cars.length - 1);
+    const k = Math.floor(p), f = p - k, e = Math.min(1, Math.max(0, (f - .25) / .5)), x = k + e * e * (3 - 2 * e), w = cars[0].offsetWidth;
+    track.style.transform = `translate3d(${-x * w}px,0,0)`;
+    cars.forEach((c, i) => { c.style.setProperty("--shift", (x - i) * w * .35 + "px"); c.style.setProperty("--name", Math.max(0, 1 - Math.abs(x - i) * 2.2).toFixed(3)); });   // the name drifts slower than the model, and fades so two never overlap
+    mark(Math.round(x));
+  }
+  const ask = () => { if (!raf) raf = requestAnimationFrame(draw); };
+  function go(i) {
+    if (swipe()) track.scrollTo({ left: i * track.clientWidth, behavior: still.matches ? "auto" : "smooth" });
+    else scrollTo({ top: root.getBoundingClientRect().top + scrollY - 64 + travel() * i / (cars.length - 1), behavior: "smooth" });
+  }
+  function mode() { root.classList.toggle("swipe", still.matches || !roomy.matches); track.style.transform = ""; cars.forEach(c => ["--shift", "--name"].forEach(v => c.style.removeProperty(v))); track.scrollLeft = 0; draw(); }
+  track.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && e.target === track) { e.preventDefault(); go(Math.min(cars.length - 1, Math.max(0, on + d))); } });
+  // tabbing to a link brings its model into view
+  track.addEventListener("focusin", e => { const i = cars.indexOf(e.target.closest(".lu-car")); if (i >= 0 && i !== on && e.target.matches(":focus-visible")) { pin.scrollLeft = 0; go(i); } });
+  pin.addEventListener("scroll", () => { pin.scrollLeft = 0; });
+  track.addEventListener("scroll", ask, { passive: true }); addEventListener("scroll", ask, { passive: true }); addEventListener("resize", mode); roomy.addEventListener("change", mode); still.addEventListener?.("change", mode);
+  mode();
+})();
+
+/* ---------- Coursework: pick a subject and the matching classes light up in every term ---------- */
+(() => {
+  const root = document.querySelector("[data-courses]"); if (!root) return;
+  const SUBJECTS = [["", "All"], ["make", "Design and making"], ["mech", "Mechanics and materials"], ["heat", "Heat and fluids"], ["math", "Math and code"], ["sci", "Science and circuits"], ["pro", "Communication"]];
+  const bar = root.querySelector(".co-filter"), all = [...root.querySelectorAll("[data-c]")];
+  bar.innerHTML = SUBJECTS.map(([k, t]) => `<button type="button" data-s="${k}" aria-pressed="${!k}">${t}<i>${k ? all.filter(c => c.dataset.c === k).length : all.length}</i></button>`).join("");
+  bar.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const k = b.dataset.s; [...bar.children].forEach(o => o.setAttribute("aria-pressed", o === b)); root.classList.toggle("picking", !!k); all.forEach(c => c.classList.toggle("hit", c.dataset.c === k)); });
+})();
+
+/* ---------- Degree bar: August 2024 to May 2028, filled to today ---------- */
+document.querySelectorAll("[data-degree]").forEach(el => { const a = new Date(2024, 7, 1), b = new Date(2028, 4, 1), p = Math.round(Math.min(1, Math.max(0, (Date.now() - a) / (b - a))) * 100); el.style.setProperty("--done", p + "%"); const s = document.createElement("small"); s.textContent = p + "% of the way there"; el.after(s); });

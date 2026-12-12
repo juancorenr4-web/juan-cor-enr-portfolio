@@ -110,9 +110,73 @@ h2 > .sheet-no::after { display: none; }
 @keyframes spin-edge { to { --spin: 360deg; } }
 
 /* ---- Status dots on live bits ---- */
-.reel-kicker::before, .shpe2-badge::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 8px 1px 0; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; vertical-align: middle; }
+.shpe2-badge::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 8px 1px 0; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; vertical-align: middle; }
 
 /* ---- Calm mode / touch / print ---- */
 html.calm .hud-c::after, html.calm .sheet-no .caret, html.calm .project-card:hover::after { animation: none; }
 @media (prefers-reduced-motion: reduce) { .hud-c::after, .sheet-no .caret, .project-card:hover::after { animation: none; } }
 @media print { .hud-c { display: none; } }
+
+/* ==========================================================
+   LETTERING: Chakra Petch. Its corners are cut like a chamfer on a machined part,
+   so headings, numbers and controls use it; paragraphs stay in Archivo to read easily.
+   ========================================================== */
+:root { --display: "Chakra Petch", "Archivo", "Segoe UI", sans-serif; }
+
+h1, h2, h3, h4,
+.btn, .nav-links a, .nav-cta, .seeking, .hire-bar, .tag, .read-more, .all-proj, .project-card .metrics b,
+.stat b, .kpi b, .wo-count b, .h2-specs dd.big, .pick-big, .pick-tabs button, .pick-text a,
+.st-text, .chapter-pill, .gantt-label b, .gantt-kpis dd, .gantt-zoom button, .tl-result b, .hub *,
+.med-steps b, .sheet-index a > *, .medal-disc b, .toc a, .next-project b, .file-cover strong, .view-tabs button,
+.ox-num, .ox-dash b, .ox-sub a, .ox-chips li, .ox-link, .score-tabs button, .f1-stats b, .spots b,
+.syr-hud b, .syr-buttons button, .syr-fluid button, .syr-fs, .syr-controls label, .proj-tools button {
+  font-family: var(--display) !important;
+}
+h1, h2, h3, .stat b, .kpi b, .st-text, .pick-big b, .h2-specs dd.big b, .gantt-kpis dd, .ox-dash b, .ox-num, .syr-hud b {
+  font-weight: 700 !important; letter-spacing: -.005em !important;
+}
+/* the big display lines go all caps, like lettering on a machine plate */
+.hero h1, .hire2 .hire-main h2, .st-text, .ox-hero h1, .detail-hero h1, .section h2, .med-head h2, .shpe2-title h2, .about h2, main .ox-end h2, .ox-text h2 { text-transform: uppercase; }
+h2 > .sheet-no { font-family: var(--mono) !important; letter-spacing: 1.6px !important; }
+.btn, .nav-links a, .pick-tabs button, .pick-text a { letter-spacing: .02em; }
+
+/* Chamfered corners on controls and panels, matching the letters.
+   Browsers without corner-shape keep the rounded corners. */
+@supports (corner-shape: bevel) {
+  .btn, .nav-cta, .hire2 .btn, main .ox-end .btn, .hire2 .pick-text a, .syr-buttons button, .syr-fluid button, .syr-fs,
+  .theme-btn, .menu-btn, .tag, .seeking, .h2-live, .hire2 .hire-main .h2-live, .ox-kicker, .ox-end-k, .chapter-pill, .to-top,
+  .hire2 .pick-tabs, .hire2 .pick-tabs button, .gantt-zoom, .gantt-zoom button, .ox-sub a, .score-tabs button, .proj-tools button {
+    border-radius: 10px !important; corner-shape: bevel;
+  }
+  .project-card, .stats.bento, .bento .stat, .hire.hire2, .hire2 .picks, .gantt, .shpe2, .ox-dash a, main .ox, main .ox-map, main .ox-end, .ox-art, .ox-map .map, .live-card, .viz-stage, .sheet-index, .med, .contact-band {
+    border-radius: 20px; corner-shape: bevel;
+  }
+  .syr.syr-full { border-radius: 0; }
+}
+
+/* hero name: bigger, brushed-metal first line */
+.hero h1 { font-size: clamp(44px, 7.2vw, 100px) !important; line-height: .92; background: linear-gradient(180deg, #ffffff 20%, #cfc8b9 55%, #8f8878 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (min-width: 1100px) { .hero-actions { flex-wrap: nowrap; gap: 10px; } .hero-actions .btn { padding-left: 15px; padding-right: 15px; white-space: nowrap; } }
+.about .why, .contact-links a > *, .plate dd, .off-more { font-family: var(--display) !important; letter-spacing: 0 !important; }
+.about h2 { font-size: clamp(32px, 4.6vw, 52px); }
+.sheet-index a { align-content: start; }
+.si-title span { font: 500 12px/1 var(--mono) !important; }
+.stats.bento::before { display: none; }              /* the HUD corners replace the bolts here */
+/* internship label: give the meter room */
+.hire2 h2 > .sheet-no { display: flex !important; justify-content: center; gap: 10px; -webkit-text-fill-color: currentColor; }
+/* the caliper on wide screens already names the section, so the floating pill steps aside */
+@media (min-width: 1316px) and (min-height: 620px) { .has-caliper .chapter-pill { display: none; } }
+@supports (corner-shape: bevel) {
+  .off-more, .contact-links a, .about-side, .sheet-index ol, .next-project, .file-cover { border-radius: 14px; corner-shape: bevel; }
+}
+@media (min-width: 1100px) { .hero-actions { flex-wrap: wrap; } }
+@media (min-width: 1180px) { .hero-actions { flex-wrap: nowrap; gap: 8px; } .hero-actions .btn { padding-left: 11px; padding-right: 11px; font-size: 14px; } }
+@media (max-width: 560px) { h2 > .sheet-no { gap: 8px !important; font-size: 11px !important; letter-spacing: 1px !important; } .sheet-no .load, .sheet-no .caret { display: none; } }
+.chapter-pill:not(.show) { visibility: hidden; transition: transform .45s var(--ease), opacity .45s ease, visibility 0s .45s; }
+@media (max-width: 1060px) { .board-say { color: #1b1408 !important; font-weight: 600; } }
+@media (max-width: 560px) { .sheet-no .load-pct { display: none; } .board > .hud-c b { display: none; } }
+.nav-cta { border-color: #dfb45d !important; background: linear-gradient(180deg, #f0cf89, #d9a947) !important; color: #120d04 !important; }
+.nav-cta:hover { filter: brightness(1.08); }
+.proj-focus button i { font-style: normal; }
+.lu-cap h3, .lu-nav button { font-family: var(--display) !important; }
+.project-media > .hud-c b { display: none; }

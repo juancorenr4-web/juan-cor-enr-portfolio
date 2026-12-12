@@ -17,7 +17,7 @@
   <link rel="apple-touch-icon" href="jce-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Chakra+Petch:wght@600;700&display=swap">
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/theme.css">
   <link rel="stylesheet" href="assets/tech.css">
@@ -182,35 +182,39 @@
           <p>Each one goes from the problem to the work and the results. Original files are at the bottom of the project pages.</p>
         </div>
 
-        <div class="reel" data-reel aria-roledescription="carousel" aria-label="Project highlights">
-          <div class="reel-view"><div class="reel-track">
-            <article class="reel-slide" aria-roledescription="slide" aria-label="1 of 6">
-              <img src="assets/img/claw-frame.jpg" alt="" loading="lazy">
-              <div class="reel-cap"><p class="reel-kicker">1st place · Spring 2025</p><h3>MST Claw Machine</h3><p>93% grab success over 30 trials, for $464.79 of a $500 budget.</p><a href="case-studies/claw-machine.html">Read the case study</a></div>
-            </article>
-            <article class="reel-slide" aria-roledescription="slide" aria-label="2 of 6">
-              <video src="assets/video/trebuchet-launch.mp4#t=0.1" muted loop playsinline preload="metadata" aria-hidden="true"></video>
-              <div class="reel-cap"><p class="reel-kicker">1st of 25 teams · Feb 2025</p><h3>Trebuchet Challenge</h3><p>Designed, built and tested a launcher, refining it as the rules changed.</p><a href="case-studies/trebuchet.html">Read the case study</a></div>
-            </article>
-            <article class="reel-slide" aria-roledescription="slide" aria-label="3 of 6">
-              <img src="assets/img/mustang-flow.jpg" alt="" loading="lazy">
-              <div class="reel-cap"><p class="reel-kicker">Wind tunnel + CFD · Fall 2026</p><h3>1965 vs 2022 Mustang</h3><p>Tested from 20 to 120 mph. The 2022 had 5.6% lower drag in the tunnel, 8.3% in CFD.</p><a href="case-studies/mustang-aerodynamics.html">See the drag study</a></div>
-            </article>
-            <article class="reel-slide" aria-roledescription="slide" aria-label="4 of 6">
-              <img src="assets/img/carb-polished.jpg" alt="" loading="lazy">
-              <div class="reel-cap"><p class="reel-kicker">Materials lab · Nov 2025</p><h3>Carburizing steel</h3><p>Center hardness went from 31 to 60 HRC, tested to ASTM E384.</p><a href="case-studies/carburizing.html">Read the report</a></div>
-            </article>
-            <article class="reel-slide" aria-roledescription="slide" aria-label="5 of 6">
-              <img src="assets/img/matlab-code.jpg" alt="" loading="lazy">
-              <div class="reel-cap"><p class="reel-kicker">Computational Methods · Fall 2026</p><h3>Problems in MATLAB</h3><p>Five problems, including a jump model within 4.4% of the real one.</p><a href="case-studies/jump-simulation.html">See the code</a></div>
-            </article>
-            <article class="reel-slide light" aria-roledescription="slide" aria-label="6 of 6">
-              <img src="assets/img/syringe-exploded.png" alt="" loading="lazy">
-              <div class="reel-cap"><p class="reel-kicker">Medical CAD · Fall 2024</p><h3>20 mL Luer-Lock Syringe</h3><p>Three parts, four drawings, and a checked volume of 19.85 mL.</p><a href="case-studies/syringe.html">See the drawings</a></div>
-            </article>
-          </div></div>
-          <div class="reel-tabs" role="tablist" aria-label="Choose a highlight">
-            <button role="tab" type="button">Claw machine<i></i></button><button role="tab" type="button">Trebuchet<i></i></button><button role="tab" type="button">Mustang<i></i></button><button role="tab" type="button">Carburizing<i></i></button><button role="tab" type="button">MATLAB<i></i></button><button role="tab" type="button">Syringe<i></i></button>
+        <div class="lineup" data-lineup aria-label="Project lineup">
+          <div class="lu-pin">
+            <div class="lu-track" tabindex="0" role="group" aria-label="Four models, side by side">
+              <article class="lu-car" data-name="Claw">
+                <span class="lu-big" aria-hidden="true">CLAW</span>
+                <img class="lu-pic lu-claw" src="assets/img/lineup-claw.webp" width="1100" height="1200" alt="3D model of the claw machine: wooden base, aluminum frame, clear panels, hand cranks and the hanging claw" loading="lazy">
+                <div class="lu-cap"><h3>MST Claw Machine</h3><p>1st place. Two players, two hand cranks, one string gantry.</p>
+                  <ul><li><b>93%</b> grab success</li><li><b>100+</b> cycles, no failure</li><li><b>$464.79</b> of $500</li></ul>
+                  <div class="lu-btns"><a class="btn gold" href="case-studies/claw-machine.html">Explore</a><a class="btn ghost" href="case-studies/claw-machine.html#play">Play it in 3D</a></div></div>
+              </article>
+              <article class="lu-car" data-name="1965">
+                <span class="lu-big" aria-hidden="true">1965</span>
+                <img class="lu-pic" src="assets/img/mustang-1965-side.webp" alt="Side view of the 1965 Mustang Fastback model" width="1520" height="480" loading="lazy">
+                <div class="lu-cap"><h3>1965 Mustang Fastback</h3><p>The classic. 3D printed and put in a wind tunnel.</p>
+                  <ul><li><b>0.54</b> C<sub>D</sub> in the tunnel</li><li><b>0.48</b> C<sub>D</sub> in simulation</li><li><b>120 mph</b> top test speed</li></ul>
+                  <div class="lu-btns"><a class="btn gold" href="case-studies/mustang-aerodynamics.html">Explore</a><a class="btn ghost" href="case-studies/mustang-aerodynamics.html#airflow">See the airflow</a></div></div>
+              </article>
+              <article class="lu-car" data-name="2022">
+                <span class="lu-big" aria-hidden="true">2022</span>
+                <img class="lu-pic" src="assets/img/mustang-2022-side.webp" alt="Side view of the 2022 Mustang GT model" width="1520" height="480" loading="lazy">
+                <div class="lu-cap"><h3>2022 Mustang GT</h3><p>57 years newer, same tunnel, same scale.</p>
+                  <ul><li><b>0.51</b> C<sub>D</sub> in the tunnel</li><li><b>0.44</b> C<sub>D</sub> in simulation</li><li><b>5.6%</b> lower than the ’65</li></ul>
+                  <div class="lu-btns"><a class="btn gold" href="case-studies/mustang-aerodynamics.html">Explore</a><a class="btn ghost" href="case-studies/mustang-aerodynamics.html#results">Compare the two</a></div></div>
+              </article>
+              <article class="lu-car" data-name="20 mL">
+                <span class="lu-big" aria-hidden="true">20<small>mL</small></span>
+                <img class="lu-pic" src="assets/img/lineup-syringe.webp" alt="3D model of the 20 mL syringe, filled with gold dye" width="1500" height="365" loading="lazy">
+                <div class="lu-cap"><h3>Luer-Lock Syringe</h3><p>Modeled in SolidWorks for my freshman CAD project.</p>
+                  <ul><li><b>3</b> parts</li><li><b>4</b> drawings</li><li><b>19.85 mL</b> checked volume</li></ul>
+                  <div class="lu-btns"><a class="btn gold" href="case-studies/syringe.html">Explore</a><a class="btn ghost" href="case-studies/syringe.html#fill">Fill it with water</a></div></div>
+              </article>
+            </div>
+            <div class="lu-nav" role="group" aria-label="Choose a model"></div>
           </div>
         </div>
         <h3 class="all-proj">All projects</h3>
@@ -218,7 +222,7 @@
         <div class="projects">
           <a class="project-card featured reveal" href="case-studies/claw-machine.html" data-date="2025-04" data-focus="design build test" data-words="SolidWorks CoreXY gantry pneumatics 3D printing frame teamwork competition">
             <div class="project-media" style="view-transition-name: media-claw">
-              <img class="contain" src="assets/img/claw-cad.jpg" alt="SolidWorks render of the MST claw machine with plexiglass enclosure, hand cranks and pneumatic claw" loading="lazy">
+              <img class="cut" src="assets/img/lineup-claw.webp" alt="3D model of the MST claw machine: wooden base, aluminum frame, clear panels, hand cranks and pneumatic claw" width="1100" height="1200" loading="lazy">
               <span class="tag award">1st place</span>
             </div>
             <div class="project-body">
@@ -370,14 +374,31 @@
           <p><b>Also</b> Fusion 360, C++, and Spanish as my first language</p>
         </div>
 
-        <div class="terms reveal">
-          <div class="terms-head"><h3>Coursework by term</h3><p>Gold classes link to the project I did in them.</p></div>
-          <ol class="term-grid">
-            <li><h4>Year 1 <span>Fall 2024</span></h4><ul><li>Engineering Chemistry</li><li>Introduction to Engineering</li><li><a href="case-studies/syringe.html">Computer-Aided Design / Fabrication</a></li><li>Engineering Calculus II</li></ul></li>
-            <li><h4>Year 1 <span>Spring 2025</span></h4><ul><li>Introduction to Engineering Computer Science</li><li><a href="case-studies/claw-machine.html">First-Year Engineering Project</a></li><li>Machining Fundamentals</li><li>Calculus III</li><li>Fundamental Mechanics &amp; Lab</li></ul></li>
-            <li><h4>Year 2 <span>Fall 2025</span></h4><ul><li><a href="case-studies/carburizing.html">Materials Science &amp; Lab</a></li><li>Statics and Structures</li><li>Introduction to Manufacturing</li><li>Differential Equations and Linear Algebra</li><li>Writing for Engineers</li></ul></li>
-            <li><h4>Year 2 <span>Spring 2026</span></h4><ul><li>Mechanics of Solids</li><li>Dynamics</li><li>Electromagnetism / Optics &amp; Lab</li></ul></li>
-            <li><h4>Year 3 <span>Fall 2026</span></h4><ul><li>Thermodynamics</li><li><a href="case-studies/mustang-aerodynamics.html">Fluid Mechanics</a></li><li><a href="case-studies/jump-simulation.html">Computational Methods</a></li><li>Circuits / Electronics for ME</li><li>Mechanical Engineering as a Profession</li></ul></li>
+        <div class="courses reveal" data-courses>
+          <div class="co-head">
+            <div><p class="co-k">Fall 2024 to Fall 2026</p><h3>Coursework</h3></div>
+            <p class="co-sum"><b>22</b> classes across <b>5</b> terms. <b>5</b> of them turned into projects you can open.</p>
+          </div>
+          <div class="co-filter" role="group" aria-label="Highlight classes by subject"></div>
+          <ol class="co-terms">
+            <li><div class="co-t"><b>Year 1</b><span>Fall 2024</span></div><ul>
+              <li data-c="sci">Engineering Chemistry</li><li data-c="make">Introduction to Engineering</li>
+              <li data-c="make"><a href="case-studies/syringe.html"><img src="assets/img/lineup-syringe.webp" alt="" loading="lazy"><span>Computer-Aided Design / Fabrication<small>The syringe</small></span></a></li>
+              <li data-c="math">Engineering Calculus II</li></ul></li>
+            <li><div class="co-t"><b>Year 1</b><span>Spring 2025</span></div><ul>
+              <li data-c="math">Introduction to Engineering Computer Science</li>
+              <li data-c="make"><a href="case-studies/claw-machine.html"><img src="assets/img/lineup-claw.webp" alt="" loading="lazy"><span>First-Year Engineering Project<small>The claw machine</small></span></a></li>
+              <li data-c="make">Machining Fundamentals</li><li data-c="math">Calculus III</li><li data-c="mech">Fundamental Mechanics &amp; Lab</li></ul></li>
+            <li><div class="co-t"><b>Year 2</b><span>Fall 2025</span></div><ul>
+              <li data-c="mech"><a href="case-studies/carburizing.html"><img class="photo" src="assets/img/carb-indent.jpg" alt="" loading="lazy"><span>Materials Science &amp; Lab<small>Carburized steel</small></span></a></li>
+              <li data-c="mech">Statics and Structures</li><li data-c="make">Introduction to Manufacturing</li><li data-c="math">Differential Equations and Linear Algebra</li><li data-c="pro">Writing for Engineers</li></ul></li>
+            <li><div class="co-t"><b>Year 2</b><span>Spring 2026</span></div><ul>
+              <li data-c="mech">Mechanics of Solids</li><li data-c="mech">Dynamics</li><li data-c="sci">Electromagnetism / Optics &amp; Lab</li></ul></li>
+            <li><div class="co-t"><b>Year 3</b><span>Fall 2026</span></div><ul>
+              <li data-c="heat">Thermodynamics</li>
+              <li data-c="heat"><a href="case-studies/mustang-aerodynamics.html"><img src="assets/img/mustang-2022-side.webp" alt="" loading="lazy"><span>Fluid Mechanics<small>Mustang drag study</small></span></a></li>
+              <li data-c="math"><a href="case-studies/jump-simulation.html"><img class="photo" src="assets/img/matlab-code.jpg" alt="" loading="lazy"><span>Computational Methods<small>MATLAB problems</small></span></a></li>
+              <li data-c="sci">Circuits / Electronics for ME</li><li data-c="pro">Mechanical Engineering as a Profession</li></ul></li>
           </ol>
         </div>
       </section>
@@ -401,34 +422,23 @@
 
         <div class="gantt reveal" data-gantt="timeline.html"></div>
 
-        <ol class="timeline">
-          <li class="reveal" data-rev="D">
-            <span class="when">Expected May 2028</span>
-            <h3>B.S. Mechanical Engineering</h3>
-            <p class="where">University of Colorado Boulder · CMU / CU Boulder Engineering Partnership Program</p>
-          </li>
-          <li class="reveal" data-rev="C">
-            <span class="when">June 2022 to present</span>
-            <h3>Certified Pharmacy Technician</h3>
-            <p class="where">Intermountain Health St. Mary’s Hospital · Grand Junction, CO</p>
+        <div class="roles">
+          <article class="role-main reveal">
+            <header><p class="ro-when"><i aria-hidden="true"></i>June 2022 to present</p><h3>Certified Pharmacy Technician</h3><p class="ro-where">Intermountain Health St. Mary’s Hospital · Grand Junction, CO</p></header>
+            <p class="ro-big"><b>100+</b><span>Omnicell automated dispensing systems I help keep stocked and ready</span></p>
             <ul>
-              <li>Keep 100+ Omnicell automated dispensing systems stocked and ready.</li>
-              <li>Set up and run a TPN compounder during sterile compounding shifts, following strict prep, cleaning and safety procedures.</li>
-              <li>Coordinate procurement, ordering and inventory across several pharmacy technology systems.</li>
-              <li>Train new technicians on equipment, workflows and department procedures.</li>
+              <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 6h28v36H10zM10 16h28M10 26h28M10 36h28M22 11h4M22 21h4M22 31h4"/></svg><b>Dispensing systems</b><p>Keep 100+ Omnicell automated dispensing systems stocked and ready.</p></li>
+              <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v14a10 10 0 0 1-20 0zM24 30v6M24 36c0 4 8 2 8 7M14 13h20M20 6V3h8v3"/></svg><b>Sterile compounding</b><p>Set up and run a TPN compounder during sterile compounding shifts, following strict prep, cleaning and safety procedures.</p></li>
+              <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m24 5 17 9v20l-17 9-17-9V14zM7 14l17 9 17-9M24 23v20M15 9.500l17 9"/></svg><b>Ordering and inventory</b><p>Coordinate procurement, ordering and inventory across several pharmacy technology systems.</p></li>
+              <li><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="14" r="7"/><path d="M5 41c0-9 5-14 12-14s12 5 12 14M34 10v14M27 17h14"/></svg><b>Training</b><p>Train new technicians on equipment, workflows and department procedures.</p></li>
             </ul>
-          </li>
-          <li class="reveal" data-rev="B">
-            <span class="when">October 2026</span>
-            <h3>SHPE National Convention</h3>
-            <p class="where">Society of Hispanic Professional Engineers · Indianapolis, Indiana · <a href="#shpe">See the trip</a></p>
-          </li>
-          <li class="reveal" data-rev="A">
-            <span class="when">May 2021</span>
-            <h3>Seal of Biliteracy</h3>
-            <p class="where">Palisade High School</p>
-          </li>
-        </ol>
+          </article>
+          <div class="role-side">
+            <article class="ro-card reveal"><p class="ro-when">Expected May 2028</p><h3>B.S. Mechanical Engineering</h3><p class="ro-where">University of Colorado Boulder · CMU / CU Boulder Engineering Partnership Program</p><div class="ro-bar" data-degree><i></i></div></article>
+            <a class="ro-card ro-pic reveal" href="#shpe"><img src="assets/img/shpe-group.jpg" alt="" loading="lazy"><p class="ro-when">October 2026</p><h3>SHPE National Convention</h3><p class="ro-where">Society of Hispanic Professional Engineers · Indianapolis, Indiana</p></a>
+            <article class="ro-card reveal"><p class="ro-when">May 2021</p><h3>Seal of Biliteracy</h3><p class="ro-where">Palisade High School</p></article>
+          </div>
+        </div>
       </section>
 
       <section class="med reveal" id="medical" aria-labelledby="med-title">
@@ -479,38 +489,33 @@
 
       <!-- About -->
       <section class="about reveal" id="about" aria-labelledby="about-title">
-        <div class="about-top">
-        <div class="about-side">
-          <img src="assets/img/about.jpg" alt="Juan Corona Enriquez" width="720" height="720" loading="lazy">
-          <dl class="plate">
+        <div class="ab-stage">
+          <span class="ab-big" aria-hidden="true">JUAN</span>
+          <img class="ab-cut" src="assets/img/juan-cutout.webp" alt="Juan Corona Enriquez in a navy suit" width="1280" height="1140" loading="lazy">
+          <div class="ab-left">
+            <h2 id="about-title">About me</h2>
+            <p class="why">I took things apart to see how they worked. Now I’m learning to design them so they don’t break.</p>
+            <a class="btn gold" href="mailto:juancorenr4@gmail.com?subject=Summer%202027%20engineering%20internship">Email me</a>
+          </div>
+          <dl class="ab-spec">
             <div><dt>Lives in</dt><dd>Grand Junction, Colorado</dd></div>
             <div><dt>Family from</dt><dd>Mexico</dd></div>
             <div><dt>Languages</dt><dd>Spanish, then English</dd></div>
             <div><dt>College</dt><dd>First in my family</dd></div>
-            <div><dt>Proudest</dt><dd>1st place, claw machine</dd></div>
+            <div><dt>Proudest</dt><dd><a href="case-studies/claw-machine.html">1st place, claw machine</a></dd></div>
           </dl>
-          <a class="medal" href="case-studies/claw-machine.html" aria-label="Proudest moment: our claw machine took 1st place, Spring 2025. Open the project.">
-            <span class="medal-ribbon" aria-hidden="true"></span>
-            <span class="medal-disc" aria-hidden="true"><b>1st</b><small>2025</small></span>
-            <span class="medal-tip">Proudest moment: our two-player claw machine took 1st place.</span>
-          </a>
         </div>
-        <div class="about-text">
-          <h2 id="about-title">About me</h2>
-          <p class="why">I took things apart to see how they worked. Now I’m learning to design them so they don’t break.</p>
-          <ol class="arc">
-            <li><span>Then</span><h3>Home</h3><p>Cars, helping my family fix and build things, and opening up whatever I could to look inside. My family is from Mexico, and I’m the first of us to go to college.</p></li>
-            <li><span>Now</span><h3>The hospital</h3><p>I work in a hospital pharmacy to help pay for school. When a machine there breaks down, a patient is waiting on it. Getting it running again stopped being enough for me.</p></li>
-            <li class="next"><span>Next</span><h3>Your team, Summer 2027</h3><p>I love this work: the drafting, the hands-on part, even the late nights on a problem that still doesn’t work in the morning. I want to design things that make a difference for someone. <a href="#contact">Let’s talk</a></p></li>
-          </ol>
-          <div class="ask">
-            <p>Ask me about</p>
-            <a href="mailto:juancorenr4@gmail.com?subject=Ask%20me%20about%3A%20running%20a%20TPN%20compounder">Running a TPN compounder</a>
-            <a href="mailto:juancorenr4@gmail.com?subject=Ask%20me%20about%3A%20F1%20aerodynamics">F1 aerodynamics</a>
-            <a href="mailto:juancorenr4@gmail.com?subject=Ask%20me%20about%3A%20a%20claw%20that%20runs%20on%20air">A claw that runs on air</a>
-            <a href="mailto:juancorenr4@gmail.com?subject=Ask%20me%20about%3A%20growing%20up%20with%20Spanish%20first">Growing up with Spanish first</a>
-          </div>
-        </div>
+        <ol class="arc arc-row">
+          <li><span>Then</span><h3>Home</h3><p>Cars, helping my family fix and build things, and opening up whatever I could to look inside. My family is from Mexico, and I’m the first of us to go to college.</p></li>
+          <li><span>Now</span><h3>The hospital</h3><p>I work in a hospital pharmacy to help pay for school. When a machine there breaks down, a patient is waiting on it. Getting it running again stopped being enough for me.</p></li>
+          <li class="next"><span>Next</span><h3>Your team, Summer 2027</h3><p>I love this work: the drafting, the hands-on part, even the late nights on a problem that still doesn’t work in the morning. I want to design things that make a difference for someone. <a href="#contact">Let’s talk</a></p></li>
+        </ol>
+        <div class="ask">
+          <p>Ask me about</p>
+          <a href="mailto:juancorenr4@gmail.com?subject=Ask%20me%20about%3A%20running%20a%20TPN%20compounder">Running a TPN compounder</a>
+          <a href="mailto:juancorenr4@gmail.com?subject=Ask%20me%20about%3A%20F1%20aerodynamics">F1 aerodynamics</a>
+          <a href="mailto:juancorenr4@gmail.com?subject=Ask%20me%20about%3A%20a%20claw%20that%20runs%20on%20air">A claw that runs on air</a>
+          <a href="mailto:juancorenr4@gmail.com?subject=Ask%20me%20about%3A%20growing%20up%20with%20Spanish%20first">Growing up with Spanish first</a>
         </div>
         <ul class="off-clock" aria-label="What I like outside of work and school">
           <li><svg viewBox="0 0 160 90" aria-hidden="true"><path class="t flow" d="M2 50C30 46 52 24 84 22c26-1 46 4 74 0M2 38C30 34 52 12 84 10c26-1 46 4 74 0"/><path d="M4 74h20M4 67v9M10 72 56 52h12M56 52c4-9 16-11 24-7M68 52l8-18h9c14 6 30 14 49 20v10M51 73h57M66 73c-2-11 3-15 12-15h20c5 0 8 3 11 7M132 34h22v16M132 34v9h22M144 50v12h-8"/><circle cx="37" cy="66" r="12"/><circle cx="122" cy="65" r="13"/><circle class="t" cx="37" cy="66" r="5"/><circle class="t" cx="122" cy="65" r="5"/></svg><b>Formula 1</b><span>Mostly for the aerodynamics</span></li>

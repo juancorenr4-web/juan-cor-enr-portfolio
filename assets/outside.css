@@ -228,3 +228,4 @@ main .ox-end .btn { border-radius: 999px; }
   .ox-dash a:nth-child(4) { grid-column: auto; }
 }
 main .statement { margin-top: 26px; margin-bottom: 0; }
+.ox-dash a.d-f1 { justify-content: start; }
