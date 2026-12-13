@@ -858,13 +858,13 @@ document.querySelectorAll("[data-countdown]").forEach(el => {
   const btns = cars.map((c, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = c.dataset.name; b.addEventListener("click", () => go(i)); nav.append(b); return b; });
   let raf = 0, on = -1;
   const swipe = () => root.classList.contains("swipe");
-  const travel = () => root.offsetHeight - pin.offsetHeight;
+  const travel = () => root.offsetHeight - pin.offsetHeight, navH = () => parseFloat(getComputedStyle(pin).top) || 64;
   function mark(i) { if (i === on) return; on = i; btns.forEach((b, n) => b.setAttribute("aria-pressed", n === i)); }
   function draw() {
     raf = 0;
     if (swipe()) { mark(Math.round(track.scrollLeft / Math.max(1, track.clientWidth))); return; }
     // each model rests in the middle for a moment before the next one slides in
-    const p = Math.min(1, Math.max(0, (64 - root.getBoundingClientRect().top) / Math.max(1, travel()))) * (cars.length - 1);
+    const p = Math.min(1, Math.max(0, (navH() - root.getBoundingClientRect().top) / Math.max(1, travel()))) * (cars.length - 1);
     const k = Math.floor(p), f = p - k, e = Math.min(1, Math.max(0, (f - .25) / .5)), x = k + e * e * (3 - 2 * e), w = cars[0].offsetWidth;
     track.style.transform = `translate3d(${-x * w}px,0,0)`;
     cars.forEach((c, i) => { c.style.setProperty("--shift", (x - i) * w * .35 + "px"); c.style.setProperty("--name", Math.max(0, 1 - Math.abs(x - i) * 2.2).toFixed(3)); });   // the name drifts slower than the model, and fades so two never overlap
@@ -873,7 +873,7 @@ document.querySelectorAll("[data-countdown]").forEach(el => {
   const ask = () => { if (!raf) raf = requestAnimationFrame(draw); };
   function go(i) {
     if (swipe()) track.scrollTo({ left: i * track.clientWidth, behavior: still.matches ? "auto" : "smooth" });
-    else scrollTo({ top: root.getBoundingClientRect().top + scrollY - 64 + travel() * i / (cars.length - 1), behavior: "smooth" });
+    else scrollTo({ top: root.getBoundingClientRect().top + scrollY - navH() + travel() * i / (cars.length - 1), behavior: "smooth" });
   }
   function mode() { root.classList.toggle("swipe", still.matches || !roomy.matches); track.style.transform = ""; cars.forEach(c => ["--shift", "--name"].forEach(v => c.style.removeProperty(v))); track.scrollLeft = 0; draw(); }
   track.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && e.target === track) { e.preventDefault(); go(Math.min(cars.length - 1, Math.max(0, on + d))); } });
@@ -895,3 +895,6 @@ document.querySelectorAll("[data-countdown]").forEach(el => {
 
 /* ---------- Degree bar: August 2024 to May 2028, filled to today ---------- */
 document.querySelectorAll("[data-degree]").forEach(el => { const a = new Date(2024, 7, 1), b = new Date(2028, 4, 1), p = Math.round(Math.min(1, Math.max(0, (Date.now() - a) / (b - a))) * 100); el.style.setProperty("--done", p + "%"); const s = document.createElement("small"); s.textContent = p + "% of the way there"; el.after(s); });
+
+/* ---------- The side ruler waits until you leave the first screen ---------- */
+if (document.querySelector(".hero-band")) { const top = () => document.documentElement.classList.toggle("at-top", scrollY < innerHeight * .45); addEventListener("scroll", top, { passive: true }); top(); }
