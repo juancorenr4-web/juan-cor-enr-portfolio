@@ -1,0 +1,10 @@
+{
+  "routes": [
+    { "route": "/assets/img/*", "headers": { "Cache-Control": "public, max-age=604800" } },
+    { "route": "/assets/video/*", "headers": { "Cache-Control": "public, max-age=604800" } },
+    { "route": "/assets/models/*", "headers": { "Cache-Control": "public, max-age=604800" } }
+  ],
+  "responseOverrides": { "404": { "rewrite": "/404.html", "statusCode": 404 } },
+  "globalHeaders": { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin" },
+  "mimeTypes": { ".webp": "image/webp", ".bin": "application/octet-stream" }
+}

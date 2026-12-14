@@ -10,12 +10,10 @@ document.documentElement.classList.remove("no-js");
     const open = links.classList.toggle("open");
     btn.setAttribute("aria-expanded", open);
   });
-  links.querySelectorAll("a").forEach(a =>
-    a.addEventListener("click", () => {
-      links.classList.remove("open");
-      btn.setAttribute("aria-expanded", "false");
-    })
-  );
+  const shut = () => { links.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
+  links.querySelectorAll("a").forEach(a => a.addEventListener("click", shut));
+  document.addEventListener("click", e => { if (links.classList.contains("open") && !e.target.closest(".nav")) shut(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && links.classList.contains("open")) { shut(); btn.focus(); } });
 })();
 
 /* ---------- Reveal on scroll ---------- */
@@ -410,6 +408,7 @@ window.lineChart = lineChart;
   const M = 7;                                    // module (tooth size)
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  const box = document.createElement("div"); box.className = "gears gear-box"; box.setAttribute("aria-hidden", "true"); svg.before(box);
   // simple trapezoid-tooth gear outline; holes are added as extra sub-paths (even-odd fill)
   function teeth(N) {
     const rp = M * N / 2, ra = rp + M, rr = rp - 1.25 * M, p = 2 * Math.PI / N;
@@ -454,7 +453,12 @@ window.lineChart = lineChart;
       key.setAttribute("class", "gear-key");
       rot.appendChild(key);
     }
-    g.appendChild(rot);
+    // the turning part sits on its own layer, so rotating it never redraws the page
+    const R = rp + M + 2, layer = document.createElementNS(NS, "svg"), shade = document.createElement("i");
+    const at = `left:${((x - R + 260) / 5.2).toFixed(3)}%;top:${((y - R + 260) / 5.2).toFixed(3)}%;width:${(2 * R / 5.2).toFixed(3)}%;height:${(2 * R / 5.2).toFixed(3)}%`;
+    layer.setAttribute("viewBox", `${-R} ${-R} ${2 * R} ${2 * R}`); layer.setAttribute("class", "gear-layer"); layer.setAttribute("aria-hidden", "true"); layer.style.cssText = at;
+    if (!ring) { shade.className = "gear-shade"; shade.style.cssText = at; box.append(shade); }
+    layer.append(rot); box.append(layer);
     // fixed (non-rotating) drawing details: dashed pitch circle and centre mark
     const pitch = document.createElementNS(NS, "circle");
     pitch.setAttribute("r", rp);
@@ -467,7 +471,7 @@ window.lineChart = lineChart;
       g.appendChild(c);
     }
     svg.appendChild(g);
-    return rot;
+    return layer;
   }
 
   // gear 1 is the ring around the portrait; 2 and 3 mesh with it
@@ -490,15 +494,17 @@ window.lineChart = lineChart;
   function frame(now) {
     const deg = (reduce ? 0 : (now - t0) / 1000 * 5) + scrollY * 0.18;   // slow idle + scroll drive
     const th = deg * Math.PI / 180;
-    g1.setAttribute("transform", `rotate(${deg.toFixed(3)})`);
+    g1.style.transform = `rotate(${deg.toFixed(3)}deg)`;
     others.forEach(o => {
       const t2 = -o.ratio * th + o.c;
-      o.rot.setAttribute("transform", `rotate(${(t2 * 180 / Math.PI).toFixed(3)})`);
+      o.rot.style.transform = `rotate(${(t2 * 180 / Math.PI).toFixed(3)}deg)`;
     });
-    if (!reduce) requestAnimationFrame(frame);
+    raf = !reduce && seen ? requestAnimationFrame(frame) : 0;
   }
-  if (reduce) { frame(performance.now()); addEventListener("scroll", () => frame(performance.now()), { passive: true }); }
-  else requestAnimationFrame(frame);
+  let raf = 0, seen = true;
+  frame(performance.now());
+  if (reduce) addEventListener("scroll", () => { if (seen) frame(performance.now()); }, { passive: true });
+  new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (seen && !raf && !reduce) raf = requestAnimationFrame(frame); }).observe(svg);
 })();
 
 /* ---------- CAD crosshair with live X/Y readout (mm) over the dark headers ---------- */
@@ -810,6 +816,8 @@ document.querySelectorAll("[data-countdown]").forEach(el => {
 (() => {
   const sec = document.querySelector(".statement"); if (!sec) return;
   const t = sec.querySelector(".st-text"), GOLD = t.dataset.gold ? new RegExp(t.dataset.gold, "i") : /SolidWorks|working|tested|build/i;
+  // glow: a wide, faint copy of each laser line (far cheaper than a blur filter that redraws on every scroll)
+  const beams = sec.querySelector(".st-lasers"); [...beams.children].forEach(b => { const g = b.cloneNode(); g.setAttribute("class", "glow"); beams.prepend(g); });
   t.innerHTML = t.textContent.trim().split(/\s+/).map(w => `<span${GOLD.test(w) ? ' class="gold"' : ""}>${w}</span>`).join(" ");
   const words = [...t.children];
   if (document.documentElement.classList.contains("calm")) { words.forEach(w => w.classList.add("on")); return; }
@@ -823,7 +831,7 @@ document.querySelectorAll("[data-countdown]").forEach(el => {
 (() => {
   const NAMES = { internship: "Internship", projects: "Projects", skills: "Skills", experience: "Experience", medical: "Why medical", shpe: "SHPE", about: "About", contact: "Contact" };
   const secs = [...document.querySelectorAll("main section[id]")].filter(s => NAMES[s.id]); if (!secs.length) return;
-  const pill = document.createElement("button"); pill.type = "button"; pill.className = "chapter-pill";
+  const pill = document.createElement("button"); pill.type = "button"; pill.className = "chapter-pill"; pill.setAttribute("aria-label", "Next section");
   pill.innerHTML = `<b></b><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`; document.body.append(pill);
   const num = pill.querySelector("b"), name = pill.querySelector("span"); let cur = -1, raf = 0, idle = 0, moved = false;
   function set(k) { if (k === cur) return; cur = k; pill.classList.add("swap"); setTimeout(() => { num.textContent = String(k + 1).padStart(2, "0"); name.textContent = NAMES[secs[k].id]; pill.classList.remove("swap"); }, 160);
@@ -854,6 +862,7 @@ document.querySelectorAll("[data-countdown]").forEach(el => {
 (() => {
   const root = document.querySelector("[data-lineup]"); if (!root) return;
   const track = root.querySelector(".lu-track"), cars = [...track.children], nav = root.querySelector(".lu-nav"), pin = root.querySelector(".lu-pin");
+  const names = cars.map(c => c.querySelector(".lu-big"));
   const still = matchMedia("(prefers-reduced-motion: reduce)"), roomy = matchMedia("(min-width: 901px) and (min-height: 640px)");
   const btns = cars.map((c, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = c.dataset.name; b.addEventListener("click", () => go(i)); nav.append(b); return b; });
   let raf = 0, on = -1;
@@ -867,7 +876,7 @@ document.querySelectorAll("[data-countdown]").forEach(el => {
     const p = Math.min(1, Math.max(0, (navH() - root.getBoundingClientRect().top) / Math.max(1, travel()))) * (cars.length - 1);
     const k = Math.floor(p), f = p - k, e = Math.min(1, Math.max(0, (f - .25) / .5)), x = k + e * e * (3 - 2 * e), w = cars[0].offsetWidth;
     track.style.transform = `translate3d(${-x * w}px,0,0)`;
-    cars.forEach((c, i) => { c.style.setProperty("--shift", (x - i) * w * .35 + "px"); c.style.setProperty("--name", Math.max(0, 1 - Math.abs(x - i) * 2.2).toFixed(3)); });   // the name drifts slower than the model, and fades so two never overlap
+    names.forEach((n, i) => { n.style.transform = `translateX(calc(-50% + ${((x - i) * w * .35).toFixed(1)}px))`; n.style.opacity = Math.max(0, 1 - Math.abs(x - i) * 2.2).toFixed(3); });   // the name drifts slower than the model, and fades so two never overlap
     mark(Math.round(x));
   }
   const ask = () => { if (!raf) raf = requestAnimationFrame(draw); };
@@ -875,7 +884,7 @@ document.querySelectorAll("[data-countdown]").forEach(el => {
     if (swipe()) track.scrollTo({ left: i * track.clientWidth, behavior: still.matches ? "auto" : "smooth" });
     else scrollTo({ top: root.getBoundingClientRect().top + scrollY - navH() + travel() * i / (cars.length - 1), behavior: "smooth" });
   }
-  function mode() { root.classList.toggle("swipe", still.matches || !roomy.matches); track.style.transform = ""; cars.forEach(c => ["--shift", "--name"].forEach(v => c.style.removeProperty(v))); track.scrollLeft = 0; draw(); }
+  function mode() { root.classList.toggle("swipe", still.matches || !roomy.matches); track.style.transform = ""; names.forEach(n => { n.style.transform = n.style.opacity = ""; }); track.scrollLeft = 0; draw(); }
   track.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && e.target === track) { e.preventDefault(); go(Math.min(cars.length - 1, Math.max(0, on + d))); } });
   // tabbing to a link brings its model into view
   track.addEventListener("focusin", e => { const i = cars.indexOf(e.target.closest(".lu-car")); if (i >= 0 && i !== on && e.target.matches(":focus-visible")) { pin.scrollLeft = 0; go(i); } });
@@ -898,3 +907,10 @@ document.querySelectorAll("[data-degree]").forEach(el => { const a = new Date(20
 
 /* ---------- The side ruler waits until you leave the first screen ---------- */
 if (document.querySelector(".hero-band")) { const top = () => document.documentElement.classList.toggle("at-top", scrollY < innerHeight * .45); addEventListener("scroll", top, { passive: true }); top(); }
+
+/* ---------- Anything off-screen rests: CSS animations pause until their section comes back ---------- */
+(() => {
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("asleep", !e.isIntersecting)), { rootMargin: "120px 0px" });
+  document.querySelectorAll("header.band, main > .wrap > *, .prose article > section, .tl-item, .projects > *, .footer").forEach(el => io.observe(el));
+})();

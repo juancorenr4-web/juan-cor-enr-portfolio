@@ -106,9 +106,12 @@
     }
 
     function loop(now) {
-      if (visible) frame(now);
+      if (!visible) { looping = false; return; }
+      frame(now);
       requestAnimationFrame(loop);
     }
+    let looping = false, ready = false;
+    const wake = () => { if (ready && visible && !looping) { looping = true; frame.last = 0; requestAnimationFrame(loop); } };
 
     function frame(now) {
       const dt = Math.min(0.05, (now - (frame.last || now)) / 1000);
@@ -222,7 +225,7 @@
     }));
 
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(root);
+      new IntersectionObserver(es => { visible = es[es.length - 1].isIntersecting; wake(); }).observe(root);
     }
     window.addEventListener("resize", resize);
 
@@ -234,7 +237,7 @@
       holdUntil = performance.now() + 2600;
       root.classList.add("ready");
       if (fallback) fallback.hidden = true;
-      requestAnimationFrame(loop);
+      ready = true; wake();
     }).catch(() => { /* keep the static fallback image */ });
 
     // small hook for testing: root._viz.show(0|1) jumps to a car, root._viz.state() reads it
@@ -245,7 +248,8 @@
   }
 
   window.MustangViz = { mount };
-  document.querySelectorAll("[data-mustang-viz]").forEach(el =>
-    mount(el, { base: el.dataset.base, interactive: el.hasAttribute("data-interactive") })
-  );
+  // nearly 1 MB of points: load them when the view is opened or scrolled near, not with the page
+  const go = el => mount(el, { base: el.dataset.base, interactive: el.hasAttribute("data-interactive") });
+  const near = "IntersectionObserver" in window && new IntersectionObserver((es, io) => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); go(e.target); } }), { rootMargin: "700px 0px" });
+  document.querySelectorAll("[data-mustang-viz]").forEach(el => near ? near.observe(el) : go(el));
 })();

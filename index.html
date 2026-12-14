@@ -17,6 +17,7 @@
   <link rel="apple-touch-icon" href="jce-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="image" href="assets/img/juan-cutout.webp" type="image/webp">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Chakra+Petch:wght@600;700&display=swap">
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/theme.css">
@@ -84,7 +85,7 @@
         <div class="gear-rig">
           <svg class="gears" viewBox="-260 -260 520 520" aria-hidden="true"><defs><linearGradient id="gold-metal" gradientUnits="userSpaceOnUse" x1="-160" y1="-160" x2="160" y2="160"><stop offset="0" stop-color="#8d7238"/><stop offset=".3" stop-color="#3a3019"/><stop offset=".52" stop-color="#a98a47"/><stop offset=".75" stop-color="#3b311a"/><stop offset="1" stop-color="#7d6431"/></linearGradient></defs></svg>
           <div class="portrait pop">
-            <img src="assets/img/juan-cutout.webp" alt="Portrait of Juan Corona Enriquez" width="1280" height="1140">
+            <img src="assets/img/juan-cutout.webp" alt="Portrait of Juan Corona Enriquez" width="1280" height="1140" fetchpriority="high">
           </div>
         </div>
       </div>
@@ -100,8 +101,8 @@
   <main id="main">
     <div class="wrap">
       <div class="stats bento reveal" aria-label="Highlights">
-        <a class="stat b-claw" href="case-studies/claw-machine.html"><img src="assets/img/claw-frame.jpg" alt="" loading="lazy"><b>1st</b><span>Place, claw machine design project (team of 5)</span></a>
-        <a class="stat b-treb" href="case-studies/trebuchet.html"><video src="assets/video/trebuchet-test.mp4#t=0.1" muted loop playsinline preload="metadata" aria-hidden="true"></video><b>1st<small> / 25</small></b><span>Teams, CMU trebuchet engineering challenge</span></a>
+        <a class="stat b-claw" href="case-studies/claw-machine.html"><img src="assets/img/claw-frame.webp" alt="" loading="lazy"><b>1st</b><span>Place, claw machine design project (team of 5)</span></a>
+        <a class="stat b-treb" href="case-studies/trebuchet.html"><video src="assets/video/trebuchet-test.mp4#t=0.1" muted loop playsinline preload="none" poster="assets/video/trebuchet-test-poster.webp" aria-hidden="true"></video><b>1st<small> / 25</small></b><span>Teams, CMU trebuchet engineering challenge</span></a>
         <div class="stat"><b data-count="93" data-suffix="%">93%</b><span>Claw grab success rate over 30 test trials</span></div>
         <div class="stat"><b data-count="465" data-prefix="$">$465</b><span>Total claw machine cost, under a $500 budget</span></div>
       </div>
@@ -134,7 +135,7 @@
           </div>
           <div class="picks">
           <div class="pick on" role="tabpanel" id="pick-med" aria-labelledby="tab-med">
-            <div class="pick-pic"><img class="fit" src="assets/img/syringe-exploded.png" alt="Exploded 3D view of the syringe I modeled" width="1600" height="700" loading="lazy"></div>
+            <div class="pick-pic"><img class="fit" src="assets/img/syringe-exploded.webp" alt="Exploded 3D view of the syringe I modeled" width="1600" height="700" loading="lazy"></div>
             <div class="pick-text"><h3>Medical devices</h3><p class="pick-big"><b>4+ years</b> working in a hospital pharmacy</p><p>I set up and run the machine that mixes IV nutrition, and I modeled this syringe in SolidWorks. Using the equipment is what made me want to design it.</p><a href="#medical">How the pharmacy got me here</a></div>
           </div>
           <div class="pick" role="tabpanel" id="pick-pow" aria-labelledby="tab-pow">
@@ -146,11 +147,11 @@
             <div class="pick-text"><h3>Construction and energy projects</h3><p class="pick-big"><b>17 forces</b> in one truss, solved with my MATLAB code</p><p>I’ve also helped with concrete layout, foundations and site prep on a residential job, and I handle ordering and inventory at the hospital.</p><a href="case-studies/jump-simulation.html#truss">See the truss</a></div>
           </div>
           <div class="pick" role="tabpanel" id="pick-man" aria-labelledby="tab-man">
-            <div class="pick-pic"><img src="assets/img/claw-frame.jpg" alt="Black aluminum claw machine frame with red 3D printed corner brackets" width="1400" height="1256" loading="lazy"></div>
+            <div class="pick-pic"><img src="assets/img/claw-frame.webp" alt="Black aluminum claw machine frame with red 3D printed corner brackets" width="1400" height="1256" loading="lazy"></div>
             <div class="pick-text"><h3>Manufacturing and product design</h3><p class="pick-big"><b>1st place</b> for our two-player claw machine</p><p>I led the frame and gantry base build on a team of five. One printed bracket kept breaking, and it took three versions to get it right.</p><a href="case-studies/claw-machine.html">See the build</a></div>
           </div>
           <div class="pick" role="tabpanel" id="pick-aut" aria-labelledby="tab-aut">
-            <div class="pick-pic"><img class="car" src="assets/img/mustang-flow.jpg" alt="Illustrated airflow around a 2022 Mustang model" width="1600" height="700" loading="lazy"><small>Illustrative 2D airflow</small></div>
+            <div class="pick-pic"><img class="car" src="assets/img/mustang-flow.webp" alt="Illustrated airflow around a 2022 Mustang model" width="1600" height="700" loading="lazy"><small>Illustrative 2D airflow</small></div>
             <div class="pick-text"><h3>Automotive and aerospace</h3><p class="pick-big"><b>120 mph</b> top speed in our wind-tunnel tests</p><p>We tested 3D printed 1965 and 2022 Mustangs, then checked the drag against SolidWorks Flow Simulation.</p><a href="case-studies/mustang-aerodynamics.html">See the drag study</a></div>
           </div>
           </div>
@@ -243,7 +244,7 @@
           <a class="project-card reveal" href="case-studies/mustang-aerodynamics.html" data-date="2026-10" data-focus="design test analysis" data-words="SolidWorks Flow Simulation CFD wind tunnel aerodynamics drag automotive 3D printing Excel">
             <div class="project-media" style="view-transition-name: media-mustang">
               <div class="car-flow" data-car-flow data-compact data-base="assets/" role="img" aria-label="Animated side view of the 1965 and 2022 Mustang models with simulated airflow, morphing from one car to the other">
-                <img data-fallback src="assets/img/mustang-flow.jpg" alt="" width="1600" height="700" loading="lazy">
+                <img data-fallback src="assets/img/mustang-flow.webp" alt="" width="1600" height="700" loading="lazy">
                 <canvas></canvas>
                 <div class="car-label" data-car-label></div>
                 <span class="car-source flow-note">Illustrative 2D airflow</span>
@@ -299,7 +300,7 @@
 
           <a class="project-card featured reveal" href="case-studies/syringe.html" data-date="2024-12" data-focus="design medical" data-words="SolidWorks CAD drawings assembly medical device syringe Luer">
             <div class="project-media syr-card" style="view-transition-name: media-syringe">
-              <img src="assets/img/syringe-exploded.png" alt="Exploded 3D view of the syringe: barrel, rubber stopper and plunger" width="1600" height="700" loading="lazy">
+              <img src="assets/img/syringe-exploded.webp" alt="Exploded 3D view of the syringe: barrel, rubber stopper and plunger" width="1600" height="700" loading="lazy">
               <span class="tag">Interactive 3D</span>
             </div>
             <div class="project-body">
@@ -318,11 +319,11 @@
           <a class="project-card featured reveal" href="case-studies/trebuchet.html" data-date="2025-02" data-focus="build test analysis" data-words="physics prototyping testing competition">
             <div class="project-media clip-pair" style="view-transition-name: media-treb">
               <figure class="clip">
-                <video src="assets/video/trebuchet-launch.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="Our trebuchet firing at the competition, with spectators along the field"></video>
+                <video src="assets/video/trebuchet-launch.mp4#t=0.1" muted loop playsinline preload="none" poster="assets/video/trebuchet-launch-poster.webp" aria-label="Our trebuchet firing at the competition, with spectators along the field"></video>
                 <figcaption>Competition launch</figcaption>
               </figure>
               <figure class="clip">
-                <video src="assets/video/trebuchet-test.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="Indoor test firing of the trebuchet"></video>
+                <video src="assets/video/trebuchet-test.mp4#t=0.1" muted loop playsinline preload="none" poster="assets/video/trebuchet-test-poster.webp" aria-label="Indoor test firing of the trebuchet"></video>
                 <figcaption>Indoor test fire</figcaption>
               </figure>
               <span class="tag award">1st of 25 teams</span>
@@ -433,7 +434,7 @@
           </article>
           <div class="role-side">
             <article class="ro-card reveal"><p class="ro-when">Expected May 2028</p><h3>B.S. Mechanical Engineering</h3><p class="ro-where">University of Colorado Boulder · CMU / CU Boulder Engineering Partnership Program</p><div class="ro-bar" data-degree><i></i></div></article>
-            <a class="ro-card ro-pic reveal" href="#shpe"><img src="assets/img/shpe-group.jpg" alt="" loading="lazy"><p class="ro-when">October 2026</p><h3>SHPE National Convention</h3><p class="ro-where">Society of Hispanic Professional Engineers · Indianapolis, Indiana</p></a>
+            <a class="ro-card ro-pic reveal" href="#shpe"><img src="assets/img/shpe-group.webp" alt="" loading="lazy"><p class="ro-when">October 2026</p><h3>SHPE National Convention</h3><p class="ro-where">Society of Hispanic Professional Engineers · Indianapolis, Indiana</p></a>
             <article class="ro-card reveal"><p class="ro-when">May 2021</p><h3>Seal of Biliteracy</h3><p class="ro-where">Palisade High School</p></article>
           </div>
         </div>
@@ -454,7 +455,7 @@
       <!-- SHPE -->
       <section class="shpe2 reveal" id="shpe" aria-labelledby="shpe-title">
         <div class="shpe2-hero">
-          <button type="button" data-zoom><img src="assets/img/shpe-familia.jpg" alt="Juan Corona Enriquez in a suit behind the large white letters FAMILIA at the SHPE 2026 National Convention" width="1600" height="703" loading="lazy"></button>
+          <button type="button" data-zoom><img src="assets/img/shpe-familia.webp" alt="Juan Corona Enriquez in a suit behind the large white letters FAMILIA at the SHPE 2026 National Convention" width="1600" height="703" loading="lazy"></button>
           <div class="shpe2-title">
             <p class="shpe2-badge">SHPE 2026 National Convention</p>
             <h2 id="shpe-title">Indianapolis with SHPE</h2>
@@ -475,10 +476,10 @@
         </div>
         <div class="film" aria-label="Photos from the trip">
           <ul class="film-roll">
-            <li><button type="button" data-zoom><img src="assets/img/shpe-arrive.jpg" alt="The group in suits on scooters outside the Indiana Convention Center" width="1400" height="654" loading="lazy"></button><span>01 · Outside the convention center</span></li>
-            <li><button type="button" data-zoom><img src="assets/img/shpe-group.jpg" alt="The group of students posing behind the FAMILIA letters" width="1400" height="654" loading="lazy"></button><span>02 · The group</span></li>
-            <li><button type="button" data-zoom><img src="assets/img/shpe-expo.jpg" alt="Company booths across the career fair floor" width="1400" height="700" loading="lazy"></button><span>03 · Career fair floor</span></li>
-            <li><button type="button" data-zoom><img src="assets/img/shpe-night.jpg" alt="The Soldiers and Sailors Monument lit up at night in downtown Indianapolis" width="1000" height="955" loading="lazy"></button><span>04 · Downtown at night</span></li>
+            <li><button type="button" data-zoom><img src="assets/img/shpe-arrive.webp" alt="The group in suits on scooters outside the Indiana Convention Center" width="1400" height="654" loading="lazy"></button><span>01 · Outside the convention center</span></li>
+            <li><button type="button" data-zoom><img src="assets/img/shpe-group.webp" alt="The group of students posing behind the FAMILIA letters" width="1400" height="654" loading="lazy"></button><span>02 · The group</span></li>
+            <li><button type="button" data-zoom><img src="assets/img/shpe-expo.webp" alt="Company booths across the career fair floor" width="1400" height="700" loading="lazy"></button><span>03 · Career fair floor</span></li>
+            <li><button type="button" data-zoom><img src="assets/img/shpe-night.webp" alt="The Soldiers and Sailors Monument lit up at night in downtown Indianapolis" width="1000" height="955" loading="lazy"></button><span>04 · Downtown at night</span></li>
             <li><button type="button" data-zoom><img src="assets/img/shpe-flight.jpg" alt="City lights from the plane window at night" width="1000" height="800" loading="lazy"></button><span>05 · Flying home</span></li>
           </ul>
         </div>

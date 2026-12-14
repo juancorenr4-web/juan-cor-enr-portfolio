@@ -143,7 +143,10 @@
     start();
     root._flow = { show(v) { auto = false; t = target = v; settled = null; tick(performance.now()); }, frame(v) { auto = false; t = v; target = v; stepAir(.016); draw(); }, info: () => ({ t, target, grid: [GW, GH], nPts }) };
   }
-  document.querySelectorAll("[data-car-flow]").forEach(el => mount(el).catch(err => { console.warn("Airflow view unavailable:", err); }));
+  // about 270 KB of flow data per view: fetch it when the view is close, not on page load
+  const go = el => mount(el).catch(err => { console.warn("Airflow view unavailable:", err); });
+  const near = "IntersectionObserver" in window && new IntersectionObserver((es, io) => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); go(e.target); } }), { rootMargin: "900px 0px" });
+  document.querySelectorAll("[data-car-flow]").forEach(el => near ? near.observe(el) : go(el));
 
   // Airflow / 3D switch on the case study
   document.querySelectorAll("[data-views]").forEach(stage => {

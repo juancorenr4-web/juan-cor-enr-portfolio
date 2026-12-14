@@ -48,7 +48,7 @@
 /* live data cards */
 .live-card { margin-top: 22px; padding: 18px 20px 14px; border-radius: 14px; background: #0b0b0b; color: #fff; }
 .live-head { display: flex; align-items: center; gap: 9px; margin: 0 0 14px; color: #f0cf89; font-size: 15px; font-weight: 800; }
-.dot { width: 9px; height: 9px; border-radius: 50%; background: #ff4d4d; box-shadow: 0 0 0 0 #ff4d4d99; } @media (prefers-reduced-motion: no-preference) { .dot { animation: live-dot 1.6s infinite; } @keyframes live-dot { 70% { box-shadow: 0 0 0 8px #ff4d4d00; } 100% { box-shadow: 0 0 0 0 #ff4d4d00; } } }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: #ff4d4d; box-shadow: 0 0 0 0 #ff4d4d99; } @media (prefers-reduced-motion: no-preference) { .dot { animation: live-dot 1.6s infinite; } @keyframes live-dot { 50% { opacity: .3; } } }
 .f1-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; } .f1-stats div { display: grid; align-content: start; gap: 3px; padding: 0 14px; } .f1-stats div:first-child { padding-left: 0; } .f1-stats div + div { border-left: 1px solid #dfb45d40; }
 .f1-stats span { color: #b8a77f; font-size: 13.5px; font-weight: 700; } .f1-stats b { font-size: 26px; font-weight: 900; line-height: 1.1; } .f1-stats small { color: #d6d0c3; font-size: 14px; line-height: 1.4; }
 .live-foot { margin: 14px 0 0; color: #8a7d61; font-size: 13px; } .live-foot a { color: #b8a77f; }
@@ -164,7 +164,7 @@
 }
 
 /* ---------- v3: dark pit-wall panels + sticky section bar ---------- */
-.ox-sub { position: sticky; top: 64px; z-index: 40; background: #080808ee; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid #dfb45d33; }
+.ox-sub { position: sticky; top: 64px; z-index: 40; background: #080808fa; border-bottom: 1px solid #dfb45d33; }
 .ox-sub .wrap { display: flex; align-items: center; gap: 4px; padding-top: 8px; padding-bottom: 8px; overflow-x: auto; scrollbar-width: none; }
 .ox-sub .wrap::-webkit-scrollbar { display: none; }
 .ox-sub-t { margin-right: auto; padding-right: 16px; color: #8f8778; font: 600 11px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; }
@@ -208,7 +208,7 @@ main .ox-end .btn { border-radius: 999px; }
 /* ---------- v3: OnePlus-style hero + bento dashboard ---------- */
 .ox-hero { display: grid; justify-items: center; text-align: center; padding-top: 34px; }
 .ox-kicker { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; padding: 7px 16px; border: 1px solid #dfb45d55; border-radius: 999px; background: #dfb45d14; color: #f0cf89; font: 600 12px/1.2 var(--mono); letter-spacing: .16em; text-transform: uppercase; }
-.ox-kicker i { width: 8px; height: 8px; border-radius: 50%; background: #ff4d4d; box-shadow: 0 0 10px #ff4d4d; animation: live-dot 1.6s infinite; }
+.ox-kicker i { width: 8px; height: 8px; border-radius: 50%; background: #ff4d4d; box-shadow: 0 0 10px #ff4d4d; position: relative; }
 .ox-hero h1 { font-size: clamp(46px, 8vw, 104px); line-height: .98; letter-spacing: -.035em; background: linear-gradient(180deg, #fff 35%, #a49d8e); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .ox-hero h1 em { font-style: normal; background: linear-gradient(100deg, #f7e3b0, #dfb45d 50%, #b8892f); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 30px #dfb45d40); }
 .ox-hero .lede { max-width: 640px; margin-left: auto; margin-right: auto; }

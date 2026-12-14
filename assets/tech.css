@@ -16,7 +16,6 @@
     linear-gradient(var(--c), var(--c)) left bottom / var(--l) 2px, linear-gradient(var(--c), var(--c)) left bottom / 2px var(--l),
     linear-gradient(var(--c), var(--c)) right bottom / var(--l) 2px, linear-gradient(var(--c), var(--c)) right bottom / 2px var(--l);
   background-repeat: no-repeat;
-  filter: drop-shadow(0 0 3px #dfb45d99);
   opacity: 0;
   transform: scale(1.06);
   transition: opacity .5s ease, transform .7s var(--ease);
@@ -27,16 +26,13 @@
 .hud-c::after {
   content: "";
   position: absolute;
-  left: -8px;
-  right: -8px;
-  top: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #f0cf89 20%, #fff3d0 50%, #f0cf89 80%, transparent);
-  box-shadow: 0 0 12px #dfb45d, 0 0 30px #dfb45d88;
+  inset: 0 -8px;
+  background: linear-gradient(transparent, #dfb45d38 88%, #dfb45d00) left bottom / 100% 34px no-repeat, linear-gradient(90deg, transparent, #f0cf89 20%, #fff3d0 50%, #f0cf89 80%, transparent) left bottom / 100% 2px no-repeat;
   opacity: 0;
+  transform: translateY(-100%);
 }
 .hud-host.hud-on .hud-c::after { animation: hud-scan 1.3s var(--ease) .1s 1; }
-@keyframes hud-scan { 0% { top: 0; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+@keyframes hud-scan { 0% { transform: translateY(-96%); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { transform: none; opacity: 0; } }
 /* small tag in the top-left corner */
 .hud-c b {
   position: absolute;
