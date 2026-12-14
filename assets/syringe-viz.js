@@ -84,7 +84,9 @@
       lipid: { name: "IV lipid emulsion", c: [0.97, 0.93, 0.8], a: 0.9 },
       dye: { name: "Gold dye", c: [0.95, 0.68, 0.2], a: 0.62 }
     };
-    const st = { ml: 10, explode: 0, cut: false, yaw: -0.38, pitch: 0.42, fluid: "water", zoom: 1, stream: 0 };
+    // data-solo: show one part by itself (0 barrel, 1 stopper, 2 plunger), slowly rolling
+    const solo = "solo" in root.dataset, RANGE = [[BARREL[0], BARREL[1], 0.8], [STOPPER[0], STOPPER[1], 0.42], [PLUNGER[0], PLUNGER[1], 0.5]];
+    const st = { ml: 10, explode: 0, cut: false, yaw: -0.38, pitch: 0.42, fluid: "water", zoom: 1, stream: 0, part: solo ? +root.dataset.solo : -1, roll: 0.35 };
     const q = s => root.querySelector(s);
     const ui = { ml: q("[data-syr=ml]"), ex: q("[data-syr=explode]"), cut: q("[data-syr=cut]"), reset: q("[data-syr=reset]"), mlOut: q("[data-out=ml]"), exOut: q("[data-out=explode]"), read: q(".syr-readout"),
       draw: q("[data-syr=draw]"), push: q("[data-syr=push]"), full: q("[data-syr=full]"), fluids: [...root.querySelectorAll("[data-fluid]")], hud: q(".syr-hud") };
@@ -128,10 +130,11 @@
       const stopOut = BARREL[0] - 0.55 - STOPPER[1], plungOut = stopOut + STOPPER[0] - 0.55 - PLUNGER[1];
       stop += (stopOut - stop) * e; plung += (plungOut - plung) * e;
       // frame: ease between a fixed assembled view (full 0-20 mL travel) and the exploded length
-      const lo0 = MARK0 - 20 * PER_ML - SEAL_EDGE - SEAT, lo = lo0 + (plungOut - lo0) * e, hi = BARREL[1];
+      const lo0 = MARK0 - 20 * PER_ML - SEAL_EDGE - SEAT, [pl, ph, pr] = solo ? RANGE[st.part] : [0, 0, 0], lo = solo ? pl : lo0 + (plungOut - lo0) * e, hi = solo ? ph : BARREL[1];
       const c1 = Math.cos(st.yaw), s1 = Math.sin(st.yaw), c2 = Math.cos(st.pitch), s2 = Math.sin(st.pitch);
-      const rot = mul(mul([1, 0, 0, 0, c2, -s2, 0, s2, c2], [c1, 0, s1, 0, 1, 0, -s1, 0, c1]), [0, -1, 0, 1, 0, 0, 0, 0, 1]);
-      const s = Math.min(1.84 / ((hi - lo) * IN), 1.7 / (1.9 * IN) * (H / W)) * st.zoom;   // clip units per metre, horizontally
+      let rot = mul(mul([1, 0, 0, 0, c2, -s2, 0, s2, c2], [c1, 0, s1, 0, 1, 0, -s1, 0, c1]), [0, -1, 0, 1, 0, 0, 0, 0, 1]);
+      if (solo) { const cr = Math.cos(st.roll), sr = Math.sin(st.roll); rot = mul(rot, [cr, 0, sr, 0, 1, 0, -sr, 0, cr]); }
+      const s = solo ? Math.min(1.5 / ((hi - lo) * IN), 1.15 / (2 * pr * IN) * (H / W)) : Math.min(1.84 / ((hi - lo) * IN), 1.7 / (1.9 * IN) * (H / W)) * st.zoom;   // clip units per metre, horizontally
       gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -148,6 +151,15 @@
       const lines = (p, col, a) => { gl.uniform1f(U.uLine, 1); gl.uniform3fv(U.uColor, col); gl.uniform1f(U.uGlass, a); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, p.edge); gl.drawElements(gl.LINES, p.ne, gl.UNSIGNED_SHORT, 0); };
       const [barrel, stopper, plunger] = parts, gold = [0.87, 0.71, 0.36];
       gl.disable(gl.CULL_FACE); gl.depthMask(true);
+      if (solo) {
+        const p = parts[st.part]; bind(p, 0);
+        if (st.part) { fill(p, st.part === 1 ? [0.5, 0.49, 0.5] : [0.86, 0.84, 0.78], 1); lines(p, st.part === 1 ? gold : [0.35, 0.29, 0.16], 0.8); }
+        else { gl.depthMask(false); gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); fill(p, [0.75, 0.82, 0.88], 0.1); gl.cullFace(gl.BACK); fill(p, [0.75, 0.82, 0.88], 0.16); gl.disable(gl.CULL_FACE); lines(p, gold, 0.9); gl.depthMask(true); }
+        // where the two ends of the part land on screen, so the page can draw its dimension lines
+        const d = W / canvas.clientWidth, k = s * IN * W / 2 / d, half = (hi - lo) / 2, at = y => [W / d / 2 + rot[1] * y * k, H / d / 2 - rot[4] * y * k];
+        root.dispatchEvent(new CustomEvent("syr-draw", { detail: { a: at(-half), b: at(half), inch: k } }));
+        return;
+      }
       bind(plunger, plung); fill(plunger, [0.86, 0.84, 0.78], 1); lines(plunger, [0.35, 0.29, 0.16], 0.8);
       bind(stopper, stop); fill(stopper, [0.55, 0.54, 0.55], 1); lines(stopper, gold, 0.7);
       // liquid between the stopper's sealing edge and the tip, plus the nozzle channel and any stream
@@ -184,6 +196,7 @@
       ui.fluids.forEach(b => b.setAttribute("aria-pressed", b.dataset.fluid === st.fluid));
       const travel = st.ml * PER_ML, vol = Math.PI / 4 * 0.753 * 0.753 * travel * 16.387064;
       if (ui.read) ui.read.innerHTML = `Scale reading <b>${st.ml.toFixed(1)} mL</b> · Travel <b>${travel.toFixed(3)} in</b> · Bore area × travel <b>${vol.toFixed(2)} mL</b>`;
+      root.style.setProperty("--ml", (st.ml / 20).toFixed(4)); root.dataset.now = st.fluid;
       if (ui.hud) ui.hud.innerHTML = `<b>${st.ml.toFixed(1)}<small> mL</small></b><span>${st.fluid === "none" ? "Air" : FLUIDS[st.fluid].name}</span><i style="--f:${(st.ml / 20 * 100).toFixed(1)}%"></i>`;
       ask();
     }
@@ -204,8 +217,8 @@
     ui.draw?.addEventListener("click", () => run(20, reduce ? 1 : 2200 * (20 - st.ml) / 20 + 300));
     ui.push?.addEventListener("click", () => run(0, reduce ? 1 : 2000 * st.ml / 20 + 300));
     ui.fluids.forEach(b => b.addEventListener("click", () => { st.fluid = b.dataset.fluid; userTouched = true; sync(); }));
-    let shimmer = false;
-    function tick() { if (!shimmer) return; if (st.fluid !== "none" && st.ml > 0 && st.explode < 0.2) ask(); requestAnimationFrame(tick); }
+    let shimmer = false, drag = null;
+    function tick() { if (!shimmer) return; if (solo) { if (!drag) st.roll += 0.006; ask(); } else if (st.fluid !== "none" && st.ml > 0 && st.explode < 0.2) ask(); requestAnimationFrame(tick); }
     if (!reduce && "IntersectionObserver" in window) new IntersectionObserver(es => { const was = shimmer; shimmer = es[0].isIntersecting; if (shimmer && !was) tick(); }).observe(canvas);
 
     // full screen: real fullscreen where allowed, otherwise a fixed overlay
@@ -228,7 +241,6 @@
     ui.cut?.addEventListener("click", () => { userTouched = true; st.cut = !st.cut; sync(); });
     ui.reset?.addEventListener("click", () => { userTouched = true; cancelAnimationFrame(anim); Object.assign(st, { ml: 10, explode: 0, cut: false, yaw: -0.38, pitch: 0.42, zoom: 1, stream: 0 }); sync(); });
 
-    let drag = null;
     canvas.addEventListener("pointerdown", e => { userTouched = true; drag = [e.clientX, e.clientY]; try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* optional */ } });
     canvas.addEventListener("pointermove", e => {
       if (!drag) return;
@@ -243,7 +255,7 @@
     sync();
 
     // first view: show the parts apart, then slide them together
-    if (!reduce && "IntersectionObserver" in window) {
+    if (!solo && !reduce && "IntersectionObserver" in window) {
       st.explode = 1; sync();
       const io = new IntersectionObserver(es => {
         if (!es[0].isIntersecting) return;

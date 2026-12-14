@@ -2186,7 +2186,7 @@ table.data td.num { font-variant-numeric: tabular-nums; }
 @media (max-width: 960px) { .about .about-side { --shot: 280px; } }
 @media (max-width: 760px) { .about-side { --shot: min(100vw, 360px); } .arc { padding-left: 28px; } .arc li::before { left: -28px; } .arc::before { left: 5px; } }
 
-@media (min-width: 761px) and (max-width: 1000px) { .nav-brand span { display: none; } .nav-links a { padding: 8px 10px; } }
+@media (min-width: 761px) and (max-width: 1080px) { .nav-brand span { display: none; } .nav-links a { padding: 8px 10px; } }
 
 /* ---------- Project files ---------- */
 .doc-actions { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -2889,3 +2889,9 @@ html.calm :is(.h2-live, .nav-open, .ox-kicker) i::after { animation: none; opaci
 .syr.no-3d .syr-view { aspect-ratio: auto; } .syr.no-3d :is(canvas, [data-fallback], .syr-hud, .syr-fluid, .syr-controls, .syr-view > :not(.claw-help)) { display: none; }
 @media (min-width: 900px) { .claw-pin { scroll-margin-top: calc(var(--nav) - 80px); } }  /* "Play it" lands with the whole machine on screen */
 @media (max-width: 899px) { .claw-pin { scroll-margin-top: 0; } }
+
+/* photo viewer: arrows when the photo is part of a gallery */
+.lightbox .lb-go { top: 50%; right: auto; width: 54px; height: 54px; margin-top: -27px; border-radius: 10px; background: #0b0b0bcc; font-size: 24px; } .lightbox .lb-prev { left: 18px; } .lightbox .lb-next { right: 18px; }
+.lightbox .lb-n { position: absolute; top: 30px; left: 24px; color: #cfc6b3; font: 600 16px/1 var(--display, var(--sans)); } .lightbox:not(.many) :is(.lb-go, .lb-n) { display: none; }
+.lightbox.many p { padding: 0 20px; font: 500 17px/1.45 var(--sans); letter-spacing: 0; } .lightbox.many img { max-height: 78vh; margin-bottom: 34px; }
+@media (max-width: 620px) { .lightbox .lb-go { top: auto; bottom: 84px; margin: 0; } }

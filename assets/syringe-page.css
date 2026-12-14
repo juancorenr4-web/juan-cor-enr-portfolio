@@ -1,0 +1,55 @@
+/* Syringe page. Section bar and headings come from claw-page.css, the panel layout from matlab-page.css. */
+.sy-hero { --disp: var(--display, "Chakra Petch", var(--sans)); --side: max(20px, calc((100vw - var(--wrap)) / 2 + 28px)); position: relative; color: #f4efe4; background: #0a0a0a; }
+.sy-hero .syr { --c: #4d9df0; margin: 0; border: 0; border-radius: 0; box-shadow: none; overflow: hidden; background: radial-gradient(60% 70% at 55% 38%, #33280f 0%, #15110a 60%, #0a0a0a 100%); }
+.sy-hero .syr[data-now="saline"] { --c: #b4d4e8; } .sy-hero .syr[data-now="lipid"] { --c: #ece0bb; } .sy-hero .syr[data-now="dye"] { --c: #e2a22e; } .sy-hero .syr[data-now="none"] { --c: #3a3324; }
+.sy-hero .syr:not(.syr-full):not(.no-3d) .syr-view { aspect-ratio: auto; width: 100%; height: calc(100svh - var(--navh) - 42px - 192px); min-height: 400px; max-height: none; }
+.sy-hero #fill { scroll-margin-top: 0; }
+/* the giant volume behind the syringe, filling with whatever is in it */
+.sy-word { position: absolute; inset: 0; display: grid; place-items: start center; padding-top: 10px; overflow: hidden; pointer-events: none; }
+.sy-word span { --l: calc(16% + var(--ml, .5) * 66%); padding: 0 .04em; font: 700 min(34vw, 56vh)/.98 var(--disp); letter-spacing: -.03em; white-space: nowrap; color: transparent; background: linear-gradient(to top, color-mix(in srgb, var(--c) 78%, #000), var(--c) calc(var(--l) - 1%), #fff8 calc(var(--l) - .9%), #fff8 var(--l), #ffffff12 calc(var(--l) + .1%)); -webkit-background-clip: text; background-clip: text; opacity: .58; }
+.sy-hero .syr-view canvas { z-index: 1; }
+.sy-copy { position: absolute; left: var(--side); bottom: 18px; z-index: 2; max-width: min(640px, 46vw); pointer-events: none; }
+.sy-copy a { pointer-events: auto; }
+.sy-copy h1 { margin: 0 0 10px; font: 700 clamp(38px, min(4.6vw, 9vh), 116px)/.92 var(--disp); letter-spacing: -.01em; text-transform: uppercase; text-shadow: 0 2px 22px #000; } .sy-copy h1 span { display: block; }
+.sy-copy p { margin: 0; color: #e3dccd; font-size: clamp(16.5px, 1.1vw, 21px); line-height: 1.45; text-shadow: 0 1px 12px #000, 0 0 4px #000; }
+.sy-crumb { position: absolute; top: 18px; left: var(--side); z-index: 2; margin: 0; }
+.sy-hero .viz-hint { display: none; }
+.sy-hero .syr-fs { top: 14px; right: var(--side); font-size: 15px; } .sy-hero .syr-hud { right: var(--side); bottom: 24px; } .sy-hero .syr-hud b { font: 700 clamp(44px, 4.6vw, 104px)/.95 var(--disp); color: #fff; background: none; -webkit-background-clip: border-box; background-clip: border-box; text-shadow: 0 2px 18px #000, 0 0 6px #000; } .sy-hero .syr-hud span { text-shadow: 0 1px 8px #000; font: 500 clamp(15px, 1vw, 19px)/1.4 var(--sans); letter-spacing: 0; text-transform: none; color: #cfc6b3; } .sy-hero .syr-hud i { width: clamp(140px, 11vw, 240px); height: 5px; }
+.sy-hero :is(.syr-fluid, .syr-controls) { position: relative; z-index: 2; padding-left: var(--side); padding-right: var(--side); background: #0c0b09; }
+.sy-hero .syr-fluid { gap: 8px; padding-top: 12px; padding-bottom: 12px; } .sy-hero .syr-fluid > span:first-child { color: #b9b09d; font: 500 15.5px/1 var(--sans); letter-spacing: 0; text-transform: none; } .sy-hero .syr-fluid button { min-height: 42px; padding: 0 15px; font-size: 15px; } .sy-hero .syr-act button { color: #120d04; background: #dfb45d; border-color: #dfb45d; font-weight: 700; } .sy-hero .syr-act button:hover { background: #f0cf89; }
+.sy-hero .syr-controls { padding-top: 12px; padding-bottom: 14px; gap: 8px 30px; } .sy-hero .syr-controls label { font-size: 15.5px; } .sy-hero .syr-controls label span { font: 700 17px/1.2 var(--disp); } .sy-hero .syr-controls input { height: 30px; margin-top: 2px; } .sy-hero .syr-buttons button { min-height: 44px; font-size: 15px; } .sy-hero .syr-readout { font: 400 14.5px/1.4 var(--sans); color: #a59c89; }
+.sy-hero .syr.no-3d .sy-word, .sy-hero .syr.no-3d .sy-crumb { display: none; } .sy-hero .syr.no-3d .syr-view > .sy-copy { display: block; position: static; max-width: none; padding: 26px var(--side); }
+.sy-hero .syr-full .sy-copy, .sy-hero .syr-full .sy-crumb { display: none; } .sy-hero .syr-full { --side: 28px; }
+.sy-hero .hud-c { display: none; }
+
+/* ---- the parts ---- */
+.sp .sp-view { position: relative; height: clamp(440px, 40vw, 820px); max-height: calc(100vh - 170px); min-height: 400px; background: radial-gradient(ellipse at 50% 45%, #2c2210, #0c0b09 75%); }
+.sp .sp-view .syr-view { position: absolute; inset: 0; aspect-ratio: auto; max-height: none; } .sp .sp-view canvas { height: 100% !important; max-height: none; min-height: 0; background: none; }
+.sp .syr { position: absolute; inset: 0; border: 0; background: none; }
+.sp-dim { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; } .sp-dim path { fill: none; stroke: #f4efe4; stroke-width: 1.6; } .sp-dim text { fill: #fff; font: 700 clamp(18px, 1.4vw, 26px)/1 var(--disp); text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: #14100a; stroke-width: 7px; } .sp.end-on .sp-dim { opacity: 0; }
+.sp-tabs { position: absolute; top: 16px; left: 16px; right: 16px; z-index: 3; display: flex; flex-wrap: wrap; gap: 8px; } .sp-tabs button { min-height: 44px; padding: 0 18px; border: 1px solid #dfb45d66; border-radius: 8px; background: #0b0b0bd9; color: #f0cf89; font: 700 16px/1 var(--disp); cursor: pointer; } .sp-tabs button:hover { border-color: #dfb45d; } .sp-tabs button[aria-pressed="true"] { background: #dfb45d; color: #120d04; }
+.sp h3 { margin: 0 0 22px; color: #fff; font-size: clamp(28px, 2.6vw, 50px); line-height: 1.02; } .sp .sp-how { margin: 24px 0 0; padding-top: 20px; border-top: 1px solid #3b3426; color: #e3dccd; font-size: clamp(16.5px, 1.1vw, 20px); line-height: 1.6; } .sp .sp-hint { margin: 16px 0 0; color: #a59c89; font-size: 15px; }
+.sp .mv-read div:first-child { grid-column: 1 / -1; } .sp .mv-read div:first-child b { font-size: clamp(38px, 3.4vw, 70px); }
+
+/* ---- measured pictures ---- */
+.mv[data-syv] svg { display: block; width: 100%; height: clamp(400px, 38vw, 780px); max-height: calc(100vh - 190px); background: radial-gradient(ellipse at 50% 45%, #221b0f, #0c0b09 75%); } .mv[data-syv] .mv-read { grid-template-columns: 1fr; }
+.mv[data-syv] text { fill: #f4efe4; font: 700 20px/1 var(--disp); text-anchor: middle; } .mv[data-syv] .t-dim { fill: #b9b09d; font-weight: 600; font-size: 17px; } .mv[data-syv] .t-l { text-anchor: start; } .mv[data-syv] .t-big { font-size: 30px; }
+.mv[data-syv] .ln { fill: none; stroke: #f4efe4; stroke-width: 2; } .mv[data-syv] .ln text { stroke: none; } .mv[data-syv] .tk { fill: none; stroke: #dfb45d; stroke-width: 3; } .mv[data-syv] .tk text { stroke: none; fill: #f0cf89; }
+.mv-go:disabled { opacity: .4; cursor: default; }
+.sy-eq { margin: clamp(26px, 2.6vw, 48px) 0 0; font: 700 clamp(22px, 2.7vw, 52px)/1.25 var(--disp); text-wrap: balance; } .sy-eq b { color: var(--gold-text); } .sy-eq + p { max-width: 40em; margin: 14px 0 0; color: var(--muted); font-size: clamp(16.5px, 1.1vw, 20px); line-height: 1.6; }
+.cm .sy-table { margin: 0; } .sy-table :is(td, th) { padding-top: 18px; padding-bottom: 18px; }
+
+/* ---- drawings: gold lines on black, the paper version opens on click ---- */
+.sy-sheets { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .cm .sy-sheets figure { overflow: hidden; border: 1px solid #3b3426; border-radius: 12px; background: #0b0a08; }
+.cm .sy-sheets figure > button { border-radius: 0; background: #0b0a08; } .cm .sy-sheets img { height: auto; filter: invert(1) sepia(1) saturate(2.4) hue-rotate(-6deg) brightness(.95); } .cm .sy-sheets figcaption { display: flex; justify-content: space-between; gap: 14px; padding: 14px 18px 16px; border-top: 1px solid #3b3426; color: #d9d1c0; font-size: clamp(15.5px, 1.02vw, 19px); } .cm .sy-sheets figcaption b { color: #f0cf89; font-family: var(--disp); }
+.sy-why { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: end; gap: 30px 70px; } .sy-why p:last-child { margin: 0; font-size: clamp(17px, 1.15vw, 21px); line-height: 1.6; }
+.cm-files .files .sheet { filter: none; }
+
+@media (max-width: 860px) {
+  .sy-hero .syr:not(.syr-full):not(.no-3d) .syr-view { height: auto; min-height: 0; padding-top: 92vw; } .sy-hero .syr-view canvas, .sy-word { bottom: auto; height: 92vw !important; } .sy-word { padding-top: 58px; } .sy-word span { font-size: 33vw; }
+  .sy-hero .syr:not(.no-3d) .sy-copy { position: relative; left: 0; bottom: 0; max-width: none; padding: 4px 20px 20px; } .sy-copy h1 { font-size: clamp(40px, 12.5vw, 90px); } .sy-hero .syr-hud { top: calc(92vw - 92px); bottom: auto; }
+  .sy-hero .syr-full .syr-view { padding-top: 0 !important; } .sy-hero .syr-full .syr-view canvas, .sy-hero .syr-full .sy-word { height: 100% !important; } .sy-hero .syr-full .syr-hud { top: auto; bottom: 16px; }
+  .sy-hero .syr-act { width: 100%; } .sy-sheets, .sy-why { grid-template-columns: minmax(0, 1fr); }
+  .sp .sp-view { height: 100vw; min-height: 380px; } .sp-tabs { gap: 6px; top: 12px; left: 12px; right: 12px; } .sp-tabs button { padding: 0 13px; font-size: 15px; }
+  .mv[data-syv] svg { height: auto; min-height: 0; } .mv[data-syv] text { font-size: 28px; } .mv[data-syv] .t-dim { font-size: 25px; } .mv[data-syv] .t-big { font-size: 38px; }
+}

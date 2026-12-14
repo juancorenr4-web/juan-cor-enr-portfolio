@@ -1,0 +1,50 @@
+/* MATLAB page. Section bar, headings and spacing come from claw-page.css; this adds the opening, the live panels and the code drawers. */
+.ml-hero { --disp: var(--display, "Chakra Petch", var(--sans)); position: relative; display: grid; align-items: center; min-height: max(580px, calc(100svh - var(--navh) - 42px)); padding: 26px 0 30px; overflow: hidden; color: #f4efe4; background: radial-gradient(55% 80% at 76% 45%, #3d2e11 0%, #171208 55%, transparent 80%), #0a0a0a; }
+.ml-hero .wrap { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.3fr); grid-template-rows: 1fr auto; align-items: center; gap: 26px clamp(28px, 3.6vw, 90px); width: 100%; }
+.ml-hero h1 { margin: 20px 0 18px; font: 700 clamp(50px, min(5.3vw, 14vh), 150px)/.95 var(--disp); letter-spacing: -.01em; text-transform: uppercase; }
+.ml-hero h1 span { display: block; white-space: nowrap; } .ml-hero h1 span:last-child { color: #dfb45d; }
+.ml-hero .lede { max-width: 25em; margin: 0; color: #d9d1c0; font-size: clamp(17.5px, 1.25vw, 24px); line-height: 1.5; }
+.ml-meta { margin: 20px 0 0; color: #a59c89; font-size: clamp(15px, .95vw, 18px); line-height: 1.6; } .ml-meta b { color: #fff; font-weight: 600; }
+.ml-fig { display: grid; grid-template-rows: auto auto; overflow: hidden; border: 1px solid #4b4330; border-radius: 12px; background: #0f0e0cf2; box-shadow: 0 34px 80px #000a; }
+.ml-fig canvas { display: block; width: 100%; height: min(54vh, 40vw); min-height: 330px; }
+.ml-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 18px; border-top: 1px solid #3b3426; }
+.ml-cmd { margin: 0; overflow: hidden; color: #d9d1c0; font: 500 clamp(14.5px, 1vw, 18px)/1.5 var(--mono); white-space: nowrap; text-overflow: ellipsis; } .ml-cmd b { color: #f0cf89; } .ml-cmd i { color: #93b98a; font-style: normal; } .ml-cmd span { color: #857a64; }
+.ml-bar a { color: #f0cf89; font: 700 16px/1.2 var(--disp); white-space: nowrap; }
+.ml-tabs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.ml-tabs button { position: relative; padding: 14px 4px 4px 0; border: 0; border-top: 3px solid #3b3426; background: none; color: #a59c89; font: 500 clamp(14px, .95vw, 17px)/1.35 var(--sans); text-align: left; cursor: pointer; transition: color .2s; }
+.ml-tabs button::before { content: ""; position: absolute; top: -3px; left: 0; width: var(--p, 0%); height: 3px; background: #dfb45d; }
+.ml-tabs b { display: block; color: #d9d1c0; font: 700 clamp(22px, 1.9vw, 38px)/1.1 var(--disp); transition: color .2s; } .ml-tabs button:is(:hover, [aria-pressed="true"]) { color: #f4efe4; } .ml-tabs button[aria-pressed="true"] b { color: #f0cf89; }
+.ml-hero :focus-visible, .mv :focus-visible, .ml-code summary:focus-visible { outline: 3px solid #dfb45d; outline-offset: 3px; }
+
+/* ---- live panel ---- */
+.mv { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(290px, 1fr); overflow: hidden; border: 1px solid #3b3426; border-radius: 12px; background: #100f0d; color: #f4efe4; }
+.mv canvas { display: block; width: 100%; height: clamp(440px, 41vw, 860px); max-height: calc(100vh - 170px); min-height: 420px; background: radial-gradient(ellipse at 50% 40%, #221b0f, #0c0b09 75%); }
+.mv-side { display: flex; flex-direction: column; justify-content: center; padding: clamp(20px, 2.1vw, 46px); border-left: 1px solid #3b3426; }
+.mv-read { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 18px; } .mv-read b { display: block; color: #f0cf89; font: 700 clamp(26px, 2.1vw, 44px)/1.05 var(--disp); font-variant-numeric: tabular-nums; white-space: nowrap; } .mv-read span { display: block; margin-top: 4px; color: #a59c89; font-size: clamp(14.5px, .92vw, 17px); line-height: 1.35; }
+.mv[data-viz="truss"] .mv-read div:first-child { grid-column: 1 / -1; }
+.mv-say { min-height: 6.2em; margin: 22px 0 0; padding-top: 18px; border-top: 1px solid #3b3426; color: #e3dccd; font-size: clamp(16px, 1.05vw, 20px); line-height: 1.5; }
+.mv label { display: block; margin-top: 4px; color: #d9d1c0; font-size: 15.5px; } .mv label b { color: #f0cf89; }
+.mv input { display: block; width: 100%; height: 36px; margin: 0; accent-color: #dfb45d; cursor: pointer; }
+.mv-go { align-self: flex-start; min-width: 128px; min-height: 48px; margin-top: 10px; padding: 0 20px; border: 0; border-radius: 8px; background: #dfb45d; color: #120d04; font: 700 16px/1 var(--disp); cursor: pointer; } .mv-go:hover { background: #f0cf89; }
+.mv-mat { width: 100%; margin-top: 20px; border-collapse: separate; border-spacing: 4px; table-layout: fixed; } .mv-mat td { padding: 11px 4px; border-radius: 5px; background: #1b1814; text-align: center; font: 700 clamp(15px, 1.05vw, 20px)/1 var(--disp); font-variant-numeric: tabular-nums; } .mv-mat .d { color: #f4efe4; background: #2c2618; } .mv-mat .s { color: #ff8a4c; } .mv-mat .z { color: #5f5848; }
+
+/* ---- under each panel: the check, then the code ---- */
+.ml-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: start; gap: 26px clamp(30px, 4vw, 90px); margin: clamp(30px, 3vw, 56px) 0 clamp(26px, 2.6vw, 46px); }
+.ml-two h3 { margin: 0 0 10px; font-size: clamp(21px, 1.6vw, 30px); } .ml-two p { max-width: 36em; margin: 0 0 14px; font-size: clamp(16.5px, 1.1vw, 20px); line-height: 1.6; } .ml-two p:last-child { margin: 0; } .ml-two code, .mnote code { font: 500 .92em var(--mono); }
+.cm .ml-two .mout { margin: 0 0 16px; } .ml-two .mout pre { font-size: clamp(13.5px, .95vw, 17px); }
+.cm .mcode { margin: 0 0 14px; } .cm .mcode figcaption { padding: 14px 20px; color: #ece7dc; border-bottom: 1px solid #ffffff1f; background: #0f0f10; } .cm .mcode pre { font-size: clamp(13px, .95vw, 17px); } .cm .mcode.wide pre { font-size: clamp(12px, .88vw, 16px); } .cm .mcode button { font-size: clamp(15.5px, 1vw, 18.5px); } .mcode li { margin: 0; }
+.ml-code { margin: 0 0 14px; } .ml-code summary { display: flex; align-items: center; gap: 4px 16px; flex-wrap: wrap; padding: 16px 20px; border: 1px solid var(--border); border-radius: 10px; color: var(--ink); font: 700 clamp(17px, 1.2vw, 22px)/1.3 var(--disp); cursor: pointer; list-style: none; } .ml-code summary::-webkit-details-marker { display: none; } .ml-code summary span { color: var(--muted); font: 400 15.5px/1.4 var(--sans); } .ml-code summary::after { content: "Show code"; margin-left: auto; color: var(--gold-text); font-size: 16px; } .ml-code[open] summary { margin-bottom: 10px; } .ml-code[open] summary::after { content: "Hide code"; } .ml-code summary:hover { border-color: #dfb45d; }
+.cm .eqs { margin: 0; } .cm .eqs p { max-width: none; }
+.ml-more { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px clamp(20px, 2.2vw, 46px); margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: clamp(15.5px, 1.02vw, 19px); line-height: 1.5; }
+.ml-more b { display: block; color: var(--ink); font: 700 clamp(18px, 1.3vw, 25px)/1.2 var(--disp); } .ml-more strong { display: block; margin: 0 0 10px; padding-top: 14px; border-top: 2px solid var(--gold); color: var(--gold-text); font: 700 clamp(32px, 2.9vw, 58px)/1 var(--disp); } .ml-more b + span { display: block; margin-top: 6px; }
+.cm .mnote { max-width: 60em; margin: 34px 0 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
+
+@media (max-width: 1000px) { .ml-more { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 860px) {
+  .ml-hero .wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; } .ml-hero h1 { margin: 14px 0 12px; font-size: clamp(44px, 14.5vw, 96px); } .ml-fig canvas { height: 92vw; max-height: 460px; min-height: 0; }
+  .ml-tabs { grid-template-columns: repeat(5, 190px); overflow-x: auto; margin: 0 calc(50% - 50vw); padding: 0 20px 6px; scrollbar-width: none; } .ml-tabs::-webkit-scrollbar { display: none; }
+  .mv, .ml-two { grid-template-columns: minmax(0, 1fr); } .mv canvas { height: 108vw; max-height: 560px; min-height: 360px; } .mv-side { border-left: 0; border-top: 1px solid #3b3426; } .mv-say { min-height: 6.4em; }
+  .mv[data-viz="truss"] canvas { height: 150vw; max-height: 720px; }
+}
+@media (max-width: 520px) { .ml-more { grid-template-columns: 1fr; } }
+@media print { .mv, .ml-fig, .ml-tabs { display: none; } }

@@ -85,22 +85,40 @@ document.documentElement.classList.remove("no-js");
   box.className = "lightbox";
   box.setAttribute("role", "dialog");
   box.setAttribute("aria-modal", "true");
-  box.innerHTML = '<button type="button" aria-label="Close">&times;</button><img alt=""><p></p>';
+  box.innerHTML = '<button type="button" aria-label="Close">&times;</button><img alt=""><p></p><button type="button" class="lb-go lb-prev" aria-label="Previous photo">←</button><button type="button" class="lb-go lb-next" aria-label="Next photo">→</button><span class="lb-n"></span>';
   document.body.appendChild(box);
   const img = box.querySelector("img");
   const cap = box.querySelector("p");
   const close = box.querySelector("button");
   let last;
   const hide = () => { box.classList.remove("open"); last?.focus(); };
-  triggers.forEach(t => t.addEventListener("click", () => {
+  // photos inside [data-gallery] can be flipped through with the arrows, the keyboard or a swipe
+  let set = [];
+  const show = t => {
     last = t;
     const src = t.querySelector("img");
-    img.src = src.currentSrc || src.src;
+    img.src = t.dataset.full || src.currentSrc || src.src;
     img.alt = src.alt;
     cap.textContent = t.closest("figure")?.querySelector("figcaption")?.textContent || src.alt;
+    const i = set.indexOf(t), near = set[(i + 1) % set.length];
+    box.querySelector(".lb-n").textContent = `${i + 1} of ${set.length}`;
+    if (set.length > 1 && near.dataset.full) new Image().src = near.dataset.full;
+  };
+  const turn = d => { if (set.length > 1) show(set[(set.indexOf(last) + d + set.length) % set.length]); };
+  triggers.forEach(t => t.addEventListener("click", () => {
+    const g = t.closest("[data-gallery]");
+    set = g ? [...g.querySelectorAll("figure:not([hidden]) [data-zoom]")] : [t];
+    box.classList.toggle("many", set.length > 1);
+    show(t);
     box.classList.add("open");
     close.focus();
   }));
+  box.querySelector(".lb-prev").addEventListener("click", () => turn(-1));
+  box.querySelector(".lb-next").addEventListener("click", () => turn(1));
+  let x0 = null;
+  box.addEventListener("pointerdown", e => { x0 = e.clientX; });
+  box.addEventListener("pointerup", e => { const d = x0 === null ? 0 : e.clientX - x0; x0 = null; if (Math.abs(d) > 45) turn(d < 0 ? 1 : -1); });
+  document.addEventListener("keydown", e => { if (!box.classList.contains("open")) return; if (e.key === "ArrowRight") turn(1); else if (e.key === "ArrowLeft") turn(-1); });
   close.addEventListener("click", hide);
   box.addEventListener("click", e => { if (e.target === box) hide(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && box.classList.contains("open")) hide(); });

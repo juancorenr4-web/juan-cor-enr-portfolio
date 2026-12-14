@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="../assets/site.css">
   <link rel="stylesheet" href="../assets/theme.css">
   <link rel="stylesheet" href="../assets/tech.css">
+  <link rel="stylesheet" href="../assets/claw-page.css">
+  <link rel="stylesheet" href="../assets/matlab-page.css">
   <script src="../assets/theme.js"></script>
   <link rel="stylesheet" href="../assets/motion.css">
 </head>
@@ -45,63 +47,57 @@
     </div>
   </nav>
 
-  <header class="band">
+  <header class="ml-hero">
     <div class="wrap">
-      <p class="crumbs"><a href="../index.html#projects">Projects</a> / MATLAB</p>
-      <div class="detail-hero">
-        <p class="eyebrow">Computational Methods · MCEN 3030 · Fall 2026</p>
-        <h1>Engineering problems solved in MATLAB</h1>
-        <p class="lede">
-          Five problems from my computational methods class: the code that does the work, the result it gives, and how I
-          checked it. The biggest one models a jump from 39&nbsp;km up and compares it with the real jump.
-        </p>
-        <ul class="facts">
-          <li>School<b>CU Boulder</b></li>
-          <li>Type<b>My coursework</b></li>
-          <li>Tool<b>MATLAB</b></li>
-          <li>Checked against<b>Real data, SolidWorks, built-in solvers</b></li>
-        </ul>
+      <div>
+        <p class="crumbs"><a href="../index.html#projects">Projects</a> / MATLAB</p>
+        <h1><span>Solved</span> <span>in MATLAB</span></h1>
+        <p class="lede">Five problems from my computational methods class. Watch each one solve itself, then see the code and how I checked it.</p>
+        <p class="ml-meta"><b>MCEN 3030</b>, CU Boulder, Fall 2026<br>Checked against <b>real data, SolidWorks and built-in solvers</b></p>
+      </div>
+      <div class="ml-fig">
+        <canvas role="img" aria-label="Animated results from the five problems, one after another"></canvas>
+        <div class="ml-bar"><p class="ml-cmd"></p><a href="#model">See how it works</a></div>
+      </div>
+      <div class="ml-tabs" role="group" aria-label="The five problems">
+        <button type="button" data-v="jump" data-to="#model" aria-pressed="true"><b>4.4%</b>below the real top speed</button>
+        <button type="button" data-v="tensile" data-to="#tensile" aria-pressed="false"><b>72.7 GPa</b>stiffness of a mystery metal</button>
+        <button type="button" data-v="stress" data-to="#stress" aria-pressed="false"><b>0.1%</b>or less from SolidWorks</button>
+        <button type="button" data-v="truss" data-to="#truss" aria-pressed="false"><b>17</b>equations solved at once</button>
+        <button type="button" data-v="heat" data-to="#heat" aria-pressed="false"><b>7 steps</b>instead of 25</button>
       </div>
     </div>
   </header>
 
-  <main id="main">
+  <nav class="cm-sub" aria-label="On this page">
+    <div class="wrap"><a href="#model">Jump from 39 km</a><a href="#tensile">Tensile test</a><a href="#stress">Principal stresses</a><a href="#truss">Truss</a><a href="#heat">Heat transfer</a><a href="#more">Other problems</a></div>
+  </nav>
+
+  <main id="main" class="cm">
     <div class="wrap">
-      <nav class="mindex" aria-label="The five problems">
-        <a href="#model"><span>Jump from 39 km</span><b>4.4%</b><small>below the real top speed</small></a>
-        <a href="#tensile"><span>Tensile test</span><b>72.7 GPa</b><small>stiffness of a mystery metal</small></a>
-        <a href="#stress"><span>Principal stresses</span><b>0.1%</b><small>or less from SolidWorks</small></a>
-        <a href="#truss"><span>Truss</span><b>17</b><small>equations solved at once</small></a>
-        <a href="#heat"><span>Heat transfer</span><b>7 steps</b><small>instead of 25</small></a>
-      </nav>
-
-      <div class="prose">
-        <aside>
-          <ul class="toc">
-            <li><a href="#model">Jump from 39 km</a></li>
-            <li><a href="#tensile">Tensile test</a></li>
-            <li><a href="#stress">Principal stresses</a></li>
-            <li><a href="#truss">Truss</a></li>
-            <li><a href="#heat">Heat transfer</a></li>
-            <li><a href="#more">Other problems</a></li>
-          </ul>
-        </aside>
-
-        <article>
-          <section id="model" class="reveal">
-            <h2><span class="n">01</span>A jump from 39&nbsp;km</h2>
-            <p>
-              In 2012, Felix Baumgartner jumped from a balloon in the stratosphere and broke the sound barrier on the way down.
-              An ordinary skydive can treat gravity and air density as constant. From 39 km you can’t: the air up there is about
-              0.4% as dense as at sea level, and it thickens quickly as you fall.
-            </p>
-            <div class="eqs">
-              <p><b>Horizontal</b> m · dv<sub>x</sub>/dt = −c(z,t) · V · (v<sub>x</sub> − wind)</p>
-              <p><b>Vertical</b> m · dv<sub>y</sub>/dt = −m · g(z) − c(z,t) · V · v<sub>y</sub></p>
-              <p><b>Drag term</b> c = ½ · ρ(z) · C<sub>D</sub> · A</p>
-            </div>
-
-            <figure class="mcode">
+      <section id="model" class="cm-sec first">
+        <div class="cm-head"><h2>A jump from 39&nbsp;km</h2><p>In 2012, Felix Baumgartner jumped from a balloon in the stratosphere and broke the sound barrier on the way down. The air up there is about 0.4% as dense as at sea level, so gravity and drag both change the whole way. This is my model of the fall.</p></div>
+        <div class="mv" data-viz="jump">
+          <canvas role="img" aria-label="The fall from 39 kilometers next to a graph of speed. Speed peaks at 361 meters per second after 49 seconds, and the parachute opens at 260 seconds."></canvas>
+          <div class="mv-side">
+            <div class="mv-read"></div>
+            <p class="mv-say"></p>
+            <input type="range" min="0" max="1000" value="0" aria-label="Time after the jump">
+            <button type="button" class="mv-go">Play</button>
+          </div>
+        </div>
+        <div class="ml-two">
+          <div><h3>How close is it?</h3><p><b>The fall is close.</b> One constant drag coefficient can’t capture what happens near the speed of sound, and it still lands within 5% on top speed.</p><p><b>The parachute isn’t.</b> My model comes down too fast under the canopy, so the drag coefficient and area I used for it were too small. That’s the first thing I’d fix.</p></div>
+          <div class="data-table-wrap"><table class="data">
+              <thead><tr><th>Quantity</th><th>My model</th><th>Real jump</th><th>Difference</th></tr></thead>
+              <tbody>
+                <tr><td>Top speed</td><td class="num">360.6 m/s</td><td class="num">377.1 m/s</td><td class="num">4.4% low</td></tr>
+                <tr><td>Altitude when the parachute opens</td><td class="num">2,161 m</td><td class="num">2,567 m</td><td class="num">406 m low, after falling 36.8 km</td></tr>
+                <tr><td>Time to the ground</td><td class="num">6 min 46 s</td><td class="num">9 min 13 s</td><td class="num">2 min 27 s early</td></tr>
+              </tbody>
+            </table></div>
+        </div>
+        <figure class="mcode">
               <figcaption><b>The time loop</b><span>Euler’s method, 100 steps per second</span></figcaption>
               <pre tabindex="0"><code>for i=1:N
 
@@ -128,8 +124,14 @@ end</code></pre>
                 <li><button type="button" data-l="14-17">Stop when the jumper reaches the ground.</button></li>
               </ol>
             </figure>
-
-            <figure class="mcode">
+        <details class="ml-code"><summary>The forces <span>Gravity, air density and the parachute</span></summary>
+        <div class="eqs">
+              <p><b>Horizontal</b> m · dv<sub>x</sub>/dt = −c(z,t) · V · (v<sub>x</sub> − wind)</p>
+              <p><b>Vertical</b> m · dv<sub>y</sub>/dt = −m · g(z) − c(z,t) · V · v<sub>y</sub></p>
+              <p><b>Drag term</b> c = ½ · ρ(z) · C<sub>D</sub> · A</p>
+            </div>
+        <div style="height:12px"></div>
+        <figure class="mcode">
               <figcaption><b>The forces</b><span>Gravity, air density and the parachute</span></figcaption>
               <pre tabindex="0"><code>function val=fdery(tv,vx,vy,z)
 m=118;
@@ -170,44 +172,29 @@ end</code></pre>
                 <li><button type="button" data-l="16-19">Air density comes from a table every 5 km, with straight lines in between.</button></li>
                 <li><button type="button" data-l="26-32">The parachute starts opening at 4 min 20 s, which I read from the video, and takes three seconds.</button></li>
               </ol>
-            </figure>
+            </figure></details>
+      </section>
 
-            <h3 id="check">The result</h3>
-            <div class="mout"><b>MATLAB output</b><pre tabindex="0">maxSpeed     =  360.57     % m/s
-landingTime  =  406.23     % s
-zDeployModel =  2160.6     % m
-maxDrag      =  6498.3     % N</pre></div>
-            <div class="viz-root">
-              <div class="viz-head"><div><h3>Speed during the jump</h3><p>Speed through the air, from my model</p></div></div>
-              <ul class="legend"><li><i class="sw-dot" style="background:var(--series-1)"></i>My model</li><li><i class="sw-dot" style="background:var(--series-2)"></i>Real top speed, 377.1 m/s</li></ul>
-              <div class="chart" id="jump-chart"></div>
-              <div class="viz-foot"><span>Top speed comes only 49 seconds in, at 28 km. The parachute opens at 260 s.</span></div>
-            </div>
-            <div class="data-table-wrap"><table class="data">
-              <thead><tr><th>Quantity</th><th>My model</th><th>Real jump</th><th>Difference</th></tr></thead>
-              <tbody>
-                <tr><td>Top speed</td><td class="num">360.6 m/s</td><td class="num">377.1 m/s</td><td class="num">4.4% low</td></tr>
-                <tr><td>Altitude when the parachute opens</td><td class="num">2,161 m</td><td class="num">2,567 m</td><td class="num">406 m low, after falling 36.8 km</td></tr>
-                <tr><td>Time to the ground</td><td class="num">6 min 46 s</td><td class="num">9 min 13 s</td><td class="num">2 min 27 s early</td></tr>
-              </tbody>
-            </table></div>
-            <p>
-              <b>The fall itself is close.</b> One constant drag coefficient can’t capture what happens near the speed of sound, and it still
-              lands within 5% on top speed.
-            </p>
-            <p>
-              <b>The parachute part isn’t.</b> My model comes down too fast under the canopy. The real one took much longer, so the drag
-              coefficient and area I used for the parachute were too small. That’s the first thing I’d fix.
-            </p>
-          </section>
-
-          <section id="tensile" class="reveal">
-            <h2><span class="n">02</span>Reading a tensile test</h2>
-            <p>
-              The class gave us raw readings from a tensile test on an unknown metal bar: time, crosshead position, extensometer and load.
-              I turned them into stress and strain, then pulled out the material properties.
-            </p>
-            <figure class="mcode">
+      <section id="tensile" class="cm-sec">
+        <div class="cm-head"><h2>Pulling a bar until it breaks</h2><p>The class gave us raw readings from a tensile test on an unknown metal bar. I turned them into stress and strain, then worked out what the metal was. Here’s the test, replayed from those 107 readings.</p></div>
+        <div class="mv" data-viz="tensile">
+          <canvas role="img" aria-label="A metal bar stretching above its stress and strain graph. Stress rises in a straight line to about 245 megapascals, stays nearly flat to 2.8 percent strain, then drops as the bar breaks."></canvas>
+          <div class="mv-side">
+            <div class="mv-read"></div>
+            <p class="mv-say"></p>
+            <input type="range" min="0" max="1000" value="0" aria-label="Progress through the tensile test">
+            <button type="button" class="mv-go">Play</button>
+          </div>
+        </div>
+        <div class="ml-two">
+          <div><h3>How I checked it</h3><p>I got the stiffness two ways, from a line fit and from the slope between neighboring points. They agree to 0.25%.</p><p>Both are close to the textbook 69 GPa for aluminum, so <b>the mystery bar is most likely an aluminum alloy.</b></p></div>
+          <div class="mout"><b>MATLAB output</b><pre tabindex="0">ModulusOfElasticity = 72730     % MPa
+AverageSlope        = 72910     % MPa, the second way
+YieldStress         = 245.52    % MPa
+Toughness           = 6.1392    % MJ/m^3
+energyToBreak       = 90.206    % J</pre></div>
+        </div>
+        <figure class="mcode">
               <figcaption><b>From raw readings to properties</b><span>Line fit, 0.2% offset, slopes and areas</span></figcaption>
               <pre tabindex="0"><code>StrainE = Edeform/ELo;
 Stress = force / Ao;
@@ -237,28 +224,28 @@ energyToBreak = trapz(CrossD, force) / 1000  % J</code></pre>
                 <li><button type="button" data-l="18-21">Integrate under the curves for toughness and the energy to break the bar.</button></li>
               </ol>
             </figure>
-            <h3>The result</h3>
-            <div class="mout"><b>MATLAB output</b><pre tabindex="0">ModulusOfElasticity = 72730     % MPa
-AverageSlope        = 72910     % MPa, the second way
-YieldStress         = 245.52    % MPa
-Toughness           = 6.1392    % MJ/m^3
-energyToBreak       = 90.206    % J</pre></div>
-            <div class="viz-root">
-              <div class="viz-head"><div><h3>Stress and strain</h3><p>107 readings, 4 × 12.5 mm bar, 25.4 mm gauge length</p></div></div>
-              <ul class="legend"><li><i class="sw-dot" style="background:var(--series-1)"></i>Test data</li><li><i class="sw-dot" style="background:var(--series-2)"></i>0.2% offset line</li></ul>
-              <div class="chart" id="ss-chart"></div>
-              <div class="viz-foot"><span>The last readings lean back as the bar breaks and unloads.</span><span>Source: class data, my analysis</span></div>
-            </div>
-            <p><b>How I checked it:</b> the two methods agree to 0.25%. Both are close to the textbook 69 GPa for aluminum, so the mystery bar is most likely an aluminum alloy.</p>
-          </section>
+      </section>
 
-          <section id="stress" class="reveal">
-            <h2><span class="n">03</span>Checking SolidWorks with my own script</h2>
-            <p>
-              I ran a stress simulation in SolidWorks, picked one node and copied its six stress values into a matrix. The principal stresses
-              are that matrix’s eigenvalues, so I found them with the power method and compared.
-            </p>
-            <figure class="mcode">
+      <section id="stress" class="cm-sec">
+        <div class="cm-head"><h2>Checking SolidWorks with my own script</h2><p>I ran a stress simulation, picked one node and copied its six stress values. Turn that tiny block the right way and the shear disappears. What’s left are the principal stresses.</p></div>
+        <div class="mv" data-viz="stress">
+          <canvas role="img" aria-label="A small block of material with stress arrows. As it turns about 44 degrees the shear arrows shrink to nothing, leaving three principal stresses."></canvas>
+          <div class="mv-side">
+            <div class="mv-read"></div>
+            <div class="mv-extra"></div>
+            <p class="mv-say"></p>
+            <input type="range" min="0" max="1000" value="0" aria-label="How far the block is turned">
+            <button type="button" class="mv-go">Play</button>
+          </div>
+        </div>
+        <div class="ml-two">
+          <div><h3>How I checked it</h3><p>My results match SolidWorks to within 0.1%, and MATLAB’s own <code>eig</code> gives the same three values.</p><p>Knowing how the software gets its answer makes it easier to notice when it’s wrong.</p></div>
+          <div class="data-table-wrap"><table class="data">
+              <thead><tr><th>Stress at the node (MPa)</th><th>SolidWorks</th><th>My result</th></tr></thead>
+              <tbody><tr><td>Principal stress 1</td><td class="num">−6.178</td><td class="num">−6.181</td></tr><tr><td>Principal stress 2</td><td class="num">−10.82</td><td class="num">−10.83</td></tr><tr><td>Principal stress 3</td><td class="num">−32.46</td><td class="num">−32.46</td></tr><tr><td>Von Mises stress</td><td class="num">24.30</td><td class="num">24.29</td></tr></tbody>
+            </table></div>
+        </div>
+        <figure class="mcode">
               <figcaption><b>Three principal stresses</b><span>Power method, run three ways</span></figcaption>
               <pre tabindex="0"><code>% Stress Matrix
 A = [-18.35  -13.02    0.8927;
@@ -295,52 +282,28 @@ a = Q*D*Q'</code></pre>
                 <li><button type="button" data-l="24-27">Multiply the answers back together. If they’re right, the original matrix comes out.</button></li>
               </ol>
             </figure>
-            <p class="mnote"><code>powerm</code> is the power method function from class, so it isn’t shown here.</p>
-            <h3>The result</h3>
-            <div class="data-table-wrap"><table class="data">
-              <thead><tr><th>Stress at the node (MPa)</th><th>SolidWorks</th><th>My result</th></tr></thead>
-              <tbody><tr><td>Principal stress 1</td><td class="num">−6.178</td><td class="num">−6.181</td></tr><tr><td>Principal stress 2</td><td class="num">−10.82</td><td class="num">−10.83</td></tr><tr><td>Principal stress 3</td><td class="num">−32.46</td><td class="num">−32.46</td></tr><tr><td>Von Mises stress</td><td class="num">24.30</td><td class="num">24.29</td></tr></tbody>
+        <p class="mnote"><code>powerm</code> is the power method function from class, so it isn’t shown here.</p>
+      </section>
+
+      <section id="truss" class="cm-sec">
+        <div class="cm-head"><h2>17 equations, one truss</h2><p>Balancing the forces at every joint gives one equation for each unknown. Gauss elimination clears them out one column at a time, but it fails if it ever divides by zero. So the code watches for zeros and swaps rows.</p></div>
+        <div class="mv" data-viz="truss">
+          <canvas role="img" aria-label="A grid of 17 equations being cleared column by column with five row swaps, then 17 forces filling in from the last to the first."></canvas>
+          <div class="mv-side">
+            <div class="mv-read"></div>
+            <p class="mv-say"></p>
+            <input type="range" min="0" max="1000" value="0" aria-label="Progress through the elimination">
+            <button type="button" class="mv-go">Play</button>
+          </div>
+        </div>
+        <div class="ml-two">
+          <div><h3>How I checked it</h3><p>I solved the same system with MATLAB’s built-in solver, <code>A\b</code>. The difference is only rounding.</p><p>It also balances by hand: the only sideways load is 2,000, and the one sideways support force, F1, comes out to 2,000.</p></div>
+          <div class="data-table-wrap"><table class="data">
+              <thead><tr><th>Check</th><th>Result</th></tr></thead>
+              <tbody><tr><td>Unknown forces solved</td><td class="num">17</td></tr><tr><td>Row swaps needed</td><td class="num">5</td></tr><tr><td>Largest difference from MATLAB’s built-in solver</td><td class="num">9 × 10<sup>−11</sup></td></tr></tbody>
             </table></div>
-            <p><b>How I checked it:</b> the results match SolidWorks to within 0.1%, and MATLAB’s own <code>eig</code> gives the same three values. Knowing how the software gets its answer makes it easier to notice when it’s wrong.</p>
-          </section>
-
-          <section id="truss" class="reveal">
-            <h2><span class="n">04</span>Solving a 17-equation truss</h2>
-            <p>
-              Balancing the forces at every joint of a truss gives one equation per unknown, 17 here. Gauss elimination clears them out one
-              column at a time, but it fails if it ever has to divide by zero, so the code has to look for that and swap rows.
-            </p>
-            <figure class="mcode wide">
-              <figcaption><b>The 17 equations</b><span>One row per equation, one column per force</span></figcaption>
-              <pre tabindex="0"><code>A = [
--1  0 -0.342  0  0  0       0  0      0  0      0  0      0  0      0  0      0;
- 0  0  0.342  0  1  0       0  0      0  0      0  0      0  0      0  0      0;
- 0  0      0  0 -1  0 -0.7071  0      0  0      0  0      0  0      0  0      0;
- 0  0   0.94  1  0  0       0  0      0  0      0  0      0  0      0  0      0;
- 0 -1  -0.94  0  0  1       0  0      0  0      0  0      0  0      0  0      0;
- 0  0      0 -1  0  0   0.707  1      0  0      0  0      0  0      0  0      0;
- 0  0      0  0  0  0   0.707  0  0.707  0   -0.5 -1      0  0      0  0      0;
- 0  0      0  0  0 -1  -0.707  0 0.7071  0  0.866  0      0  0      0  0      0;
- 0  0      0  0  0  0       0  0 -0.707 -1      0  0      0  0      0  0      0;
- 0  0      0  0  0  0       0 -1 -0.707  0      0  0      0  0      0  0      0;
- 0  0      0  0  0  0       0  0      0  1    0.5  0   -0.5 -1      0  0      0;
- 0  0      0  0  0  0       0  0      0  0 -0.866  0 -0.866  0      0  0      0;
- 0  0      0  0  0  0       0  0      0  0      0  1    0.5  0   -0.5 -1      0;
- 0  0      0  0  0  0       0  0      0  0      0  0  0.866  0  0.866  0      0;
- 0  0      0  0  0  0       0  0      0  0      0  0      0  0      0  1    0.5;
- 0  0      0  0  0  0       0  0      0  0      0  0      0  1    0.5  0   -0.5;
- 0  0      0  0  0  0       0  0      0  0      0  0      0  0 -0.866  0 -0.866;
-];
-
-b = [0 0 0 54000 0 0 0 0 -2000 0 0 5000 0 6000 0 0 0]';</code></pre>
-              <ol>
-                <li><button type="button" data-l="8">Row 7 balances the sideways forces at one joint: 0.707·F7 + 0.707·F9 − 0.5·F11 − F12 = 0.</button></li>
-                <li><button type="button" data-l="2-18">Most entries are zero, because only a few members meet at each joint.</button></li>
-                <li><button type="button" data-l="21">The loads on the truss go on the right-hand side.</button></li>
-              </ol>
-            </figure>
-
-            <figure class="mcode">
+        </div>
+        <figure class="mcode">
               <figcaption><b>Gauss elimination with row swaps</b><span>Then back substitution</span></figcaption>
               <pre tabindex="0"><code>ab=[A b];
 [R,C]=size(ab);
@@ -375,10 +338,38 @@ end</code></pre>
                 <li><button type="button" data-l="23-27">Solve from the last equation back up to the first.</button></li>
               </ol>
             </figure>
-            <h3>The result</h3>
-            <div class="viz-root">
-              <div class="viz-head"><div><h3>All 17 forces</h3><p>Same units as the loads. The sign shows which way each force acts.</p></div></div>
-              <ol class="fbars" aria-label="The 17 forces">
+        <details class="ml-code"><summary>The 17 equations <span>One row per equation, one column per force</span></summary>
+        <figure class="mcode wide">
+              <figcaption><b>The 17 equations</b><span>One row per equation, one column per force</span></figcaption>
+              <pre tabindex="0"><code>A = [
+-1  0 -0.342  0  0  0       0  0      0  0      0  0      0  0      0  0      0;
+ 0  0  0.342  0  1  0       0  0      0  0      0  0      0  0      0  0      0;
+ 0  0      0  0 -1  0 -0.7071  0      0  0      0  0      0  0      0  0      0;
+ 0  0   0.94  1  0  0       0  0      0  0      0  0      0  0      0  0      0;
+ 0 -1  -0.94  0  0  1       0  0      0  0      0  0      0  0      0  0      0;
+ 0  0      0 -1  0  0   0.707  1      0  0      0  0      0  0      0  0      0;
+ 0  0      0  0  0  0   0.707  0  0.707  0   -0.5 -1      0  0      0  0      0;
+ 0  0      0  0  0 -1  -0.707  0 0.7071  0  0.866  0      0  0      0  0      0;
+ 0  0      0  0  0  0       0  0 -0.707 -1      0  0      0  0      0  0      0;
+ 0  0      0  0  0  0       0 -1 -0.707  0      0  0      0  0      0  0      0;
+ 0  0      0  0  0  0       0  0      0  1    0.5  0   -0.5 -1      0  0      0;
+ 0  0      0  0  0  0       0  0      0  0 -0.866  0 -0.866  0      0  0      0;
+ 0  0      0  0  0  0       0  0      0  0      0  1    0.5  0   -0.5 -1      0;
+ 0  0      0  0  0  0       0  0      0  0      0  0  0.866  0  0.866  0      0;
+ 0  0      0  0  0  0       0  0      0  0      0  0      0  0      0  1    0.5;
+ 0  0      0  0  0  0       0  0      0  0      0  0      0  1    0.5  0   -0.5;
+ 0  0      0  0  0  0       0  0      0  0      0  0      0  0 -0.866  0 -0.866;
+];
+
+b = [0 0 0 54000 0 0 0 0 -2000 0 0 5000 0 6000 0 0 0]';</code></pre>
+              <ol>
+                <li><button type="button" data-l="8">Row 7 balances the sideways forces at one joint: 0.707·F7 + 0.707·F9 − 0.5·F11 − F12 = 0.</button></li>
+                <li><button type="button" data-l="2-18">Most entries are zero, because only a few members meet at each joint.</button></li>
+                <li><button type="button" data-l="21">The loads on the truss go on the right-hand side.</button></li>
+              </ol>
+            </figure></details>
+        <details class="ml-code"><summary>All 17 forces <span>Same units as the loads. The sign shows which way each force acts.</span></summary>
+        <div class="viz-root prose" style="display:block;margin:0"><ol class="fbars" aria-label="The 17 forces">
               <li><b>F1</b><i class="pos" style="--w:2.1%"></i><span>2,000</span></li>
               <li><b>F2</b><i class="neg" style="--w:94.1%"></i><span>−88,253</span></li>
               <li><b>F3</b><i class="neg" style="--w:6.2%"></i><span>−5,849</span></li>
@@ -396,22 +387,25 @@ end</code></pre>
               <li><b>F15</b><i class="neg" style="--w:28.6%"></i><span>−26,841</span></li>
               <li><b>F16</b><i class="neg" style="--w:14.3%"></i><span>−13,421</span></li>
               <li><b>F17</b><i class="pos" style="--w:28.6%"></i><span>26,841</span></li>
-              </ol>
-            </div>
-            <div class="data-table-wrap"><table class="data">
-              <thead><tr><th>Check</th><th>Result</th></tr></thead>
-              <tbody><tr><td>Unknown forces solved</td><td class="num">17</td></tr><tr><td>Row swaps needed</td><td class="num">5</td></tr><tr><td>Largest difference from MATLAB’s built-in solver</td><td class="num">9 × 10<sup>−11</sup></td></tr></tbody>
-            </table></div>
-            <p><b>How I checked it:</b> I solved the same system with MATLAB’s built-in solver, <code>A\b</code>. The difference is only rounding. Without the five row swaps, the code would have divided by zero. The forces also balance by hand: the only sideways load is 2,000, and the one sideways support force, F1, comes out to 2,000.</p>
-          </section>
+              </ol></div></details>
+      </section>
 
-          <section id="heat" class="reveal">
-            <h2><span class="n">05</span>Finding temperatures in a heater</h2>
-            <p>
-              A heater and the coating it heats trade energy by radiation and convection. That gives four equations that all depend on each
-              other, with temperatures to the fourth power, so there’s no formula for the answer. I solved them two ways and compared.
-            </p>
-            <figure class="mcode">
+      <section id="heat" class="cm-sec">
+        <div class="cm-head"><h2>Guessing a temperature, seven times</h2><p>A heater and its coating trade energy by radiation and convection. That’s four equations that depend on each other, with temperatures to the fourth power, so there’s no formula for the answer. Newton’s method starts with a guess and keeps improving it.</p></div>
+        <div class="mv" data-viz="heat">
+          <canvas role="img" aria-label="A glowing heater above a coating, and a graph of heater temperature at each step. Newton's method settles at 692 kelvin in 7 steps and fixed-point iteration takes 25."></canvas>
+          <div class="mv-side">
+            <div class="mv-read"></div>
+            <p class="mv-say"></p>
+            <label>Pick the first guess: <b class="mv-g">250 K</b><input type="range" data-guess min="50" max="3000" step="50" value="250"></label>
+            <button type="button" class="mv-go">Play</button>
+          </div>
+        </div>
+        <div class="ml-two">
+          <div><h3>How I checked it</h3><p>I solved it with two different methods. Both land on the same answer, 692 K for the heater and 494 K for the coating.</p></div>
+          <p><b>7 steps against 25.</b> From my first guess, Newton’s method overshoots once, then settles fast. Fixed-point iteration is simpler to write, but it wobbles around the answer much longer.</p>
+        </div>
+        <figure class="mcode">
               <figcaption><b>Newton’s method</b><span>Four equations at once</span></figcaption>
               <pre tabindex="0"><code>while error &gt; maxerr
     i = i + 1;
@@ -442,37 +436,27 @@ end</code></pre>
                 <li><button type="button" data-l="1,20">Repeat until the answer changes by less than 0.01%.</button></li>
               </ol>
             </figure>
-            <h3>The result</h3>
-            <div class="viz-root">
-              <div class="viz-head"><div><h3>Homing in on the heater temperature</h3><p>Each point is one guess. The two methods started from different guesses.</p></div></div>
-              <ul class="legend"><li><i class="sw-dot" style="background:var(--series-1)"></i>Newton’s method</li><li><i class="sw-dot" style="background:var(--series-2)"></i>Fixed-point iteration</li></ul>
-              <div class="chart" id="heat-chart"></div>
-              <div class="viz-foot"><span>Newton’s method overshoots on its first guess, then settles quickly.</span></div>
-            </div>
-            <p><b>How I checked it:</b> both methods land on the same answer, 692 K for the heater and 494 K for the coating. Newton’s method got there in 7 steps and fixed-point iteration took 25.</p>
-          </section>
+      </section>
 
-          <section id="more" class="reveal">
-            <h2><span class="n">06</span>Other problems from the class</h2>
-            <ul>
-              <li><b>Cooling aluminum block:</b> fit an exponential curve to temperature data, got a convection coefficient of 82 W/(m²·K), and predicted 9.5 minutes to cool from 120 °C to 50 °C.</li>
-              <li><b>Mystery gas in a piston:</b> fit pressure and volume data, got k = 1.125, and matched it to propane (1.126).</li>
-              <li><b>Pipe friction:</b> solved the Colebrook equation by fixed-point iteration and checked it with MATLAB’s built-in solver.</li>
-              <li><b>Engine signal:</b> used a discrete Fourier transform to find the frequencies in engine data.</li>
-            </ul>
-            <p class="mnote">The problems and methods come from the course. The scripts and analysis are my work. These are the key parts, trimmed to read easily, so they won’t run on their own. <a href="mailto:juancorenr4@gmail.com?subject=MATLAB%20code">Email me</a> if you’d like to go through one in full.</p>
-
-            <a class="next-project" href="syringe.html">
+      <section id="more" class="cm-sec">
+        <div class="cm-head"><h2>Other problems from the class</h2></div>
+        <ul class="ml-more">
+          <li><strong>9.5 min</strong><b>Cooling aluminum block</b><span>Fit an exponential curve to temperature data, got a convection coefficient of 82 W/(m²·K), and predicted the time to cool from 120 °C to 50 °C.</span></li>
+          <li><strong>k = 1.125</strong><b>Mystery gas in a piston</b><span>Fit pressure and volume data and matched it to propane, which is 1.126.</span></li>
+          <li><strong>2 solvers</strong><b>Pipe friction</b><span>Solved the Colebrook equation by fixed-point iteration and checked it with MATLAB’s built-in solver.</span></li>
+          <li><strong>Fourier</strong><b>Engine signal</b><span>Used a discrete Fourier transform to find the frequencies in engine data.</span></li>
+        </ul>
+        <p class="mnote">The problems and methods come from the course. The scripts and analysis are my work, and the live pictures run the same math in your browser. The code shown is the key parts, trimmed to read easily, so it won’t run on its own. <a href="mailto:juancorenr4@gmail.com?subject=MATLAB%20code">Email me</a> if you’d like to go through one in full.</p>
+        <div style="height:40px"></div>
+        <a class="next-project" href="syringe.html">
               <div><small>Next project</small><b>20&nbsp;mL Luer-Lock Syringe</b></div>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
-          </section>
-        </article>
-      </div>
+      </section>
     </div>
   </main>
 
-<footer class="footer" style="margin-top:80px">
+  <footer class="footer" style="margin-top:80px">
     <div class="wrap">
       <div><strong>Juan Corona Enriquez</strong> · <a href="mailto:juancorenr4@gmail.com">juancorenr4@gmail.com</a> · <a href="tel:+19706973511">(970) 697-3511</a></div>
       <div><a href="../assets/docs/Juan-Corona-Enriquez-Portfolio.pdf" download>Download portfolio PDF</a> · <span class="mono">© 2026</span></div>
@@ -483,41 +467,7 @@ end</code></pre>
   <script src="../assets/tech.js" defer></script>
   <script src="../assets/motion.js"></script>
   <script src="../assets/code.js"></script>
-  <script>
-    const jv = [[0,0.0],[4,38.7],[8,77.3],[12,115.4],[16,152.9],[20,189.5],[24,224.7],[28,258.1],[32,288.8],[36,315.3],[40,336.6],[44,352.2],[48,360.2],[52,358.2],[56,348.5],[60,333.4],[64,310.6],[68,284.3],[72,259.1],[76,237.3],[80,216.8],[84,197.2],[88,180.4],[92,166.8],[96,155.9],[100,147.3],[104,140.4],[108,133.8],[112,126.9],[116,120.6],[120,115.0],[124,110.3],[128,106.2],[132,102.7],[136,99.6],[140,96.9],[144,94.5],[148,92.4],[152,90.3],[156,88.1],[160,85.8],[164,83.8],[168,81.8],[172,80.1],[176,78.5],[180,77.0],[184,75.6],[188,74.3],[192,73.1],[196,72.0],[200,71.0],[204,70.0],[208,69.0],[212,68.2],[216,67.3],[220,66.2],[224,65.1],[228,64.1],[232,63.1],[236,62.2],[240,61.3],[244,60.5],[248,59.7],[252,58.9],[256,58.2],[260,57.6],[264,7.6],[268,7.5],[272,7.5],[276,7.5],[280,7.5],[284,7.5],[288,7.4],[292,7.4],[296,7.4],[300,7.4],[304,7.4],[308,7.4],[312,7.4],[316,7.4],[320,7.4],[324,7.4],[328,7.3],[332,7.3],[336,7.3],[340,7.3],[344,7.3],[348,7.3],[352,7.3],[356,7.3],[360,7.3],[364,7.3],[368,7.3],[372,7.2],[376,7.2],[380,7.2],[384,7.2],[388,7.2],[392,7.2],[396,7.2],[400,7.2],[404,7.2],[406.2,7.2]];
-    lineChart(document.getElementById("jump-chart"), {
-      aria: "Speed over time in my model. It rises to 361 meters per second at 49 seconds, falls to 58 by 260 seconds, then drops to about 7 when the parachute opens.",
-      x: { label: "Time after the jump (s)", min: 0, max: 420, ticks: [0, 60, 120, 180, 240, 300, 360, 420] },
-      y: { label: "Speed (m/s)", min: 0, max: 400, ticks: [0, 100, 200, 300, 400], tipFmt: v => v.toFixed(1) + " m/s" },
-      tooltipTitle: x => typeof x === "number" ? Math.round(x) + " SECONDS" : "REAL TOP SPEED",
-      series: [
-        { id: "m", name: "My model", color: "var(--series-1)", kind: "line", points: jv.map(([x, y]) => ({ x, y })) },
-        { id: "r", name: "Real top speed", color: "var(--series-2)", kind: "line", points: [0, 420].map(x => ({ x, y: 377.1, key: "r" + x })) }
-      ]
-    });
-    const nt = [1307.58, 997.29, 798.65, 709.33, 692.62, 692.10, 692.10], fp = [591.50, 695.79, 668.95, 694.59, 697.36, 685.49, 698.83, 688.22, 693.70, 692.71, 690.89, 693.52, 691.16, 692.56, 692.09, 691.89, 692.38, 691.88, 692.22, 692.07, 692.07, 692.15, 692.05, 692.13, 692.09];
-    lineChart(document.getElementById("heat-chart"), {
-      aria: "Heater temperature at each step. Newton's method starts at 1308 kelvin and settles at 692 in 7 steps. Fixed-point iteration starts at 592 and wobbles around 692 for 25 steps.",
-      x: { label: "Step", min: 0, max: 26, ticks: [1, 5, 10, 15, 20, 25] },
-      y: { label: "Heater temperature (K)", min: 400, max: 1400, ticks: [400, 600, 800, 1000, 1200, 1400], tipFmt: v => v.toFixed(1) + " K" },
-      tooltipTitle: x => "STEP " + x,
-      series: [
-        { id: "f", name: "Fixed-point", color: "var(--series-2)", points: fp.map((y, i) => ({ x: i + 1, y })) },
-        { id: "n", name: "Newton", color: "var(--series-1)", points: nt.map((y, i) => ({ x: i + 1, y })) }
-      ]
-    });
-    const ss = [[0.00016,18.4],[0.00028,25.9],[0.00035,31.6],[0.00043,36.3],[0.00051,41.6],[0.00059,47.2],[0.00067,53.2],[0.00079,59.5],[0.00087,66.3],[0.00094,73.3],[0.00106,80.6],[0.00114,88.3],[0.00126,96.3],[0.00138,104.6],[0.00146,113.1],[0.00161,121.9],[0.00173,130.9],[0.00185,140.1],[0.00197,149.4],[0.00209,159.0],[0.00224,168.6],[0.00236,178.0],[0.00248,187.3],[0.00260,196.4],[0.00272,204.8],[0.00283,212.4],[0.00295,219.2],[0.00303,224.9],[0.00311,229.7],[0.00315,233.4],[0.00319,236.4],[0.00327,238.7],[0.00331,240.7],[0.00339,242.2],[0.00346,243.5],[0.00358,244.6],[0.00374,245.5],[0.00402,246.1],[0.00445,246.1],[0.00508,245.7],[0.00579,245.5],[0.00669,245.5],[0.00768,245.5],[0.00858,245.7],[0.00933,246.1],[0.01004,246.6],[0.01079,247.3],[0.01154,247.9],[0.01224,248.4],[0.01287,248.8],[0.01346,249.2],[0.01398,249.5],[0.01441,249.7],[0.01476,249.9],[0.01508,250.3],[0.01543,250.9],[0.01579,251.3],[0.01614,251.7],[0.01654,252.1],[0.01693,252.5],[0.01736,252.9],[0.01783,253.3],[0.01831,253.7],[0.01874,254.0],[0.01921,254.4],[0.01969,254.8],[0.02016,255.1],[0.02063,255.5],[0.02106,255.8],[0.02150,256.2],[0.02197,256.6],[0.02240,256.9],[0.02283,257.3],[0.02327,257.6],[0.02370,257.9],[0.02409,258.2],[0.02453,258.5],[0.02492,258.8],[0.02531,259.1],[0.02567,259.3],[0.02602,259.5],[0.02634,259.6],[0.02665,259.7],[0.02689,259.6],[0.02713,259.5],[0.02728,259.7],[0.02748,259.9],[0.02764,259.9],[0.02776,259.5],[0.02783,258.1],[0.02783,255.0],[0.02780,250.5],[0.02776,246.2],[0.02764,239.3],[0.02748,227.8],[0.02728,216.0],[0.02717,205.9],[0.02701,195.3],[0.02685,181.1],[0.02626,136.1],[0.02571,98.2],[0.02535,74.1],[0.02508,58.2],[0.02488,46.4],[0.02469,36.4],[0.02457,30.7],[0.02449,26.0]];
-    const off = [0.002, 0.00531].map(e => ({ x: e, y: 72729.6 * (e - 0.002) + 5.04, key: "o" + e }));
-    lineChart(document.getElementById("ss-chart"), {
-      aria: "Stress versus strain. Stress rises in a straight line to about 245 megapascals at 0.35 percent strain, stays nearly flat to 2.8 percent, then drops as the bar breaks.",
-      x: { label: "Strain from the extensometer (%)", min: 0, max: 0.03, ticks: [0, 0.005, 0.01, 0.015, 0.02, 0.025, 0.03], fmt: v => (v * 100).toFixed(1) },
-      y: { label: "Stress (MPa)", min: 0, max: 300, ticks: [0, 50, 100, 150, 200, 250, 300], tipFmt: v => v.toFixed(1) + " MPa" },
-      tooltipTitle: x => typeof x === "number" ? (x * 100).toFixed(2) + "% STRAIN" : "0.2% OFFSET LINE",
-      series: [
-        { id: "d", name: "Test data", color: "var(--series-1)", kind: "line", points: ss.map(([x, y]) => ({ x, y })) },
-        { id: "o", name: "Offset line", color: "var(--series-2)", kind: "line", points: off }
-      ]
-    });
-  </script>
+  <script src="../assets/claw-page.js" defer></script>
+  <script src="../assets/matlab-page.js" defer></script>
 </body>
 </html>
