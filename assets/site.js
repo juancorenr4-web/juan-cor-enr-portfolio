@@ -1,6 +1,30 @@
 // Juan Corona Enriquez — portfolio scripts (no dependencies)
 document.documentElement.classList.remove("no-js");
 
+/* ---------- 3D files: try twice, then a backup copy in another format, so a blocked file never leaves a model broken ---------- */
+(() => {
+  const seen = new Map();
+  // a filter's "blocked" page can arrive looking like a success, so check it's really a model
+  const real = b => { if (b.byteLength < 20000 || new Uint8Array(b, 0, 1)[0] === 60) throw new Error("not a model"); return b; };
+  const grab = (url, opt) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 12000); return fetch(url, { ...opt, signal: c.signal }).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(real).finally(() => clearTimeout(t)); };
+  const spare = url => new Promise((ok, no) => {
+    const name = url.match(/([\w-]+)\.bin/)[1], s = document.createElement("script"); s.src = url.replace(/models\/[\w-]+\.bin.*/, "backup/" + name + ".js"); s.onerror = () => no(new Error("backup blocked"));
+    s.onload = () => { try { ok(real(Uint8Array.from(atob(window.MODEL_BACKUP[name]), c => c.charCodeAt(0)).buffer)); delete window.MODEL_BACKUP[name]; } catch (e) { no(e); } }; document.head.append(s);
+  });
+  window.loadModel = url => { if (!seen.has(url)) seen.set(url, grab(url).catch(() => grab(url, { cache: "reload" })).catch(() => spare(url)).catch(e => { seen.delete(url); throw e; })); return seen.get(url); };
+
+  const WHY = {
+    file: ["The 3D model didn’t load", "Its file was blocked or the connection dropped. Try again, or switch to another network."],
+    lost: ["The 3D view stopped", "The graphics card dropped it, which can happen when many tabs are open."],
+    gl: ["This browser can’t start the 3D view", "Turn on “Use graphics acceleration when available” in your browser’s System settings and restart it, or open this page in Chrome, Edge or on your phone."]
+  };
+  window.modelHelp = (box, why, img, alt, hash) => {
+    if (!box || box.querySelector(".claw-help")) return; const [t, p] = WHY[why], d = document.createElement("div"); d.className = "claw-help";
+    d.innerHTML = `<img src="${img}" alt="${alt}"><div><b>${t}</b><p>${p}</p><button type="button" class="btn gold">Try again</button></div>`;
+    d.querySelector("button").addEventListener("click", () => { if (hash) history.replaceState(null, "", hash); location.reload(); }); box.append(d);
+  };
+})();
+
 /* ---------- Mobile menu ---------- */
 (() => {
   const btn = document.querySelector(".menu-btn");

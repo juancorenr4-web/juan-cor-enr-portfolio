@@ -49,11 +49,11 @@
 
   async function mount(root) {
     const canvas = root.querySelector("canvas");
-    const gl = canvas.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: false });
-    if (!gl) return;
-    const res = await fetch(root.dataset.model);
-    if (!res.ok) return;
-    const buf = await res.arrayBuffer();
+    const help = why => { root.classList.remove("ready"); root.classList.add("no-3d"); window.modelHelp(root.querySelector(".syr-view"), why, root.querySelector("[data-fallback]").getAttribute("src"), "The syringe: barrel, rubber stopper and plunger", "#fill"); };
+    const gl = canvas.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: false }) || canvas.getContext("webgl", { alpha: true, premultipliedAlpha: false }) || canvas.getContext("experimental-webgl");
+    if (!gl) { help("gl"); return; }
+    canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); if (root.classList.contains("syr-full")) document.querySelector("[data-syr=full]")?.click(); help("lost"); });
+    let buf; try { buf = await window.loadModel(root.dataset.model); } catch (e) { help("file"); return; }
 
     const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
     const prog = gl.createProgram();
@@ -263,5 +263,5 @@
     root._syr = { set(v) { userTouched = true; Object.assign(st, v); sync(); draw(); }, state: st };
   }
 
-  document.querySelectorAll("[data-syringe]").forEach(el => mount(el).catch(() => { /* the still image stays visible */ }));
+  document.querySelectorAll("[data-syringe]").forEach(el => mount(el).catch(e => { console.warn("Syringe view unavailable:", e); el.classList.remove("ready"); el.classList.add("no-3d"); window.modelHelp(el.querySelector(".syr-view"), "gl", el.querySelector("[data-fallback]").getAttribute("src"), "The syringe: barrel, rubber stopper and plunger", "#fill"); }));
 })();

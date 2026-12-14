@@ -2004,7 +2004,7 @@ table.data td.num { font-variant-numeric: tabular-nums; }
 [data-theme="dark"] .claw-stage { background: radial-gradient(ellipse at 50% 38%, #b9ae97 0%, #857a64 45%, #3b3529 100%); }
 .claw-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
 .claw-stage canvas:active { cursor: grabbing; }
-.claw-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.claw-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .claw.ready:not(.no-3d) .claw-still { display: none; }
 .claw:not(.ready) :is(.claw-views, .claw-score, .claw-panel, .claw-foot) { visibility: hidden; }
 .claw.no-3d :is(canvas, .claw-views, .claw-score, .claw-tip, .claw-panel, .claw-foot, .claw-note) { display: none; }
@@ -2877,3 +2877,15 @@ html.calm :is(.h2-live, .nav-open, .ox-kicker) i::after { animation: none; opaci
 .lu-track { contain: layout style; } .project-card, .reel-slide { will-change: auto; }
 @media (max-width: 760px) { .nav-links { top: 100%; } }
 .hire, .about, .shpe2, .med { scroll-margin-top: 12px; }
+
+/* claw game: when 3D can't run, show the machine and say what to do instead of an empty box */
+.claw.no-3d, .parts.no-3d { grid-template-columns: 1fr; } .claw.no-3d .claw-side, .claw.no-3d .claw-still, .parts.no-3d :is(.parts-still, .parts-tags, .parts-lines, canvas) { display: none; }
+.claw.no-3d { height: auto; min-height: 0; } .claw-help { position: relative; z-index: 4; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 30px; height: 100%; min-height: 440px; padding: 30px; box-sizing: border-box; color: #f4efe4; background: radial-gradient(ellipse at 30% 55%, #5a4620, #1a150b 60%, #0b0a08); }
+.claw-help img { width: 100%; max-height: 400px; object-fit: contain; } .claw-help b { display: block; font: 700 clamp(22px, 2.4vw, 32px)/1.1 var(--display, var(--sans)); } .claw-help p { max-width: 400px; margin: 12px 0 20px; color: #d6cfbf; font-size: 16.5px; line-height: 1.55; }
+@media (max-width: 620px) { .claw-help { grid-template-columns: 1fr; gap: 16px; } .claw-help img { max-height: 220px; } }
+
+/* syringe: the whole viewer, buttons included, fits under the menu on any PC screen */
+@media (min-width: 701px) { .syr:not(.syr-full, .no-3d) .syr-view { width: 100%; max-height: max(300px, calc(100vh - 300px)); } #fill { scroll-margin-top: 8px; } }
+.syr.no-3d .syr-view { aspect-ratio: auto; } .syr.no-3d :is(canvas, [data-fallback], .syr-hud, .syr-fluid, .syr-controls, .syr-view > :not(.claw-help)) { display: none; }
+@media (min-width: 900px) { .claw-pin { scroll-margin-top: calc(var(--nav) - 80px); } }  /* "Play it" lands with the whole machine on screen */
+@media (max-width: 899px) { .claw-pin { scroll-margin-top: 0; } }

@@ -37,7 +37,7 @@
 
   const smooth = (a, b, t) => { t = Math.min(1, Math.max(0, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
   const image = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  const bytes = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u); return r.arrayBuffer(); };
+  const bytes = u => window.loadModel(u);
 
   async function mount(root) {
     const base = root.dataset.base, canvas = root.querySelector("canvas");

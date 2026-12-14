@@ -11,9 +11,7 @@
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   async function load(url) {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(url);
-    const u = new Uint16Array(await res.arrayBuffer());
+    const u = new Uint16Array(await window.loadModel(url));
     const n = u.length / 3;
     const p = new Float32Array(u.length);
     let zmin = 1, zmax = 0;

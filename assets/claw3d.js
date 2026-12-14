@@ -5,13 +5,21 @@
    band opens it. Cylinder mounting, hose route, pump and valve follow the manual's photos (steps 3.6 and 3.8).
    Simplified: prizes collide as spheres, and grip strength per pump is an estimate, not a measurement. */
 (() => {
+  const clawMesh = base => window.loadModel(base + "models/claw.bin");
+
+  /* No 3D on this computer, or the graphics card gave up: say so, show the machine, and offer a way back in */
+  function no3d(root, why = "gl") {
+    root.classList.add("no-3d"); document.querySelector("[data-claw-pin]")?.classList.remove("pinned");
+    window.modelHelp(root.querySelector(".claw-stage"), why, (root.dataset.base || "../assets/") + "img/lineup-claw.webp", "3D model of the claw machine", root.matches("[data-claw-parts]") ? "" : "#play");
+  }
+
   // the take-apart view at the top of the page: same machine, same parts, pulled apart into labelled sections
-  document.querySelectorAll("[data-claw-parts]").forEach(box => { const w = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { w.disconnect(); try { boot(box, true); } catch (e) { box.classList.add("no-3d"); } } }, { rootMargin: "200px 0px" }); w.observe(box); });
+  document.querySelectorAll("[data-claw-parts]").forEach(box => { const w = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { w.disconnect(); try { boot(box, true); } catch (e) { no3d(box); } } }, { rootMargin: "200px 0px" }); w.observe(box); });
 
   const el = document.querySelector("[data-claw]");
   if (!el) return;
   // start only when the visitor gets near it
-  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); boot(el); } }, { rootMargin: "900px 0px" });
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); try { boot(el); } catch (e) { console.warn("Claw game unavailable:", e); no3d(el); } } }, { rootMargin: "900px 0px" });
   io.observe(el);
 
   // on desktop the game sits in a taller track: it grows to fill the window as you reach it, holds, then shrinks as you leave
@@ -20,7 +28,7 @@
   function place() {
     asked = false; if (!pin) return;
     const on = big.matches && !calm.matches && !el.classList.contains("no-3d"); pin.classList.toggle("pinned", on);
-    const r = pin.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = innerHeight, nav = 64, ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+    const r = pin.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = innerHeight, nav = parseFloat(getComputedStyle(pin).getPropertyValue("--nav")) || 64, ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
     document.documentElement.classList.toggle("claw-on", r.top < vh * .45 && r.bottom > vh * .55);
     if (!on) return;
     pin.style.setProperty("--full", vw + "px"); pin.style.setProperty("--off", -r.left + "px");
@@ -32,8 +40,9 @@
   function boot(root, parts) {
   const $ = q => root.querySelector(q), $$ = q => [...root.querySelectorAll(q)];
   const canvas = $("canvas"), stage = $(".claw-stage");
-  const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, powerPreference: "high-performance" });
-  if (!gl) { root.classList.add("no-3d"); return; }
+  // ask for the fast graphics card first, then settle for anything that can draw it
+  const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, powerPreference: "high-performance" }) || canvas.getContext("webgl2", { alpha: true }) || canvas.getContext("webgl2");
+  if (!gl) { no3d(root); return; }
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- small maths ---------- */
@@ -274,15 +283,15 @@
   /* ---------- the team's claw parts ---------- */
   let claw = null;
   const PART = { tube: 0, plate: 1, block: 2, rod: 3, arm: 4, collar: 5 };
-  fetch((root.dataset.base || "../assets/") + "models/claw.bin").then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => {
+  clawMesh(root.dataset.base || "../assets/").then(b => {
     const d = new DataView(b); let o = 4; const out = [], C = [["#2b2b30", .5], ["#232327", .35], ["#232327", .35], ["#2a2a2f", .35], ["#202024", .32], ["#33333a", .4]];
     for (let k = 0; k < d.getUint32(0, true); k++) {
       const nv = d.getUint32(o, true), ni = d.getUint32(o + 4, true); o += 8; const p = new Int16Array(b, o, nv * 4); o += nv * 8; const n = new Int8Array(b, o, nv * 4); o += nv * 4; const ix = new Uint16Array(b, o, ni); o += ni * 2 + (ni % 2 ? 2 : 0);
       const c = hex(C[k][0]), v = new Float32Array(nv * 11); for (let q = 0; q < nv; q++) v.set([p[q * 4] / 16000, p[q * 4 + 1] / 16000, p[q * 4 + 2] / 16000, n[q * 4] / 127, n[q * 4 + 1] / 127, n[q * 4 + 2] / 127, ...c, C[k][1], 8], q * 11);
       const m = { vao: gl.createVertexArray(), vb: gl.createBuffer(), ib: gl.createBuffer() }; upload(m, v, new Uint32Array(ix)); out.push(m);
     }
-    claw = out;
-  }).catch(() => {});
+    claw = out; root.classList.add("claw-in");
+  }).catch(() => { if (!parts) no3d(root, "file"); });
 
   // linkage, measured from the parts: pivots on the block, plate and rod, and the arm's two holes
   const LK = { ux: .2664, px: .1543, rod: .3662, arm: .5379, a0: Math.atan2(.1172, .525), open: rad(15.4), shut: rad(-1.2), top: 1.40 };
@@ -503,7 +512,7 @@
     new IntersectionObserver(es => { const on = es[es.length - 1].isIntersecting; if (on && !raf && !still) { last = performance.now(); raf = requestAnimationFrame(tick); } else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } }, { threshold: .02 }).observe(stage);
     new IntersectionObserver(es => { if (es[es.length - 1].isIntersecting && !seen) { seen = true; if (!used) setTimeout(() => { if (!used) { goal = 1; once(); } }, 900); } }, { threshold: .45 }).observe(stage);
     if (still) { new ResizeObserver(once).observe(stage); let n = 0; const w = setInterval(() => { if (claw || n++ > 40) { clearInterval(w); once(); } }, 150); }
-    canvas.addEventListener("webglcontextlost", ev => { ev.preventDefault(); cancelAnimationFrame(raf); root.classList.add("no-3d"); });
+    canvas.addEventListener("webglcontextlost", ev => { ev.preventDefault(); cancelAnimationFrame(raf); no3d(root, "lost"); });
     pose(0); view(0); draw(); labels(); sync(); root.classList.add("ready"); root.partsState = { pick, set: v => { used = true; e = goal = v; }, get e() { return e; }, get sel() { return sel; }, cam };
   }
 
@@ -592,8 +601,8 @@
     if (now - hud > 80) { hud = now; const [X, Y] = pos(S.A, S.B); for (const [q, v] of [["a", S.A], ["b", S.B]]) { wheels[q].v.textContent = fmt(v) + " mm"; wheels[q].el.setAttribute("aria-valuenow", Math.round(v * 100)); } out.innerHTML = `<span>ΔX = ½(ΔA + ΔB) = <b>${fmt(X)} mm</b></span><span>ΔY = ½(ΔA − ΔB) = <b>${fmt(Y)} mm</b></span>`; pips.style.width = clamp(S.P / 8, 0, 1) * 100 + "%"; coach(); }
   }
   for (let k = 0; k < 500; k++) solve();                     // let the prizes settle before anyone looks
-  new IntersectionObserver(es => { inView = es[es.length - 1].isIntersecting; if (inView && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); if (!still && !touched) setTimeout(() => { if (!touched && inView && !auto) play(); }, 1200); } else if (!inView && raf) { cancelAnimationFrame(raf); raf = 0; stopAuto(); } }, { threshold: .15 }).observe(stage);
-  canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); cancelAnimationFrame(raf); root.classList.add("no-3d"); });
+  new IntersectionObserver(es => { inView = es[es.length - 1].isIntersecting; if (inView && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); if (!still && !touched) setTimeout(() => clawMesh(root.dataset.base || "../assets/").then(() => { if (!touched && inView && !auto) play(); }, () => {}), 1200); } else if (!inView && raf) { cancelAnimationFrame(raf); raf = 0; stopAuto(); } }, { threshold: .15 }).observe(stage);
+  canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); cancelAnimationFrame(raf); no3d(root, "lost"); });
   root.classList.add("ready"); root.clawState = { scene, quality: () => quality, draw, S, prizes, cam, go, play, turn, pumpIt, vent, solve, setView };
   }
 })();
