@@ -39,7 +39,7 @@
       y += vy * h; vx += ax * h; vy += ay * h;
       if (H0 + y <= GROUND) { end = t + h; T.push(end); Z.push(GROUND); V.push(Math.hypot(vx - wind, vy)); break; }
     }
-    const when = p => p < .76 ? 265 * p / .76 : 265 + (end - 265) * (p - .76) / .24;        // the slow canopy ride plays faster
+    const when = p => (p = clamp(p)) < .76 ? 265 * p / .76 : 265 + (end - 265) * (p - .76) / .24;        // the slow canopy ride plays faster
     const at = p => { const t = when(p), k = Math.min(T.length - 1, Math.round(t * 10)); return { t, z: Z[k], v: V[k], k, rho: dens(Z[k]) }; };
     const stars = Array.from({ length: 46 }, (_, i) => [(i * 73 % 97) / 97, (i * 41 % 89) / 89 * .42, .5 + (i * 29 % 13) / 13]);
     function draw(c, w, H, p) {
@@ -69,7 +69,7 @@
   const tensile = (() => {
     const D = [[.00016, 18.4], [.00028, 25.9], [.00035, 31.6], [.00043, 36.3], [.00051, 41.6], [.00059, 47.2], [.00067, 53.2], [.00079, 59.5], [.00087, 66.3], [.00094, 73.3], [.00106, 80.6], [.00114, 88.3], [.00126, 96.3], [.00138, 104.6], [.00146, 113.1], [.00161, 121.9], [.00173, 130.9], [.00185, 140.1], [.00197, 149.4], [.00209, 159.0], [.00224, 168.6], [.00236, 178.0], [.00248, 187.3], [.00260, 196.4], [.00272, 204.8], [.00283, 212.4], [.00295, 219.2], [.00303, 224.9], [.00311, 229.7], [.00315, 233.4], [.00319, 236.4], [.00327, 238.7], [.00331, 240.7], [.00339, 242.2], [.00346, 243.5], [.00358, 244.6], [.00374, 245.5], [.00402, 246.1], [.00445, 246.1], [.00508, 245.7], [.00579, 245.5], [.00669, 245.5], [.00768, 245.5], [.00858, 245.7], [.00933, 246.1], [.01004, 246.6], [.01079, 247.3], [.01154, 247.9], [.01224, 248.4], [.01287, 248.8], [.01346, 249.2], [.01398, 249.5], [.01441, 249.7], [.01476, 249.9], [.01508, 250.3], [.01543, 250.9], [.01579, 251.3], [.01614, 251.7], [.01654, 252.1], [.01693, 252.5], [.01736, 252.9], [.01783, 253.3], [.01831, 253.7], [.01874, 254.0], [.01921, 254.4], [.01969, 254.8], [.02016, 255.1], [.02063, 255.5], [.02106, 255.8], [.02150, 256.2], [.02197, 256.6], [.02240, 256.9], [.02283, 257.3], [.02327, 257.6], [.02370, 257.9], [.02409, 258.2], [.02453, 258.5], [.02492, 258.8], [.02531, 259.1], [.02567, 259.3], [.02602, 259.5], [.02634, 259.6], [.02665, 259.7], [.02689, 259.6], [.02713, 259.5], [.02728, 259.7], [.02748, 259.9], [.02764, 259.9], [.02776, 259.5], [.02783, 258.1], [.02783, 255.0], [.02780, 250.5], [.02776, 246.2], [.02764, 239.3], [.02748, 227.8], [.02728, 216.0], [.02717, 205.9], [.02701, 195.3], [.02685, 181.1], [.02626, 136.1], [.02571, 98.2], [.02535, 74.1], [.02508, 58.2], [.02488, 46.4], [.02469, 36.4], [.02457, 30.7], [.02449, 26.0]];
     const E = 72729.6, off = e => E * (e - .002) + 5.04, YI = D.findIndex(([e, s]) => e > .002 && s <= off(e)), BREAK = 89;
-    const at = p => { const f = p * (D.length - 1), k = Math.min(D.length - 2, Math.floor(f)), u = f - k; return { f, e: mix(D[k][0], D[k + 1][0], u), s: mix(D[k][1], D[k + 1][1], u) }; };
+    const at = p => { p = clamp(p); const f = p * (D.length - 1), k = Math.min(D.length - 2, Math.floor(f)), u = f - k; return { f, e: mix(D[k][0], D[k + 1][0], u), s: mix(D[k][1], D[k + 1][1], u) }; };
     function draw(c, w, H, p) {
       const q = at(p), by = H * .155, bh = clamp(H * .075, 24, 46), cx = w / 2, L0 = w * .36, broke = clamp((q.f - BREAK) / 17), grow = L0 * q.e * 7, half = (L0 + grow) / 2 + broke * w * .035;
       // the bar, held in grips. Stretch is drawn 7 times bigger so you can see it
@@ -148,7 +148,7 @@
     }
     const x = new Array(n).fill(0);
     for (let i = n - 1; i >= 0; i--) { let s = ab[i][n]; for (let c = i + 1; c < n; c++) s -= ab[i][c] * x[c]; x[i] = s / ab[i][i]; snap({ kind: "solve", j: i, found: n - i }); }
-    const at = p => { const f = p * (F.length - 1), k = Math.min(F.length - 1, Math.floor(f + 1e-9)); return { a: F[k], b: F[Math.min(F.length - 1, k + 1)], u: f - k }; };
+    const at = p => { p = clamp(p); const f = p * (F.length - 1), k = Math.min(F.length - 1, Math.floor(f + 1e-9)); return { a: F[k], b: F[Math.min(F.length - 1, k + 1)], u: f - k }; };
     const now = p => { const { a, b, u } = at(p); return u > .5 ? b : a; };
     const strength = v => v === 0 ? 0 : clamp(.5 + Math.log10(Math.abs(v) + 1) * .14, .5, 1);
     function draw(c, w, H, p) {
@@ -186,7 +186,7 @@
     let N = newton(250), guess = 250;
     const set = g => { guess = g; N = newton(g); };
     const glow = T => { const t = clamp((T - 290) / 700), u = clamp((T - 900) / 1300); return `rgb(${mix(58, 255, Math.pow(t, .7)) | 0},${mix(52, 120, t) + u * 110 | 0},${mix(50, 40, t) + u * 110 | 0})`; };
-    const at = p => { const f = p * (N.length - 1), k = Math.min(N.length - 2, Math.floor(f)), u = ease(f - k); return { f, k: Math.round(f), th: mix(N[k].th, N[k + 1].th, u), tc: mix(N[k].tc, N[k + 1].tc, u) }; };
+    const at = p => { p = clamp(p); const f = p * (N.length - 1), k = Math.min(N.length - 2, Math.floor(f)), u = ease(f - k); return { f, k: Math.round(f), th: mix(N[k].th, N[k + 1].th, u), tc: mix(N[k].tc, N[k + 1].tc, u) }; };
     function draw(c, w, H, p) {
       const q = at(p), ph = H * .26, px = w < 560 ? 20 : w * .14, pw = w - px * 2, t = performance.now() / 1000;
       const bar = (y, T, name) => { c.save(); c.shadowColor = glow(T); c.shadowBlur = clamp((T - 380) / 500) * 46; c.fillStyle = glow(T); c.fillRect(px, y, pw, ph * .24); c.restore(); text(c, name, px + 14, y + ph * .12, 15, T > 620 ? "#160d04" : "#fff", "left", 700); text(c, num(T) + " K", px + pw - 14, y + ph * .12, 17, T > 620 ? "#160d04" : "#fff", "right", 700); };
@@ -225,7 +225,7 @@
       const s = V.say(p); if (s !== said) { said = s; say.textContent = s; } if (extra) extra.innerHTML = V.extra(p);
       if (!isGuess) slider.value = Math.round(p * 1000); go.textContent = playing ? "Pause" : p >= 1 ? "Play again" : "Play";
     };
-    const frame = now => { raf = 0; const dt = Math.min(.05, (now - last) / 1000); last = now; if (playing) { p = Math.min(1, p + dt / V.secs); if (p >= 1) playing = false; } show(); if (inView && (playing || (V.live && !calm()))) raf = requestAnimationFrame(frame); };
+    const frame = now => { raf = 0; const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now; if (playing) { p = Math.min(1, p + dt / V.secs); if (p >= 1) playing = false; } show(); if (inView && (playing || (V.live && !calm()))) raf = requestAnimationFrame(frame); };
     const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
     const play = () => { if (p >= 1) p = 0; playing = true; wake(); };
     go.addEventListener("click", () => { met = true; if (playing) { playing = false; show(); } else play(); });
@@ -247,7 +247,7 @@
       const [a, b, c] = OUT[n]; cmd.innerHTML = p >= 1 ? `${a} = <b>${b}</b> <i>${c}</i>` : `&gt;&gt; <span>running…</span>`;
     };
     const pick = i => { tabs.forEach((x, j) => { x.setAttribute("aria-pressed", j === i); x.style.setProperty("--p", "0%"); }); k = i; t = calm() ? 99 : 0; more.href = tabs[i].dataset.to; draw(); };
-    const frame = now => { raf = 0; const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt; draw(); if (t > SECS[names[k]] + HOLD) { if (stay) return; pick((k + 1) % names.length); } if (inView) raf = requestAnimationFrame(frame); };
+    const frame = now => { raf = 0; const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now; t += dt; draw(); if (t > SECS[names[k]] + HOLD) { if (stay) return; pick((k + 1) % names.length); } if (inView) raf = requestAnimationFrame(frame); };
     const wake = () => { if (!raf && inView && !calm()) { last = performance.now(); raf = requestAnimationFrame(frame); } };
     tabs.forEach((b, i) => b.addEventListener("click", () => { stay = true; pick(i); wake(); }));
     seen($(".ml-fig", hero), v => { inView = v; if (v) wake(); else { cancelAnimationFrame(raf); raf = 0; } }, .15);

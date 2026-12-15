@@ -200,7 +200,7 @@
       if (!drag) { S.yaw += S.spin * dt; S.spin *= Math.exp(-3 * dt); if (Math.abs(S.spin) > .01) busy = true; if (!calm()) { S.yaw += Math.cos(performance.now() / 2600) * .0016 * dt * 60; busy = true; } }
       labels(); return busy;
     }
-    function frame(now) { raf = 0; const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; const busy = step(dt); draw(); if (inView && (busy || drag)) raf = requestAnimationFrame(frame); }
+    function frame(now) { raf = 0; const dt = Math.min(.05, Math.max(0, (now - last) / 1000 || 0)); last = now; const busy = step(dt); draw(); if (inView && (busy || drag)) raf = requestAnimationFrame(frame); }
     const wake = () => { if (!raf && inView) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 
     slider.addEventListener("input", () => { hush(); S.goal = null; S.t = slider.value / 1000; if (S.t < .98) letGo(); wake(); });

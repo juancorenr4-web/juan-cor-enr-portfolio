@@ -14,6 +14,9 @@
   <link rel="stylesheet" href="../assets/site.css">
   <link rel="stylesheet" href="../assets/theme.css">
   <link rel="stylesheet" href="../assets/tech.css">
+  <link rel="stylesheet" href="../assets/claw-page.css">
+  <link rel="stylesheet" href="../assets/matlab-page.css">
+  <link rel="stylesheet" href="../assets/lab-pages.css">
   <script src="../assets/theme.js"></script>
   <link rel="stylesheet" href="../assets/motion.css">
 </head>
@@ -45,130 +48,56 @@
     </div>
   </nav>
 
-  <header class="band">
-    <div class="wrap">
-      <p class="crumbs"><a href="../index.html#projects">Projects</a> / Carburizing study</p>
-      <div class="detail-hero">
-        <p class="eyebrow">Materials Science Lab · ENGR 224L · Nov 2025</p>
-        <h1>Carburizing response of steel at 1500&nbsp;°F</h1>
-        <p class="lede">
-          Carburizing diffuses carbon into a steel’s surface to make a hard, wear-resistant case over a tough core.
-          I heat-treated two specimens for 2 and 6 hours, prepared them metallographically, and mapped hardness from
-          the edge inward with Vickers microhardness testing.
-        </p>
-        <ul class="facts">
-          <li>Type<b>Individual lab report</b></li>
-          <li>Standard<b>ASTM E384</b></li>
-          <li>Test<b>Vickers HV 0.5</b></li>
-          <li>Treatment<b>1500&nbsp;°F · 2&nbsp;h &amp; 6&nbsp;h</b></li>
-        </ul>
-        <div class="doc-actions"><a class="btn ghost" href="../assets/docs/carburizing-report.pdf" target="_blank" rel="noopener">Read the full report <small>PDF · 0.5 MB</small></a></div>
-      </div>
+  <header class="lh ch-hero">
+    <div class="ch-stage">
+    <div class="ch-view" style="view-transition-name: media-carb">
+      <div class="ch-word" aria-hidden="true"><span>1500°F</span></div>
+      <img class="ch-still" src="../assets/img/carb-mounted.jpg" alt="The two steel specimens set in epoxy" width="819" height="307">
+      <canvas role="img" aria-label="Two steel cylinders glowing orange in a furnace. They turn grey when quenched."></canvas>
+      <canvas class="ch-bits" aria-hidden="true"></canvas>
+      <p class="crumbs lh-crumb"><a href="../index.html#projects">Projects</a> / Carburizing study</p>
+      <div class="ch-temp"><b>75 °F</b><span></span><div><button type="button" data-ch="heat">Heat it</button><button type="button" data-ch="quench">Quench in oil</button></div></div>
     </div>
+    <div class="lh-copy ch-copy">
+      <h1><span>Carburizing</span> <span>steel</span></h1>
+      <p>Bake steel in carbon and its skin should turn hard. I gave one piece 2 hours and one 6, then measured what happened.</p>
+    </div>
+    </div>
+    <div class="lh-strip"><span>Class<b>Materials Science Lab, ENGR 224L</b></span><span>When<b>November 2025</b></span><span>Type<b>Individual lab report</b></span><span>Standard<b>ASTM E384</b></span><a href="../assets/docs/carburizing-report.pdf" target="_blank" rel="noopener">Read the report</a></div>
   </header>
 
-  <main id="main">
+  <nav class="cm-sub" aria-label="On this page">
+    <div class="wrap"><a href="#goal">The result</a><a href="#marks">Test the steel</a><a href="#procedure">How I did it</a><a href="#conclusion">What went wrong</a><a href="#files">Files</a></div>
+  </nav>
+
+  <main id="main" class="cm">
     <div class="wrap">
-      <div class="stats reveal" aria-label="Key results">
-        <div class="stat"><b data-count="31.3" data-suffix=" HRC">31.3 HRC</b><span>Center hardness after 2 hours</span></div>
-        <div class="stat"><b data-count="60.0" data-suffix=" HRC">60.0 HRC</b><span>Center hardness after 6 hours</span></div>
-        <div class="stat"><b>≤ 2.6 HV</b><span>Standard deviation of repeat indents</span></div>
-        <div class="stat"><b>5 / 5</b><span>ASTM E384 checks compliant</span></div>
-      </div>
+      <section id="goal" class="cm-sec first">
+        <p class="cm-say">Six hours made the steel about twice as hard. <b>But neither piece got the hard skin I was after.</b></p>
+        <div class="ch-vs" style="margin-top:34px">
+          <div><b>31.3</b>HRC at the center after <strong>2 hours</strong><br><small>Three readings: 312, 315 and 311 HV</small></div>
+          <div><b>60.0</b>HRC at the center after <strong>6 hours</strong><br><small>Three readings: 628, 624 and 623 HV</small></div>
+        </div>
+      </section>
 
-      <div class="prose">
-        <aside>
-          <ul class="toc">
-            <li><a href="#goal">Goal</a></li>
-            <li><a href="#procedure">Procedure</a></li>
-            <li><a href="#results">Results</a></li>
-            <li><a href="#conclusion">Conclusion</a></li>
-            <li><a href="#files">Project files</a></li>
-          </ul>
-        </aside>
-
-        <article>
-          <section id="goal" class="reveal">
-            <h2><span class="n">01</span>Goal</h2>
-            <p>
-              Find out how carburizing time affects surface hardness and case depth in two steel specimens of unknown
-              composition, both treated at 1500&nbsp;°F (816&nbsp;°C): one for 2 hours and one for 6 hours.
-            </p>
-          </section>
-
-          <section id="procedure" class="reveal">
-            <h2><span class="n">02</span>Procedure</h2>
-            <div class="data-table-wrap">
-              <table class="data">
-                <thead><tr><th>Step</th><th>What I did</th><th>Key parameters</th></tr></thead>
-                <tbody>
-                  <tr><td>1. Prep</td><td>Cleaned and surface-ground both cylinders to remove oxidation</td><td>Clean, uniform surface</td></tr>
-                  <tr><td>2. Carburize</td><td>Sealed-quench furnace, carbon-rich endothermic atmosphere</td><td>1500&nbsp;°F · 2&nbsp;h and 6&nbsp;h</td></tr>
-                  <tr><td>3. Quench</td><td>Oil quench with agitation right out of the furnace</td><td>Promotes hardened microstructure</td></tr>
-                  <tr><td>4. Metallography</td><td>Sectioned, epoxy-mounted, ground and polished</td><td>180 / 320 / 600 grit SiC → 6&nbsp;µm diamond → 0.05&nbsp;µm alumina → 2% nital etch</td></tr>
-                  <tr><td>5. Hardness</td><td>Vickers traverse from the edge toward the core</td><td>500&nbsp;g load, 15&nbsp;s dwell, 0.005&nbsp;in spacing, 3 indents averaged</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="figure-row mounts">
-              <figure class="fig"><button type="button" data-zoom><img src="../assets/img/carb-mounted.jpg" alt="Two steel specimens set in clear epoxy pucks, 2-hour on the left and 6-hour on the right" loading="lazy"></button><figcaption>Mounted in epoxy: the 2-hour specimen (left) and the 6-hour specimen (right).</figcaption></figure>
-              <figure class="fig"><button type="button" data-zoom><img src="../assets/img/carb-polished.jpg" alt="Top view of the two epoxy mounts showing mirror-polished steel faces" loading="lazy"></button><figcaption>Polished to a mirror finish, ready for indenting.</figcaption></figure>
-            </div>
-            <div class="callout">
-              <p><b>ASTM E384 compliance:</b> test force (HV 0.5), dwell time (15&nbsp;s, within 10–15&nbsp;s), room temperature (≈23&nbsp;°C, within 10–35&nbsp;°C), indent spacing and surface flatness all met the standard, with no unusual conditions observed.</p>
-            </div>
-          </section>
-
-          <section id="results" class="reveal">
-            <h2><span class="n">03</span>Results</h2>
-            <p>
-              The 6-hour specimen came out much harder, about 60 HRC versus 31 HRC at the center. But neither specimen
-              showed the classic carburized profile, where hardness is highest at the surface and drops off smoothly toward the core.
-            </p>
-
-            <h3>Under the microscope</h3>
-            <p>A Vickers test presses a diamond pyramid into the steel and measures the square mark it leaves. The harder the steel, the smaller the mark.</p>
-            <div class="scope-row">
-              <figure class="scope">
-                <div class="scope-view"><img src="../assets/img/carb-indent.jpg" alt="Microscope view of one square Vickers indent in polished steel" width="667" height="613" loading="lazy">
-                  <svg viewBox="0 0 454 419" aria-hidden="true"><g class="mark" style="transform-origin:191px 199px"><path d="M165 185v-12h12M205 173h12v12M217 213v12h-12M177 225h-12v-12"/></g></svg></div>
-                <figcaption>One indent up close. The faint cross is the pyramid’s four faces.</figcaption>
-              </figure>
-              <figure class="scope">
-                <div class="scope-view"><img src="../assets/img/carb-indents.jpg" alt="Microscope view of two Vickers indents spaced apart on the polished surface" width="684" height="588" loading="lazy">
-                  <svg viewBox="0 0 466 400" aria-hidden="true"><g class="mark" style="transform-origin:196px 115px"><path d="M180 105v-8h8M204 97h8v8M212 125v8h-8M188 133h-8v-8"/></g><g class="mark" style="transform-origin:264px 243px;animation-delay:.5s"><path d="M248 233v-8h8M272 225h8v8M280 253v8h-8M256 261h-8v-8"/></g></svg></div>
-                <figcaption>Two indents, spaced so one doesn’t affect the next.</figcaption>
-              </figure>
-              <figure class="scope scope-scale">
-                <svg viewBox="0 0 300 200" role="img" aria-label="Indents drawn to scale: about 54 micrometers across at 313 HV and 39 micrometers across at 625 HV">
-                  <g class="dia"><path d="M85 25.5 139.5 80 85 134.5 30.5 80Z"/><path class="x" d="M85 25.5V134.5M30.5 80H139.5"/></g>
-                  <g class="dia six"><path d="M222 41.5 260.5 80 222 118.5 183.5 80Z"/><path class="x" d="M222 41.5V118.5M183.5 80H260.5"/></g>
-                  <path class="dim" d="M30.5 150H139.5M30.5 144v12M139.5 144v12M183.5 150H260.5M183.5 144v12M260.5 144v12"/>
-                  <text x="85" y="172">54 µm</text><text x="222" y="172">39 µm</text><text class="s" x="85" y="190">2 h, 313 HV</text><text class="s" x="222" y="190">6 h, 625 HV</text>
-                </svg>
-                <figcaption>Drawn to scale: the mark each center reading works out to at 500&nbsp;g.</figcaption>
-              </figure>
-            </div>
-
-            <div class="viz-root">
-              <div class="viz-head">
-                <div>
-                  <h3>Hardness profile from the edge</h3>
-                  <p>Vickers HV 0.5, converted to Rockwell C</p>
-                </div>
-              </div>
-              <ul class="legend">
-                <li><i class="sw-dot" style="background:var(--series-1)"></i>2 hours at 1500&nbsp;°F</li>
-                <li><i class="sw-dot" style="background:var(--series-2)"></i>6 hours at 1500&nbsp;°F</li>
-              </ul>
-              <div class="chart" id="hrc-chart"></div>
-              <div class="viz-foot">
-                <span>A successful case would start high at the edge and fall smoothly toward the core.</span>
-                <span>Source: my lab data</span>
-              </div>
-              <details>
-                <summary>Show data table</summary>
-                <div class="data-table-wrap">
+      <section id="marks" class="cm-sec">
+        <div class="cm-head" id="results"><h2>Small mark, hard steel</h2><p>A Vickers test presses a diamond into polished steel and measures the mark it leaves. These are my readings, with every mark drawn at its real size and distance from the edge.</p></div>
+        <div class="mv mk" data-marks>
+          <canvas role="img" aria-label="Hardness marks drawn to scale on both specimens. The 2-hour marks are larger and read 20 to 34 HRC. The 6-hour marks are smaller and read 61 to 67 HRC."></canvas>
+          <div class="mv-side">
+            <div class="mv-read"></div>
+            <p class="mv-say"></p>
+            <label>Move along the steel<input type="range" min="0" max="10" step="1" value="0"></label>
+            <button type="button" class="mv-go">Run the test</button>
+          </div>
+        </div>
+        <p class="cm-note parts-note">The numbers under the marks are Rockwell C hardness. Each reading is the average of three indents with a 500&nbsp;g load.</p>
+        <div class="lh-scopes" data-gallery>
+          <figure class="indent"><button type="button" data-zoom><img src="../assets/img/carb-indent.jpg" alt="Microscope view of one square Vickers indent in polished steel" width="667" height="613" loading="lazy"></button><figcaption>One real mark through the microscope. The faint cross is the diamond’s four faces.</figcaption></figure>
+          <figure class="indent"><button type="button" data-zoom><img src="../assets/img/carb-indents.jpg" alt="Microscope view of two Vickers indents spaced apart on the polished surface" width="684" height="588" loading="lazy"></button><figcaption>Two marks, spaced so one doesn’t affect the next.</figcaption></figure>
+        </div>
+        <details class="ml-code tbl" style="margin-top:22px"><summary>All the readings <span>Distance, HV and HRC for both specimens</span></summary>
+        <div class="data-table-wrap">
                   <table class="data">
                     <thead><tr><th>Specimen</th><th>Distance from edge (in)</th><th>HV</th><th>HRC</th></tr></thead>
                     <tbody>
@@ -185,52 +114,41 @@
                       <tr><td>6 h</td><td class="num">0.019</td><td class="num">731</td><td class="num">61.4</td></tr>
                     </tbody>
                   </table>
-                </div>
-              </details>
-            </div>
+                </div></details>
+      </section>
 
-            <div class="data-table-wrap">
-              <table class="data">
-                <thead><tr><th>Specimen</th><th>Center readings (HV)</th><th>Mean HV</th><th>Std. dev.</th><th>HRC</th></tr></thead>
-                <tbody>
-                  <tr><td>2 h at 1500&nbsp;°F</td><td class="num">312, 315, 311</td><td class="num">312.7</td><td class="num">1.7</td><td class="num">31.3</td></tr>
-                  <tr><td>6 h at 1500&nbsp;°F</td><td class="num">628, 624, 623</td><td class="num">625.0</td><td class="num">2.6</td><td class="num">60.0</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
+      <section id="procedure" class="cm-sec">
+        <div class="cm-head"><h2>How I did it</h2><p>The steel was an unknown grade. Both pieces went through the same five steps, and only the time in the furnace changed.</p></div>
+        <ol class="lh-steps">
+          <li><i class="s1"></i><div><b>Grind</b><p>Cleaned and surface-ground both cylinders to take off the oxidation.</p></div></li>
+          <li><i class="s2"></i><div><b>Bake</b><p>A sealed-quench furnace with a carbon-rich atmosphere.</p><p>1500&nbsp;°F for 2&nbsp;h and 6&nbsp;h</p></div></li>
+          <li><i class="s3"></i><div><b>Quench</b><p>Straight from the furnace into moving oil, to lock in a hard structure.</p></div></li>
+          <li><img src="../assets/img/carb-polished.jpg" alt="Top view of the two epoxy mounts showing mirror-polished steel faces" width="666" height="481" loading="lazy"><div><b>Polish</b><p>Cut, mounted in epoxy and polished to a mirror, then etched with 2% nital.</p><p>180, 320, 600 grit, then 6&nbsp;µm and 0.05&nbsp;µm</p></div></li>
+          <li><img class="zoomed" src="../assets/img/carb-indent.jpg" alt="Close-up of one Vickers mark" width="667" height="613" loading="lazy"><div><b>Measure</b><p>Vickers marks from the edge inward, three at each spot.</p><p>500&nbsp;g load, 15&nbsp;s, every 0.005&nbsp;in</p></div></li>
+        </ol>
+        <div class="callout"><p><b>It met ASTM E384:</b> the test force, the 15&nbsp;s dwell time, room temperature (about 23&nbsp;°C), indent spacing and surface flatness were all within the standard.</p></div>
+      </section>
 
-          <section id="conclusion" class="reveal">
-            <h2><span class="n">04</span>Conclusion</h2>
-            <p>
-              The data didn’t show strong evidence of carbon diffusion in either specimen. The 2-hour sample barely changed,
-              and the 6-hour sample, while much harder, had no consistent gradient from surface to core. That points to
-              limited or incomplete carbon penetration rather than a well-formed case.
-            </p>
-            <ul>
-              <li><b>Measurement scatter</b> can come from indenter seating, surface curvature, polish quality and small load variations, but that doesn’t explain the missing gradient.</li>
-              <li><b>Likely causes:</b> the unknown steel composition, the furnace atmosphere, or exposure times too short to build a defined case.</li>
-              <li><b>Next step:</b> repeat the test with steels of known composition and verified furnace parameters.</li>
-            </ul>
-            <div class="callout">
-              <p><b>Why it’s here:</b> not every test confirms the hypothesis. This project shows careful procedure, standards compliance, and reporting what the data actually says.</p>
-            </div>
-          </section>
+      <section id="conclusion" class="cm-sec">
+        <div class="cm-head"><h2>The hard skin never formed</h2><p>A good case is hardest at the surface and fades smoothly toward the center. The 2-hour piece barely changed. The 6-hour piece got much harder, but with no steady fade. So the carbon didn’t soak in the way it should.</p></div>
+        <ul class="lh-how" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+          <li><b>Not just scatter</b>Seating, surface curvature, polish and small load changes can move a reading. They don’t explain a missing pattern.</li>
+          <li><b>Likely causes</b>The unknown steel, the furnace atmosphere, or too little time to build a proper case.</li>
+          <li><b>What I’d do next</b>Repeat it with steels of known composition and check the furnace settings first.</li>
+        </ul>
+        <p class="sy-eq" style="margin:clamp(40px,4vw,80px) 0 0;font:700 clamp(24px,2.6vw,50px)/1.2 var(--disp);text-wrap:balance">Not every test proves the idea. I reported what the data actually said.</p>
+      </section>
 
-          <section id="files" class="reveal">
-            <h2><span class="n">05</span>Project files</h2>
-            <p>My individual report, as I turned it in.</p>
-            <ul class="files">
+      <section id="files" class="cm-sec reveal">
+        <div class="cm-head"><h2>Project files</h2><p>My individual report, as I turned it in.</p></div>
+        <div class="prose cm-files"><ul class="files">
                 <li><a href="../assets/docs/carburizing-report.pdf" target="_blank" rel="noopener" data-preview><div class="file-cover"><img src="../assets/img/cover-carburizing-report.jpg" alt="" loading="lazy"></div><b>Full lab report</b><span>Procedure, ASTM E384 checks, hardness tables and conclusions</span><small>7 pages · 511 KB</small><i>Preview</i></a></li>
-            </ul>
-
-            <a class="next-project" href="jump-simulation.html">
+            </ul></div>
+        <a class="next-project" href="jump-simulation.html">
               <div><small>Next project</small><b>Engineering problems in MATLAB</b></div>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
-          </section>
-        </article>
-      </div>
+      </section>
     </div>
   </main>
 
@@ -244,21 +162,7 @@
   <script src="../assets/site.js"></script>
   <script src="../assets/tech.js" defer></script>
   <script src="../assets/motion.js"></script>
-  <script>
-    const h2 = [[0.005,33.7,333],[0.010,20.4,240],[0.015,26.3,274],[0.020,27.3,281],[0.025,31.1,311],[0.030,30.5,304],[0.035,33.1,328]];
-    const h6 = [[0.004,64.3,811],[0.009,66.8,894],[0.014,65.6,851],[0.019,61.4,731]];
-    const pts = arr => arr.map(([d, hrc, hv]) => ({ x: d, y: hrc, extra: `${d.toFixed(3)} in · ${hv} HV` }));
-    lineChart(document.getElementById("hrc-chart"), {
-      aria: "Hardness versus distance from edge. The 6-hour specimen stays around 61 to 67 HRC; the 2-hour specimen scatters between 20 and 34 HRC.",
-      x: { label: "Distance from edge (in)", min: 0, max: 0.04, ticks: [0, 0.01, 0.02, 0.03, 0.04], fmt: v => v.toFixed(2) },
-      y: { label: "Hardness (HRC)", min: 0, max: 75, ticks: [0, 15, 30, 45, 60, 75], tipFmt: v => v.toFixed(1) + " HRC" },
-      directLabels: true,
-      tooltipTitle: x => `${x.toFixed(3)} IN FROM EDGE`,
-      series: [
-        { id: "h6", name: "6 hours", color: "var(--series-2)", kind: "both", points: pts(h6), label: "6 h" },
-        { id: "h2", name: "2 hours", color: "var(--series-1)", kind: "both", points: pts(h2), label: "2 h" }
-      ]
-    });
-  </script>
+  <script src="../assets/claw-page.js" defer></script>
+  <script src="../assets/carb-page.js" defer></script>
 </body>
 </html>

@@ -121,7 +121,7 @@
       }
     }
     function tick(now) {
-      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
       if (auto && t === target && now > hold) target = 1 - target;
       if (t !== target) { const s = reduce ? 1 : dt / 2.8; t = target > t ? Math.min(1, t + s) : Math.max(0, t - s); }
       if (t === target && settled !== t) { settled = t; hold = now + 4400; setLabel(t); root.classList.remove("morphing"); } else if (t !== target && settled !== null) { settled = null; root.classList.add("morphing"); }

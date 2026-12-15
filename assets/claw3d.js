@@ -498,7 +498,7 @@
     }
     const sync = () => { bar.value = Math.round(e * 100); bar.style.setProperty("--p", e * 100 + "%"); const s = goal > .5 ? "Put it together" : "Take it apart"; if (act.textContent !== s) act.textContent = s; };
     function tick(now) {
-      raf = requestAnimationFrame(tick); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; t += dt;
+      raf = requestAnimationFrame(tick); const dt = Math.min(.05, Math.max(0, (now - last) / 1000 || 0)); last = now; t += dt;
       const step = dt / 2.1; e = Math.abs(goal - e) <= step ? goal : e + Math.sign(goal - e) * step; pose(dt); view(dt); draw(); labels(); sync();
     }
     const once = () => { if (still) { e = goal; pose(1); view(0); draw(); labels(); sync(); } };
@@ -588,7 +588,7 @@
   { let a = 0, n = 0; const f = t => { if (n++) a = Math.max(a, 0) + (t - f.l); f.l = t; if (n < 14) requestAnimationFrame(f); else { base = clamp(a / 13 / 1000, .008, .04); slow = base; } }; requestAnimationFrame(f); }
   const pips = $(".claw-air i");
   function frame(now) {
-    raf = requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+    raf = requestAnimationFrame(frame); const dt = Math.min(.05, Math.max(0, (now - last) / 1000 || 0)); last = now;
     // keyboard cranks, about one turn a second
     const rate = 1.6 * dt; let da = ((hold.has("d") ? 1 : 0) - (hold.has("a") ? 1 : 0)) * rate, db = ((hold.has("arrowright") ? 1 : 0) - (hold.has("arrowleft") ? 1 : 0)) * rate; if (link) { if (da && !db) db = da * link; else if (db && !da) da = db * link; } if (da || db) turn(da, db); if (hold.has("arrowdown")) S.winch = 1; else if (hold.has("arrowup")) S.winch = -1;
     if (driving) { const d = driving, ea = d.A - S.A, eb = d.B - S.B, m = Math.max(Math.abs(ea), Math.abs(eb)); d.v = Math.min((d.v || 0) + 6 * dt, 2.3, Math.max(.25, m * 2.4)); if (d.job.stop || m < .012) d.done(); else { const k = Math.min(1, d.v * dt / m); if (!turn(ea * k, eb * k)) d.done(); } }
