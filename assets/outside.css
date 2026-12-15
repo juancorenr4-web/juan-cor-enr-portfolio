@@ -229,3 +229,27 @@ main .ox-end .btn { border-radius: 999px; }
 }
 main .statement { margin-top: 26px; margin-bottom: 0; }
 .ox-dash a.d-f1 { justify-content: start; }
+
+/* opening: the car fills the screen, the live numbers sit under it */
+.oh { padding-bottom: 0; } .oh-view { position: relative; height: calc(100svh - var(--navh, 68px) - 42px - 150px); min-height: 440px; overflow: hidden; background: #070707; }
+.oh-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 58% 50%; filter: saturate(1.05) contrast(1.05); transform: scale(1.06); }
+.oh-view::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #070707f2 0%, #070707b3 34%, #07070733 62%, transparent 80%), linear-gradient(transparent 55%, #070707 100%), linear-gradient(#070707b0, transparent 22%); pointer-events: none; }
+.oh-air { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; } .oh .lh-copy { bottom: 30px; } .oh .lh-copy p:last-child { max-width: 27em; }
+.oh .ox-kicker { margin: 0 0 14px; } .oh h1 span:last-child { color: #dfb45d; }
+.oh-credit { position: absolute; right: var(--side); bottom: 14px; z-index: 5; max-width: 34em; margin: 0; color: #a59c89; font-size: 13px; text-align: right; text-shadow: 0 1px 6px #000; } .oh-credit b { color: #e3dccd; } .oh-credit a { color: inherit; }
+.oh-dash { position: relative; z-index: 2; padding-top: 4px; } .oh-dash .ox-dash { margin: 0 0 30px; } .oh-dash .ox-dash a { min-height: 112px; }
+@media (prefers-reduced-motion: no-preference) { .oh-photo { animation: oh-pan 24s ease-in-out infinite alternate; } }
+@keyframes oh-pan { from { transform: scale(1.06) translateX(1.5%); } to { transform: scale(1.12) translateX(-2%); } }
+@media (max-width: 860px) { .oh-view { height: 64vw; min-height: 260px; } .oh-view::after { background: linear-gradient(transparent 40%, #070707 100%); } .oh .lh-copy { padding-top: 6px; } .oh-credit { position: static; padding: 0 20px 14px; text-align: left; } }
+
+/* F1 without the photo: the live numbers are the picture */
+#f1 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; } #f1 .ox-text { display: block; } #f1 .live-card { margin-top: 26px; } #f1 .f1-stats b { font: 700 clamp(30px, 3vw, 56px)/1 var(--display, var(--sans)); }
+
+/* headings match the newer project pages */
+.ox-num { display: none; } .ox-text h2 { font: 700 clamp(36px, 4.4vw, 84px)/.98 var(--display, var(--sans)); letter-spacing: -.01em; text-transform: none; }
+
+/* the putting green */
+.putt { margin-top: 22px; padding: 14px 16px 12px; border-radius: 14px; background: linear-gradient(#1f3b23, #15291a); color: #fff; box-shadow: inset 0 0 0 1px #ffffff1a; }
+.putt canvas { display: block; width: 100%; height: clamp(300px, 26vw, 460px); cursor: crosshair; touch-action: none; border-radius: 10px; } .putt canvas:focus-visible { outline: 3px solid #dfb45d; outline-offset: 3px; }
+.putt-msg { min-height: 1.5em; margin: 8px 0 0; color: #d6e8d4; font-size: 15.5px; } .putt.in .putt-msg { color: #f0cf89; font-weight: 700; }
+.oh .oh-air { z-index: 0; opacity: .45; } .oh-view::after { z-index: 1; }

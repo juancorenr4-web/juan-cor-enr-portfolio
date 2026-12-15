@@ -23,6 +23,7 @@
   <script src="assets/theme.js"></script>
   <link rel="stylesheet" href="assets/motion.css">
   <link rel="stylesheet" href="assets/outside.css">
+  <link rel="stylesheet" href="assets/lab-pages.css">
 </head>
 
 <body>
@@ -52,21 +53,24 @@
     </div>
   </nav>
 
-  <header class="band">
-    <div class="wrap">
-      <p class="crumbs"><a href="index.html">Home</a> / <a href="index.html#about">About</a> / Outside engineering</p>
-      <div class="detail-hero ox-hero">
+  <header class="lh oh">
+    <div class="oh-view">
+      <img class="oh-photo" src="assets/img/redbull-rb19.webp" alt="Max Verstappen’s number 1 Red Bull RB19 at speed, side view, at the 2023 Austrian Grand Prix" width="1500" height="478" fetchpriority="high">
+      <svg class="f1-air oh-air" viewBox="0 0 1500 478" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150C300 140 560 60 900 50s420 20 600 10M0 96C300 86 560 10 900 4s420 18 600 8M0 470c400-10 900-12 1500-6"/></svg>
+      <p class="crumbs lh-crumb"><a href="index.html">Home</a> / <a href="index.html#about">About</a> / Outside engineering</p>
+      <div class="lh-copy">
         <p class="ox-kicker"><i aria-hidden="true"></i>Live right now · 4 feeds</p>
-        <h1>Outside <em>engineering</em></h1>
-        <p class="lede">When I’m not at the hospital or in class, I’m probably watching a race, playing fútbol, out on a golf course, or somewhere outside around Grand Junction.</p>
+        <h1><span>Outside</span> <span>engineering</span></h1>
+        <p>When I’m not at the hospital or in class, I’m probably watching a race, playing fútbol, out on a golf course, or somewhere outside around Grand Junction.</p>
       </div>
-      <div class="ox-dash" aria-label="Live right now">
-        <a href="#f1" data-dash="f1" class="d-f1"><img src="assets/img/redbull-rb19.webp" alt="" loading="lazy"><span class="d-k">Formula 1</span><b>…</b><small>Verstappen this season</small><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M6 44h20M14 44l58-18h16l10 10h16v10H6z"/><circle cx="28" cy="46" r="8"/><circle cx="96" cy="46" r="8"/></svg></a>
+      <p class="oh-credit"><b>Verstappen’s RB19</b>, 2023 Austrian Grand Prix. Photo: <a href="https://commons.wikimedia.org/wiki/File:FIA_F1_Austria_2023_Nr._1_(2)_(cropped).jpg" target="_blank" rel="noopener">Lukas Raich</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</p>
+    </div>
+    <div class="wrap oh-dash"><div class="ox-dash" aria-label="Live right now">
+        <a href="#f1" data-dash="f1" class="d-f1"><span class="d-k">Formula 1</span><b>…</b><small>Verstappen this season</small><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M6 44h20M14 44l58-18h16l10 10h16v10H6z"/><circle cx="28" cy="46" r="8"/><circle cx="96" cy="46" r="8"/></svg></a>
         <a href="#futbol" data-dash="futbol"><span class="d-k">Barça</span><b>…</b><small>Latest result</small><svg viewBox="0 0 120 60" aria-hidden="true"><circle cx="60" cy="30" r="22"/><path d="m60 20 9.5 7-3.6 11.2H54.1L50.5 27z"/></svg></a>
         <a href="#golf" data-dash="golf"><span class="d-k">Golf</span><b>…</b><small>Leader on tour this week</small><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M84 52V8l20 7-20 7"/><path d="M10 52c30-6 60-6 100 0"/><circle cx="34" cy="46" r="5"/></svg></a>
         <a href="#outdoors" data-dash="outdoors"><span class="d-k">Grand Mesa</span><b>…</b><small>Weather right now</small><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M8 54 44 14l20 22 14-14 34 32z"/></svg></a>
-      </div>
-    </div>
+      </div></div>
   </header>
 
   <nav class="ox-sub" aria-label="Sections on this page">
@@ -91,13 +95,6 @@
       </section>
 
       <section class="ox reveal" id="f1" aria-labelledby="f1-title">
-        <figure class="ox-art f1-photo">
-          <div class="f1-shot">
-            <img src="assets/img/redbull-rb19.webp" alt="Max Verstappen's number 1 Red Bull RB19 at speed, side view, at the 2023 Austrian Grand Prix" width="1500" height="478" loading="lazy">
-            <svg class="f1-air" viewBox="0 0 1500 478" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150C300 140 560 60 900 50s420 20 600 10M0 96C300 86 560 10 900 4s420 18 600 8M0 470c400-10 900-12 1500-6"/></svg>
-          </div>
-          <figcaption><b>Verstappen’s RB19</b> at the 2023 Austrian Grand Prix<span>Photo: <a href="https://commons.wikimedia.org/wiki/File:FIA_F1_Austria_2023_Nr._1_(2)_(cropped).jpg" target="_blank" rel="noopener">Lukas Raich</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</span></figcaption>
-        </figure>
         <div class="ox-text">
           <p class="ox-num">01</p>
           <h2 id="f1-title">Formula 1</h2>
@@ -164,6 +161,11 @@
           <h2 id="golf-title">Golf</h2>
           <p>I play regularly in my free time, and I love the game. The leaderboard here shows whoever is leading on tour this week, updated live.</p>
           <a class="ox-link" href="mailto:juancorenr4@gmail.com?subject=Ask%20me%20about%3A%20golf">Ask me about golf</a>
+          <div class="putt" data-putt>
+            <p class="pk-head">Sink a putt<span><b data-putt-strokes>0</b> putts · made <b data-putt-made>0</b></span></p>
+            <canvas tabindex="0" role="img" aria-label="Putting green. Drag back from the ball and let go to putt, or use the arrow keys to aim and space to putt."></canvas>
+            <p class="putt-msg" aria-live="polite">Drag back from the ball and let go. The green slopes to the right.</p>
+          </div>
         </div>
       </section>
 
@@ -215,5 +217,6 @@
   <script src="assets/tech.js" defer></script>
   <script src="assets/motion.js"></script>
 <script src="assets/outside.js"></script>
+  <script src="assets/putt.js" defer></script>
 </body>
 </html>
