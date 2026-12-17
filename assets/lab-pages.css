@@ -49,3 +49,6 @@
 @media (min-width: 861px) { .ch-view canvas { left: 7%; } }
 @media (max-width: 860px) { .ch-word span { font-size: 30vw; } }
 @media (max-width: 860px) { .mh .view-tabs { top: calc(clamp(380px, 112vw, 560px) - 58px); left: 20px; right: auto; } .mh .view-tabs button, .mh .viz-controls button { padding: 0 11px; font-size: 14.5px; } }
+
+/* the year belongs to the airflow view only */
+.mh:has([data-view="flow"][hidden]) .mh-year { display: none; }

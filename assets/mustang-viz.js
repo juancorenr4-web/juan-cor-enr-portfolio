@@ -70,7 +70,8 @@
 
     function resize() {
       const r = root.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      // the points are single pixels, so a huge canvas makes them faint and slow: draw at most ~1500 px wide and let the browser scale it up
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5, 1500 / Math.max(1, r.width));
       W = Math.max(200, Math.round(r.width * dpr));
       H = Math.max(120, Math.round(r.height * dpr));
       canvas.width = W; canvas.height = H;
@@ -136,8 +137,8 @@
       const th = yaw + sway + yawDrag;
       const ct = Math.cos(th), st = Math.sin(th);
       const ph = 0.14, cp = Math.cos(ph), sp = Math.sin(ph);
-      const fit = Math.min(W / 0.215, H / 0.105);
-      const camD = 0.42, cx0 = W / 2, cy0 = H * 0.6;
+      const fit = Math.min(W / 0.215, H / 0.105) * 0.8;          // leaves room for the page title on the left
+      const camD = 0.42, cx0 = W * (W / H > 1.4 ? 0.57 : 0.5), cy0 = H * 0.52;
 
       acc.fill(0);
       const gm = ease(morph);
