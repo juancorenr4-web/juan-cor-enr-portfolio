@@ -253,3 +253,12 @@ main .statement { margin-top: 26px; margin-bottom: 0; }
 .putt canvas { display: block; width: 100%; height: clamp(300px, 26vw, 460px); cursor: crosshair; touch-action: none; border-radius: 10px; } .putt canvas:focus-visible { outline: 3px solid #dfb45d; outline-offset: 3px; }
 .putt-msg { min-height: 1.5em; margin: 8px 0 0; color: #d6e8d4; font-size: 15.5px; } .putt.in .putt-msg { color: #f0cf89; font-weight: 700; }
 .oh .oh-air { z-index: 0; opacity: .45; } .oh-view::after { z-index: 1; }
+
+/* the F1 photo moved up to the opening, so its tile now matches the other three */
+.oh-dash .ox-dash a.d-f1 { grid-row: auto; grid-column: auto; min-height: 112px; justify-content: start; align-content: start; }
+.oh-dash .ox-dash a.d-f1::after { display: none; }
+.oh-dash .ox-dash a.d-f1 b { font-size: 40px; background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #fff; }
+.oh-dash .ox-dash a.d-f1 svg { display: block; }
+.oh-dash .ox-dash { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto; } .oh-dash .ox-dash a:nth-child(4) { grid-column: auto; }
+@media (max-width: 900px) { .oh-dash .ox-dash { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .oh-dash .ox-dash a.d-f1 b { font-size: 32px; } }
