@@ -634,6 +634,7 @@ document.querySelectorAll("[data-picker]").forEach(root => {
 (() => {
   const stops = [["internship", "Internship"], ["projects", "Projects"], ["skills", "Skills"], ["experience", "Experience"], ["shpe", "SHPE"], ["about", "About"], ["contact", "Contact"]].map(([id, t]) => ({ el: document.getElementById(id), id, t }));
   if (stops.some(s => !s.el)) return;
+  stops.sort((a, b) => a.el.compareDocumentPosition(b.el) & 4 ? -1 : 1);
   const nav = document.createElement("nav"), n = stops.length - 1;
   nav.className = "caliper"; nav.setAttribute("aria-label", "Sections on this page");
   nav.innerHTML = `<div class="caliper-beam"></div>${stops.map((s, i) => `<a href="#${s.id}" style="top:${i / n * 100}%"><span>${s.t}</span></a>`).join("")}<div class="caliper-jaw" aria-hidden="true"></div>`;
@@ -739,31 +740,29 @@ document.querySelectorAll("[data-board]").forEach(root => {
   root.classList.add("ready"); root.prepend(bar, say); pick("");
 });
 
-/* ---------- Projects: search, focus filters and sorting on the home page ---------- */
+/* ---------- Projects: focus filters and sorting on the home page ---------- */
 (() => {
   const grid = document.querySelector("#projects .projects"); if (!grid) return;
   const cards = [...grid.querySelectorAll(".project-card[data-focus]")], start = cards.slice();
   const FOCUS = [["", "All"], ["design", "Design & CAD"], ["build", "Building"], ["test", "Testing"], ["analysis", "Analysis & code"], ["medical", "Medical devices"]];
   const bar = document.createElement("div"); bar.className = "proj-tools reveal in";
-  bar.innerHTML = `<label class="proj-search"><span class="sr-only">Search projects</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input type="search" placeholder="Search: SolidWorks, MATLAB, wind tunnel…" autocomplete="off"></label>
-    <div class="proj-focus" role="group" aria-label="Focus">${FOCUS.map(([v, t]) => `<button type="button" data-f="${v}" aria-pressed="${!v}">${t}<i>${v ? cards.filter(c => c.dataset.focus.split(" ").includes(v)).length : cards.length}</i></button>`).join("")}</div>
+  bar.innerHTML = `<div class="proj-focus" role="group" aria-label="Focus">${FOCUS.map(([v, t]) => `<button type="button" data-f="${v}" aria-pressed="${!v}">${t}<i>${v ? cards.filter(c => c.dataset.focus.split(" ").includes(v)).length : cards.length}</i></button>`).join("")}</div>
     <label class="proj-sort"><span>Order</span><select><option value="pick">Recommended</option><option value="new">Newest first</option><option value="old">Oldest first</option></select></label>
     <p class="proj-count" role="status"></p>`;
   const empty = document.createElement("p"); empty.className = "proj-empty"; empty.hidden = true; empty.innerHTML = 'No project matches that. <button type="button">Show all projects</button>';
   grid.before(bar); grid.after(empty);
-  const q = bar.querySelector("input"), sel = bar.querySelector("select"), count = bar.querySelector(".proj-count"); let focus = "";
-  const text = c => (c.textContent + " " + c.dataset.words + " " + c.dataset.focus).toLowerCase();
+  const sel = bar.querySelector("select"), count = bar.querySelector(".proj-count"); let focus = "";
   function run() {
-    const words = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean), order = sel.value;
+    const order = sel.value;
     const list = order === "pick" ? start : start.slice().sort((a, b) => order === "new" ? b.dataset.date.localeCompare(a.dataset.date) : a.dataset.date.localeCompare(b.dataset.date));
     let n = 0;
-    list.forEach(c => { const ok = (!focus || c.dataset.focus.split(" ").includes(focus)) && words.every(w => text(c).includes(w)); c.hidden = !ok; n += ok; grid.append(c); if (ok) c.classList.add("in"); });
-    grid.classList.toggle("sorted", order !== "pick" || !!focus || words.length > 0);
+    list.forEach(c => { const ok = (!focus || c.dataset.focus.split(" ").includes(focus)); c.hidden = !ok; n += ok; grid.append(c); if (ok) c.classList.add("in"); });
+    grid.classList.toggle("sorted", order !== "pick" || !!focus);
     count.textContent = n === cards.length ? `${n} projects` : `${n} of ${cards.length} projects`; empty.hidden = n > 0;
   }
-  q.addEventListener("input", run); sel.addEventListener("change", run);
+  sel.addEventListener("change", run);
   bar.querySelectorAll("[data-f]").forEach(b => b.addEventListener("click", () => { focus = b.dataset.f; bar.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); run(); }));
-  empty.querySelector("button").addEventListener("click", () => { q.value = ""; focus = ""; sel.value = "pick"; bar.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", String(!x.dataset.f))); run(); q.focus(); });
+  empty.querySelector("button").addEventListener("click", () => { focus = ""; sel.value = "pick"; bar.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", String(!x.dataset.f))); run(); });
   run();
 })();
 
@@ -904,7 +903,7 @@ document.querySelectorAll("[data-countdown]").forEach(el => {
 (() => {
   const root = document.querySelector("[data-lineup]"); if (!root) return;
   const track = root.querySelector(".lu-track"), cars = [...track.children], nav = root.querySelector(".lu-nav"), pin = root.querySelector(".lu-pin");
-  const names = cars.map(c => c.querySelector(".lu-big"));
+  const names = cars.map(c => c.querySelector(".lu-big")), pics = cars.map(c => c.querySelector(".lu-pic")), caps = cars.map(c => c.querySelector(".lu-cap"));
   const still = matchMedia("(prefers-reduced-motion: reduce)"), roomy = matchMedia("(min-width: 901px) and (min-height: 640px)");
   const btns = cars.map((c, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = c.dataset.name; b.addEventListener("click", () => go(i)); nav.append(b); return b; });
   let raf = 0, on = -1;
@@ -918,6 +917,7 @@ document.querySelectorAll("[data-countdown]").forEach(el => {
     const p = Math.min(1, Math.max(0, (navH() - root.getBoundingClientRect().top) / Math.max(1, travel()))) * (cars.length - 1);
     const k = Math.floor(p), f = p - k, e = Math.min(1, Math.max(0, (f - .25) / .5)), x = k + e * e * (3 - 2 * e), w = cars[0].offsetWidth;
     track.style.transform = `translate3d(${-x * w}px,0,0)`;
+    pics.forEach((p, i) => { const d = Math.min(1, Math.abs(x - i)); p.style.transform = `scale(${(1 - .16 * d).toFixed(4)})`; caps[i].style.opacity = Math.max(0, 1 - d * 2.4).toFixed(3); });   // models shrink back as they leave, and the next one comes forward
     names.forEach((n, i) => { n.style.transform = `translateX(calc(-50% + ${((x - i) * w * .35).toFixed(1)}px))`; n.style.opacity = Math.max(0, 1 - Math.abs(x - i) * 2.2).toFixed(3); });   // the name drifts slower than the model, and fades so two never overlap
     mark(Math.round(x));
   }
@@ -926,7 +926,7 @@ document.querySelectorAll("[data-countdown]").forEach(el => {
     if (swipe()) track.scrollTo({ left: i * track.clientWidth, behavior: still.matches ? "auto" : "smooth" });
     else scrollTo({ top: root.getBoundingClientRect().top + scrollY - navH() + travel() * i / (cars.length - 1), behavior: "smooth" });
   }
-  function mode() { root.classList.toggle("swipe", still.matches || !roomy.matches); track.style.transform = ""; names.forEach(n => { n.style.transform = n.style.opacity = ""; }); track.scrollLeft = 0; draw(); }
+  function mode() { root.classList.toggle("swipe", still.matches || !roomy.matches); pics.forEach((p, i) => { p.style.transform = caps[i].style.opacity = ""; }); track.style.transform = ""; names.forEach(n => { n.style.transform = n.style.opacity = ""; }); track.scrollLeft = 0; draw(); }
   track.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && e.target === track) { e.preventDefault(); go(Math.min(cars.length - 1, Math.max(0, on + d))); } });
   // tabbing to a link brings its model into view
   track.addEventListener("focusin", e => { const i = cars.indexOf(e.target.closest(".lu-car")); if (i >= 0 && i !== on && e.target.matches(":focus-visible")) { pin.scrollLeft = 0; go(i); } });
@@ -955,4 +955,20 @@ if (document.querySelector(".hero-band")) { const top = () => document.documentE
   if (!("IntersectionObserver" in window)) return;
   const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("asleep", !e.isIntersecting)), { rootMargin: "120px 0px" });
   document.querySelectorAll("header.band, main > .wrap > *, .prose article > section, .tl-item, .projects > *, .footer").forEach(el => io.observe(el));
+})();
+
+/* ---------- Opening a project: the picture you clicked grows into that page's opening ---------- */
+(() => {
+  const PAGE = { "claw-machine": "claw", "mustang-aerodynamics": "mustang", "carburizing": "carb", "jump-simulation": "jump", "syringe": "syringe", "trebuchet": "treb" };
+  addEventListener("click", e => {
+    const a = e.target.closest?.("a[href]"); if (!a || a.target || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const key = PAGE[(a.pathname.match(/case-studies\/([\w-]+)\.html$/) || [])[1]]; if (!key) return;
+    const box = a.closest(".lu-car, .np, .win, .tl-card, .project-card, .pick, .med2, .co-terms a") || a;
+    const pic = [...box.querySelectorAll(".lu-pic, .project-media, .tl-media, .pick-pic, img, video")].find(p => { const r = p.getBoundingClientRect(); return r.width > 60 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(p).visibility !== "hidden"; });
+    // one picture per name: anything else on this page gives its name up
+    document.querySelectorAll('[style*="view-transition-name"], [data-vt]').forEach(p => { p.style.viewTransitionName = "none"; });
+    if (pic) { pic.dataset.vt = ""; pic.style.viewTransitionName = "media-" + key; }
+  });
+  // fetch a page when a link is pressed or hovered, so it's ready by the time it opens
+  if (HTMLScriptElement.supports?.("speculationrules")) { const s = document.createElement("script"); s.type = "speculationrules"; s.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: "/*" }, { not: { href_matches: "/assets/*" } }, { not: { href_matches: "/*.pdf" } }] }, eagerness: "moderate" }] }); document.head.append(s); }
 })();

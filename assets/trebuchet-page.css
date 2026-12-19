@@ -1,0 +1,32 @@
+/* Trebuchet page. The opening, strip and panels come from lab-pages.css and matlab-page.css. */
+.tb-view { position: relative; height: calc(100svh - var(--navh) - 42px - 84px); min-height: 480px; overflow: hidden; background: radial-gradient(60% 80% at 66% 72%, #33240c 0%, #0a0908 72%); }
+.tb-word { position: absolute; inset: 0; display: grid; place-items: start center; overflow: hidden; pointer-events: none; }
+.tb-word span { padding-right: .04em; font: 700 min(50vw, 78vh)/.94 var(--disp); letter-spacing: -.03em; color: transparent; background: linear-gradient(#f6dda2, #dfb45d 46%, #7a5a20 92%); -webkit-background-clip: text; background-clip: text; opacity: .42; }
+.tb-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; } .tb-view canvas:active { cursor: grabbing; }
+.tb-still { display: none; } .tb-hero.no-3d .tb-still { display: block; position: absolute; right: 14%; top: 0; height: 100%; width: auto; } .tb-hero.no-3d :is(canvas, .tb-turn) { display: none; }
+.tb-hero .lh-copy { max-width: min(700px, 46vw); }
+.tb-turn b { min-width: 3.2em; } .tb-turn [aria-pressed="true"] { border-color: #dfb45d; color: #f0cf89; }
+
+.cm-say + .tb-cmp { margin-top: clamp(34px, 3.6vw, 64px); }
+.tb-cmp { grid-template-columns: minmax(0, 2.6fr) minmax(280px, 1fr); }
+.tb-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #3b3426; } .cm .tb-pair figure { display: flex; flex-direction: column; background: #100f0d; }
+.tb-photo, .mv .tb-pair canvas { flex: none; width: 100%; height: auto; min-height: 0; max-height: none; aspect-ratio: 4 / 3; }
+.tb-photo { background: #222 url(img/trebuchet-frames.webp) 0 0 / 600% 400%; } .mv .tb-pair canvas { background: radial-gradient(90% 80% at 50% 60%, #2b210f, #0d0c0a 80%); }
+.cm .tb-pair figcaption { padding: 14px 18px 16px; color: #d9d1c0; font-size: clamp(15.5px, 1.05vw, 19px); }
+.tb-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .tb-steps button { min-height: 46px; padding: 0 10px; border: 1px solid #dfb45d66; border-radius: 8px; background: none; color: #f0cf89; font: 700 16px/1.1 var(--disp); cursor: pointer; } .tb-steps button[aria-pressed="true"] { background: #dfb45d; color: #120d04; }
+.tb-cmp .mv-say { min-height: 8.2em; }
+
+.tb-field { position: relative; overflow: hidden; } .mv .tb-field canvas { height: 100%; min-height: clamp(440px, 41vw, 860px); background: linear-gradient(#0c0f14, #15120c 62%, #0c0b09); }
+.tb-tags i { position: absolute; left: 0; top: 0; color: #b9a67d; font: 600 15px/1 var(--disp); font-style: normal; white-space: nowrap; } .tb-tags i.hit { padding: 8px 12px; border-radius: 7px; background: #dfb45d; color: #120d04; font-size: clamp(18px, 1.4vw, 26px); } .tb-tags i[hidden] { display: none; }
+.tb-lab .mv-read .wide { grid-column: 1 / -1; } .tb-lab .mv-read .wide b { display: inline-block; min-width: 2.3em; } .tb-lab .mv-read .wide span { display: inline; } .tb-lab .mv-say { min-height: 4.8em; }
+.lh-how.tb-eq { grid-template-columns: repeat(3, minmax(0, 1fr)); } #fire .tb-eq { margin-top: clamp(34px, 3.4vw, 60px); }
+
+.tb-reel { display: grid; grid-template-columns: 1fr 2.45fr 1fr; gap: 16px; } .tb-reel figure { display: flex; flex-direction: column; } .tb-reel video { flex: 1; display: block; width: 100%; height: clamp(300px, 34vw, 720px); border-radius: 12px; background: #0c0b09; object-fit: cover; }
+.tb-reel figcaption b { display: block; color: var(--ink); font: 700 clamp(18px, 1.3vw, 25px)/1.2 var(--disp); }
+
+@media (max-width: 1100px) { .tb-cmp { grid-template-columns: minmax(0, 1fr); } .tb-cmp .mv-side { border-left: 0; border-top: 1px solid #3b3426; } .tb-steps { grid-template-columns: repeat(4, 1fr); } .tb-cmp .mv-say { min-height: 4.8em; } }
+@media (max-width: 860px) {
+  .tb-view { height: 118vw; max-height: 600px; min-height: 420px; } .tb-word { padding-top: 40px; } .tb-word span { font-size: 56vw; } .tb-hero .lh-copy { max-width: none; } .tb-turn b { font-size: 40px; }
+  .mv .tb-field canvas { min-height: 104vw; } .tb-reel { grid-template-columns: 1fr 1fr; } .tb-reel .big { grid-column: 1 / -1; order: -1; } .tb-reel video { height: 78vw; } .tb-reel .big video { height: 54vw; } .lh-how.tb-eq { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) { .tb-steps { grid-template-columns: 1fr 1fr; } .tb-tags i { font-size: 13px; } }

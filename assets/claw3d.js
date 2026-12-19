@@ -278,6 +278,11 @@
   const gDie = (() => { const m = new Mesh().mat("#e2ac45", .7, 7); faces.forEach((f, k) => { let [a, b, c] = f.map(q => mul(icoN[q], 1.1)), n = hexa[k]; if (dot(cross(sub(b, a), sub(c, a)), n) < 0) [b, c] = [c, b]; const q = p => add(mul(sub(p, mul(n, dot(p, n))), .93), mul(n, dot(p, n))); m.tri(m.vert(q(a), n), m.vert(q(b), n), m.vert(q(c), n)); m.tri(m.vert(a, mul(a, 1)), m.vert(b, b), m.vert(c, c)); }); return m.done(); })();
   const bear = (body, muz) => { const m = new Mesh().mat(body, .03, 6).ball(.97, [1, .95, .95], 24); for (const s of [-1, 1]) { m.mat(body, .03, 6).at(M4.t(s * .62, .72, 0)).ball(.33, [1, 1, .6], 14).mat(muz, .03, 6).at(M4.t(s * .62, .72, .13)).ball(.2, [1, 1, .6], 12); m.mat("#0b0b0d", .9).at(M4.t(s * .33, .2, .85)).ball(.1, [1, 1, .7], 12); } m.mat(muz, .03, 6).at(M4.t(0, -.2, .74)).ball(.38, [1, .78, .72], 16).mat("#0b0b0d", .8).at(M4.t(0, -.07, 1.02)).ball(.11, [1.3, .9, .7], 12); return m.at().done(); };
   const gBears = [bear("#a8693a", "#e9cfa4"), bear("#e9dcc3", "#c9a77b"), bear("#5f86b8", "#dfe8f2")];
+  // the 25-point test from the report: a 5 by 5 grid, 10 cm apart, drawn on the base
+  const GRID = []; for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) GRID.push([(j % 2 ? 4 - i : i) - 2, 2 - j]);
+  const gLines = (() => { const m = new Mesh().mat("#4a3413", .2, 0); for (let k = -2; k <= 2; k++) m.box(k, .012, 0, .022, .012, 4.02, .002).box(0, .012, k, 4.02, .012, .022, .002); return m.done(); })();
+  const gDot = new Mesh().mat("#5b4420", .2, 0).at(M4.t(0, .02, 0)).cyl(.085, .022, 24, .004).at().done(), gDotOn = new Mesh().mat("#e07f00", .9, 0).at(M4.t(0, .035, 0)).cyl(.17, .05, 30, .012).at().done();
+  let test = null;
   const KIND = { soccer: [gSoccer, .25], tennis: [gTennis, .235], die: [gDie, .235], bear0: [gBears[0], .245], bear1: [gBears[1], .24], bear2: [gBears[2], .245] };
 
   /* ---------- the team's claw parts ---------- */
@@ -450,7 +455,8 @@
     if (claw) { const F = M4.ry(Math.PI); put(claw[PART.tube], C); put(claw[PART.plate], C); put(claw[PART.block], M4.mul(K, M4.t(0, L.h, 0))); put(claw[PART.collar], M4.mul(K, M4.t(0, CYL.collar, 0))); put(gCyl, M4.mul(K, M4.t(0, CYL.y, CYL.z))); put(gCylRod, M4.mul(K, M4.t(0, L.h, CYL.z)));
       for (const side of [I, F]) { const D = M4.mul(C, side); put(claw[PART.arm], M4.chain(D, M4.t(-LK.ux, L.h, 0), M4.rz(-phi))); const th = Math.atan2(L.hx - LK.px, L.hy); put(claw[PART.rod], M4.chain(D, M4.t(-(LK.px + L.hx) / 2, L.hy / 2, 0), M4.rz(th))); put(gPin, M4.mul(D, M4.t(-LK.ux, L.h, 0))); put(gPin, M4.mul(D, M4.t(-LK.px, 0, 0))); put(gPin, M4.mul(D, M4.t(-L.hx, L.hy, 0))); }
       const bt = armPt(phi, L.h, .03, -.43); for (const zz of [-.07, .07]) put(gBand, M4.chain(C, M4.t(0, bt[1], zz), M4.s(Math.abs(bt[0]) * 2, 1, 1))); }
-    for (const p of prizes) put(p.g, M4.chain(M4.t(...p.p), M4.quat(p.q), M4.s(p.r, p.r, p.r)));
+    if (test) { grp = "base"; put(gLines, M4.t(0, FLOOR, 0)); GRID.forEach(([x, y], k) => put(k < test.n ? gDotOn : gDot, M4.t(x, x < CH.x && -y > CH.z ? FLOOR + .62 : FLOOR, -y))); }   // the corner point sits over the prize chute
+    else for (const p of prizes) put(p.g, M4.chain(M4.t(...p.p), M4.quat(p.q), M4.s(p.r, p.r, p.r)));
   }
   const solid = (g, m) => g === sel || (sel === "claw" && AIR.has(m)) || (sel === "tension" && (m === gStr.A || m === gStr.B));     // the strings stay coloured with their tensioners
   function draw() {
@@ -518,8 +524,8 @@
 
   /* ---------- controls ---------- */
   const wheels = {}, out = $(".claw-eq"), tipEl = $(".claw-tip"), hold = new Set(); let link = 0, auto = null, touched = false, inView = false, lastTip = "";
-  const stopAuto = () => { if (auto) { auto.stop = true; auto = null; S.winch = 0; root.classList.remove("playing"); $("[data-act=play]").setAttribute("aria-pressed", "false"); } };
-  root.addEventListener("pointerdown", e => { touched = true; if (!e.target.closest("[data-act=play],[data-view]")) stopAuto(); }, { capture: true });
+  const stopAuto = () => { if (test) endTest(); if (auto) { auto.stop = true; auto = null; S.winch = 0; root.classList.remove("playing"); $("[data-act=play]").setAttribute("aria-pressed", "false"); } };
+  root.addEventListener("pointerdown", e => { touched = true; if (!e.target.closest("[data-act=play],[data-act=grid],[data-view]")) stopAuto(); }, { capture: true });
   $$("[data-wheel]").forEach(el => {
     const k = el.dataset.wheel, w = wheels[k] = { el, g: el.querySelector(".spin"), v: el.querySelector("output"), id: null, a: 0 }, ang = e => { const r = el.querySelector("svg").getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); };
     el.addEventListener("pointerdown", e => { if (w.id !== null) return; w.id = e.pointerId; w.a = ang(e); try { el.setPointerCapture(e.pointerId); } catch (x) { /* optional */ } el.classList.add("on"); e.preventDefault(); el.focus({ preventScroll: true }); });
@@ -571,7 +577,22 @@
     }
     if (auto === job) { auto = null; S.winch = 0; } if (!auto) { root.classList.remove("playing"); $("[data-act=play]").setAttribute("aria-pressed", "false"); }
   }
-  $("[data-act=play]").addEventListener("click", () => { if (root.classList.contains("playing")) stopAuto(); else play(); });
+  $("[data-act=play]").addEventListener("click", () => { if (root.classList.contains("playing") && !test) stopAuto(); else play(); });
+
+  /* ---------- the 25-point test ---------- */
+  const gridBtn = $("[data-act=grid]"), count = $(".claw-count b");
+  function endTest() { test = null; root.classList.remove("testing"); gridBtn.setAttribute("aria-pressed", "false"); setView("machine"); }
+  async function grid() {
+    if (!gridBtn) return; touched = true; for (let k = 0; !inView && k < 100; k++) await wait(60);      // the link in the results table can get here first
+    stopAuto(); if (driving) { driving.job.stop = true; driving.done(); }
+    const job = { stop: false, keep: true, quick: true }; auto = job; touched = true; root.classList.add("playing", "testing"); gridBtn.setAttribute("aria-pressed", "true"); count.textContent = 0; test = { n: 0 };
+    setView("machine"); cam.goal.yaw += .22; cam.goal.pitch = .72; cam.goal.d = 1; const ok = () => !job.stop && inView;
+    say("Our real test: steer to 25 points, 10 cm apart, using only the two cranks.", 4000); vent(); S.winch = -1; const t = performance.now(); while (ok() && S.rope > ROPE0 + .05 && performance.now() - t < 6000) await wait(60); S.winch = 0;
+    for (const [x, y] of GRID) { if (!ok()) break; await go(x, y, job); if (!ok() || Math.hypot(S.A - x - y, S.B - x + y) > .05) break; test.n++; count.textContent = test.n; if (test.n === 8) say("Straight along a row: both cranks turn the same way.", 3500); if (test.n === 16) say("To change rows they turn opposite ways.", 3500); await wait(90); }
+    if (ok() && test.n === GRID.length) { say("All 25 reached. On the real machine, backlash stayed under 2 mm.", 6000); await wait(6000); }
+    if (auto === job) stopAuto();
+  }
+  if (gridBtn) gridBtn.addEventListener("click", () => { if (test) stopAuto(); else grid(); });
 
   let sayUntil = 0;
   function say(t, ms = 1800) { sayUntil = performance.now() + ms; if (t !== lastTip) { lastTip = t; tipEl.textContent = t; } }
@@ -591,7 +612,7 @@
     raf = requestAnimationFrame(frame); const dt = Math.min(.05, Math.max(0, (now - last) / 1000 || 0)); last = now;
     // keyboard cranks, about one turn a second
     const rate = 1.6 * dt; let da = ((hold.has("d") ? 1 : 0) - (hold.has("a") ? 1 : 0)) * rate, db = ((hold.has("arrowright") ? 1 : 0) - (hold.has("arrowleft") ? 1 : 0)) * rate; if (link) { if (da && !db) db = da * link; else if (db && !da) da = db * link; } if (da || db) turn(da, db); if (hold.has("arrowdown")) S.winch = 1; else if (hold.has("arrowup")) S.winch = -1;
-    if (driving) { const d = driving, ea = d.A - S.A, eb = d.B - S.B, m = Math.max(Math.abs(ea), Math.abs(eb)); d.v = Math.min((d.v || 0) + 6 * dt, 2.3, Math.max(.25, m * 2.4)); if (d.job.stop || m < .012) d.done(); else { const k = Math.min(1, d.v * dt / m); if (!turn(ea * k, eb * k)) d.done(); } }
+    if (driving) { const d = driving, ea = d.A - S.A, eb = d.B - S.B, m = Math.max(Math.abs(ea), Math.abs(eb)); d.v = d.job.quick ? Math.min((d.v || 0) + 14 * dt, 3, Math.max(.5, m * 5)) : Math.min((d.v || 0) + 6 * dt, 2.3, Math.max(.25, m * 2.4)); if (d.job.stop || m < .012) d.done(); else { const k = Math.min(1, d.v * dt / m); if (!turn(ea * k, eb * k)) d.done(); } }
     acc += dt; let n = 0; while (acc >= H && n++ < 14) { solve(); acc -= H; } if (n >= 14) acc = 0;
     slow = lerp(slow, dt, .04); if (now - checked > 1500) { checked = now; if (now - began > 4000 && slow > base * 1.45 && slow > .02 && quality > .6) quality = Math.max(.6, quality - .15); }
     S.pump = Math.max(0, S.pump - dt * 5); S.sw = lerp(S.sw, S.winch, 1 - Math.exp(-dt * 16)); S.valveA = lerp(S.valveA || 0, S.valve, 1 - Math.exp(-dt * 14));
@@ -603,6 +624,6 @@
   for (let k = 0; k < 500; k++) solve();                     // let the prizes settle before anyone looks
   new IntersectionObserver(es => { inView = es[es.length - 1].isIntersecting; if (inView && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); if (!still && !touched) setTimeout(() => clawMesh(root.dataset.base || "../assets/").then(() => { if (!touched && inView && !auto) play(); }, () => {}), 1200); } else if (!inView && raf) { cancelAnimationFrame(raf); raf = 0; stopAuto(); } }, { threshold: .15 }).observe(stage);
   canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); cancelAnimationFrame(raf); no3d(root, "lost"); });
-  root.classList.add("ready"); root.clawState = { scene, quality: () => quality, draw, S, prizes, cam, go, play, turn, pumpIt, vent, solve, setView };
+  root.classList.add("ready"); root.clawState = { grid, scene, quality: () => quality, draw, S, prizes, cam, go, play, turn, pumpIt, vent, solve, setView };
   }
 })();

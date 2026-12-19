@@ -40,7 +40,7 @@
 [data-theme="dark"] .tl-set button[aria-pressed="true"] { border-color: #dfb45d; background: #dfb45d; color: #080808; }
 
 /* ---------- Rack and pinion ---------- */
-.tl { --m: 8px; --rp: 96px; --mid: 244px; --line: #8c7545; position: relative; padding: 70px 0 60px; }
+.tl { --m: 8px; --rp: 96px; --mid: 244px; --line: #8c7545; position: relative; padding: 150px 0 60px; }
 .tl-rail { position: absolute; top: 0; bottom: 0; left: calc(50% - 122px); width: 244px; pointer-events: none; }
 .rack { position: absolute; top: 0; left: 0; width: 34px; height: 100%; overflow: visible; }
 .rack .b { fill: #cfc3a6; stroke: #8c7545; } .rack .g { fill: #dfb45d; stroke: #7d5d1e; }

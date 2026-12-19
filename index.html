@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Juan Corona Enriquez | Mechanical Engineering Portfolio">
   <meta property="og:description" content="Looking for a Summer 2027 engineering internship. CU Boulder mechanical engineering student: claw machine, Mustang drag study, materials testing.">
-  <meta property="og:image" content="assets/img/claw-cad.jpg">
+  <meta property="og:image" content="https://orange-pond-00026ca10.6.azurestaticapps.net/assets/img/claw-cad.jpg">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="jce-logo.png" type="image/png">
@@ -24,10 +24,10 @@
   <link rel="stylesheet" href="assets/tech.css">
   <script src="assets/theme.js"></script>
   <link rel="stylesheet" href="assets/motion.css">
-  <link rel="stylesheet" href="assets/timeline.css">
+  <link rel="stylesheet" href="assets/home.css">
 </head>
 
-<body>
+<body class="home">
   <a class="skip" href="#main">Skip to content</a>
 
   <nav class="nav" aria-label="Main">
@@ -61,7 +61,7 @@
           <p class="hero-lede">
             Mechanical engineering student at <strong>CU Boulder</strong>, studying through the
             CMU&nbsp;/&nbsp;CU Boulder Engineering Partnership Program in Grand Junction.
-            I like taking an idea from a SolidWorks model to a working, tested build.
+            I design it, build it, then test it to see if I was right.
           </p>
           <div class="hero-actions">
             <a class="btn gold" href="mailto:juancorenr4@gmail.com?subject=Summer%202027%20engineering%20internship">
@@ -100,75 +100,12 @@
 
   <main id="main">
     <div class="wrap">
-      <div class="stats bento reveal" aria-label="Highlights">
-        <a class="stat b-claw" href="case-studies/claw-machine.html"><img src="assets/img/claw-frame.webp" alt="" loading="lazy"><b>1st</b><span>Place, claw machine design project (team of 5)</span></a>
-        <a class="stat b-treb" href="case-studies/trebuchet.html"><video src="assets/video/trebuchet-test.mp4#t=0.1" muted loop playsinline preload="none" poster="assets/video/trebuchet-test-poster.webp" aria-hidden="true"></video><b>1st<small> / 25</small></b><span>Teams, CMU trebuchet engineering challenge</span></a>
-        <div class="stat"><b data-count="93" data-suffix="%">93%</b><span>Claw grab success rate over 30 test trials</span></div>
-        <div class="stat"><b data-count="465" data-prefix="$">$465</b><span>Total claw machine cost, under a $500 budget</span></div>
-      </div>
-
-      <!-- Internship -->
-      <section class="hire hire2 reveal" id="internship" aria-labelledby="hire-title">
-        <svg class="h2-lasers" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M-20 80 L1220 360"/><path pathLength="1" d="M1220 40 L-20 300"/></svg>
-        <div class="hire-lead">
-          <div class="hire-main">
-            <p class="h2-live"><i aria-hidden="true"></i>Open for Summer 2027 <span>· Work order No. JCE-2027</span></p>
-            <h2 id="hire-title">Looking for an internship, <em>Summer 2027</em></h2>
-            <p>I study mechanical engineering at CU Boulder, graduating in May 2028, and I’m open to a lot of fields. I care more about doing real work and learning from good engineers than about which industry or city it’s in.</p>
-            <div class="hire-actions"><a class="btn" href="mailto:juancorenr4@gmail.com?subject=Summer%202027%20engineering%20internship">Email me</a><a class="btn line" href="tel:+19706973511">Call (970) 697-3511</a><a class="btn line" href="Resumejce.pdf" target="_blank" rel="noopener">Résumé</a></div>
-          </div>
-        </div>
-        <dl class="h2-specs" aria-label="Internship details">
-          <div><dt>Can start in</dt><dd class="big"><b data-countdown="2027-05-17">—</b> days</dd><dd>Mid-May 2027, right after spring finals</dd></div>
-          <div><dt>Length</dt><dd class="big"><b>10–12</b> weeks</dd><dd>Summer internship</dd></div>
-          <div><dt>Position</dt><dd class="big"><b>Engineering</b> intern</dd><dd>Mechanical, any field</dd></div>
-          <div><dt>Location</dt><dd class="big"><b>Anywhere</b></dd><dd>Happy to relocate</dd></div>
-        </dl>
-        <div class="picker" data-picker>
-          <p id="pick-label">Pick your field to see what I’d bring</p>
-          <div class="pick-tabs" role="tablist" aria-labelledby="pick-label">
-            <button type="button" role="tab" id="tab-med" aria-controls="pick-med" aria-selected="true">Medical devices</button>
-            <button type="button" role="tab" id="tab-pow" aria-controls="pick-pow" aria-selected="false" tabindex="-1">Power equipment</button>
-            <button type="button" role="tab" id="tab-con" aria-controls="pick-con" aria-selected="false" tabindex="-1">Construction</button>
-            <button type="button" role="tab" id="tab-man" aria-controls="pick-man" aria-selected="false" tabindex="-1">Manufacturing</button>
-            <button type="button" role="tab" id="tab-aut" aria-controls="pick-aut" aria-selected="false" tabindex="-1">Automotive and aerospace</button>
-          </div>
-          <div class="picks">
-          <div class="pick on" role="tabpanel" id="pick-med" aria-labelledby="tab-med">
-            <div class="pick-pic"><img class="fit" src="assets/img/syringe-exploded.webp" alt="Exploded 3D view of the syringe I modeled" width="1600" height="700" loading="lazy"></div>
-            <div class="pick-text"><h3>Medical devices</h3><p class="pick-big"><b>4+ years</b> working in a hospital pharmacy</p><p>I set up and run the machine that mixes IV nutrition, and I modeled this syringe in SolidWorks. Using the equipment is what made me want to design it.</p><a href="#medical">How the pharmacy got me here</a></div>
-          </div>
-          <div class="pick" role="tabpanel" id="pick-pow" aria-labelledby="tab-pow">
-            <div class="pick-pic"><img src="assets/img/carb-indent.jpg" alt="Diamond-shaped hardness test mark in polished steel, seen through a microscope" width="667" height="613" loading="lazy"></div>
-            <div class="pick-text"><h3>Power and electrical equipment</h3><p class="pick-big"><b>31 → 60 HRC</b> steel hardness, 2 hours vs 6 hours of carburizing</p><p>I tested the polished steel to ASTM E384 in a materials lab. At the hospital I help keep 100+ automated dispensing systems stocked and ready.</p><a href="case-studies/carburizing.html">See the steel tests</a></div>
-          </div>
-          <div class="pick" role="tabpanel" id="pick-con" aria-labelledby="tab-con">
-            <div class="pick-pic"><svg viewBox="0 0 590 460" role="img" aria-label="Bar chart of the 17 truss forces"><rect x="20" y="221" width="21" height="7" class="p"/><rect x="53" y="232" width="21" height="182" class="n"/><rect x="86" y="232" width="21" height="15" class="n"/><rect x="119" y="104" width="21" height="124" class="p"/><rect x="152" y="221" width="21" height="7" class="p"/><rect x="185" y="232" width="21" height="193" class="n"/><rect x="218" y="232" width="21" height="9" class="n"/><rect x="251" y="100" width="21" height="128" class="p"/><rect x="284" y="232" width="21" height="179" class="n"/><rect x="317" y="96" width="21" height="132" class="p"/><rect x="350" y="232" width="21" height="83" class="n"/><rect x="383" y="232" width="21" height="92" class="n"/><rect x="416" y="157" width="21" height="71" class="p"/><rect x="449" y="171" width="21" height="57" class="p"/><rect x="482" y="232" width="21" height="57" class="n"/><rect x="515" y="232" width="21" height="30" class="n"/><rect x="548" y="171" width="21" height="57" class="p"/><path d="M10 230H582"/></svg></div>
-            <div class="pick-text"><h3>Construction and energy projects</h3><p class="pick-big"><b>17 forces</b> in one truss, solved with my MATLAB code</p><p>I’ve also helped with concrete layout, foundations and site prep on a residential job, and I handle ordering and inventory at the hospital.</p><a href="case-studies/jump-simulation.html#truss">See the truss</a></div>
-          </div>
-          <div class="pick" role="tabpanel" id="pick-man" aria-labelledby="tab-man">
-            <div class="pick-pic"><img src="assets/img/claw-frame.webp" alt="Black aluminum claw machine frame with red 3D printed corner brackets" width="1400" height="1256" loading="lazy"></div>
-            <div class="pick-text"><h3>Manufacturing and product design</h3><p class="pick-big"><b>1st place</b> for our two-player claw machine</p><p>I led the frame and gantry base build on a team of five. One printed bracket kept breaking, and it took three versions to get it right.</p><a href="case-studies/claw-machine.html">See the build</a></div>
-          </div>
-          <div class="pick" role="tabpanel" id="pick-aut" aria-labelledby="tab-aut">
-            <div class="pick-pic"><img class="car" src="assets/img/mustang-flow.webp" alt="Illustrated airflow around a 2022 Mustang model" width="1600" height="700" loading="lazy"><small>Illustrative 2D airflow</small></div>
-            <div class="pick-text"><h3>Automotive and aerospace</h3><p class="pick-big"><b>120 mph</b> top speed in our wind-tunnel tests</p><p>We tested 3D printed 1965 and 2022 Mustangs, then checked the drag against SolidWorks Flow Simulation.</p><a href="case-studies/mustang-aerodynamics.html">See the drag study</a></div>
-          </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Why medical -->
-
-      <!-- Statement (scroll-lit) -->
-      <section class="statement" aria-label="How I work">
-        <div class="st-pin">
-          <svg class="st-lasers" viewBox="0 0 1200 700" preserveAspectRatio="none" aria-hidden="true">
-            <path pathLength="1" d="M-40 120 L1240 520"/><path pathLength="1" d="M180 -20 L520 720"/><path pathLength="1" d="M1240 60 L-40 640"/><path pathLength="1" d="M900 -20 L760 720"/>
-          </svg>
-          <p class="st-kicker">Design · Build · Test</p>
-          <p class="st-text">I like taking an idea from a SolidWorks model to a working, tested build.</p>
-          <p class="st-sub">That loop runs through every project below.</p>
+      <!-- Two first places -->
+      <section class="wins reveal" aria-labelledby="wins-title">
+        <h2 id="wins-title">Two engineering challenges. <em>First place in both.</em></h2>
+        <div class="win-row">
+          <a class="win" href="case-studies/claw-machine.html"><img src="assets/img/claw-frame.webp" alt="The claw machine's black aluminum frame with red printed corner brackets" width="1400" height="1256" loading="lazy"><div><b>1st place</b><h3>MST Claw Machine</h3><p>Team of five. 93% grab success, built for $464.79 of a $500 budget.</p></div></a>
+          <a class="win" href="case-studies/trebuchet.html"><video src="assets/video/trebuchet-outdoor.mp4" muted loop playsinline preload="none" poster="assets/video/trebuchet-outdoor-poster.webp" aria-label="Our trebuchet throwing a tennis ball outdoors"></video><div><b>1st of 25 teams</b><h3>Trebuchet challenge</h3><p>Its arm whips almost a full turn before it lets go.</p></div></a>
         </div>
       </section>
 
@@ -178,12 +115,12 @@
           <div>
             <h2 id="projects-title">Projects</h2>
           </div>
-          <p>Each one goes from the problem to the work and the results. Original files are at the bottom of the project pages.</p>
+          <p>I like taking an idea from a SolidWorks model to a working, tested build. Scroll through them, then open one.</p>
         </div>
 
         <div class="lineup" data-lineup aria-label="Project lineup">
           <div class="lu-pin">
-            <div class="lu-track" tabindex="0" role="group" aria-label="Four models, side by side">
+            <div class="lu-track" tabindex="0" role="group" aria-label="Seven models, side by side">
               <article class="lu-car" data-name="Claw">
                 <span class="lu-big" aria-hidden="true">CLAW</span>
                 <img class="lu-pic lu-claw" src="assets/img/lineup-claw.webp" width="1100" height="1200" alt="3D model of the claw machine: wooden base, aluminum frame, clear panels, hand cranks and the hanging claw" loading="lazy">
@@ -212,13 +149,34 @@
                   <ul><li><b>3</b> parts</li><li><b>4</b> drawings</li><li><b>19.85 mL</b> checked volume</li></ul>
                   <div class="lu-btns"><a class="btn gold" href="case-studies/syringe.html">Explore</a><a class="btn ghost" href="case-studies/syringe.html#fill">Fill it with water</a></div></div>
               </article>
+              <article class="lu-car" data-name="1500 °F">
+                <span class="lu-big lu-hot" aria-hidden="true">1500°</span>
+                <img class="lu-pic lu-steel" src="assets/img/lineup-steel.webp" alt="Two steel cylinders glowing orange at furnace temperature" width="1054" height="556" loading="lazy">
+                <div class="lu-cap"><h3>Carburized steel</h3><p>Two pieces, 2 and 6 hours in the furnace. Then I measured what changed.</p>
+                  <ul><li><b>31 → 60</b> HRC at the center</li><li><b>ASTM E384</b> hardness tests</li></ul>
+                  <div class="lu-btns"><a class="btn gold" href="case-studies/carburizing.html">Explore</a><a class="btn ghost" href="case-studies/carburizing.html#marks">Test the steel</a></div></div>
+              </article>
+              <article class="lu-car" data-name="MATLAB">
+                <span class="lu-big" aria-hidden="true">361<small>m/s</small></span>
+                <img class="lu-pic lu-code" src="assets/img/matlab-code.jpg" alt="My MATLAB code for the stratosphere jump next to its speed curve, which peaks at 361 meters per second" width="1240" height="795" loading="lazy">
+                <div class="lu-cap"><h3>Engineering in MATLAB</h3><p>Five problems, solved in code. This one is the 2012 jump from the stratosphere.</p>
+                  <ul><li><b>5</b> problems</li><li><b>4.4%</b> off the real top speed</li></ul>
+                  <div class="lu-btns"><a class="btn gold" href="case-studies/jump-simulation.html">Explore</a><a class="btn ghost" href="case-studies/jump-simulation.html#truss">Solve the truss</a></div></div>
+              </article>
+              <article class="lu-car" data-name="Trebuchet">
+                <span class="lu-big" aria-hidden="true">1ST</span>
+                <img class="lu-pic lu-treb" src="assets/img/lineup-trebuchet.webp" alt="3D model of our wooden trebuchet at the top of its swing, with a tennis ball in the sling" width="708" height="1011" loading="lazy">
+                <div class="lu-cap"><h3>Trebuchet challenge</h3><p>First place out of 25 teams. Rebuilt in 3D from our launch video.</p>
+                  <ul><li><b>1st</b> of 25 teams</li><li><b>Almost a full turn</b> before it lets go</li></ul>
+                  <div class="lu-btns"><a class="btn gold" href="case-studies/trebuchet.html">Explore</a><a class="btn ghost" href="case-studies/trebuchet.html#fire">Fire it</a></div></div>
+              </article>
             </div>
             <div class="lu-nav" role="group" aria-label="Choose a model"></div>
           </div>
         </div>
         <h3 class="all-proj">All projects</h3>
 
-        <div class="projects">
+        <div class="projects pidx">
           <a class="project-card featured reveal" href="case-studies/claw-machine.html" data-date="2025-04" data-focus="design build test" data-words="SolidWorks CoreXY gantry pneumatics 3D printing frame teamwork competition">
             <div class="project-media" style="view-transition-name: media-claw">
               <img class="cut" src="assets/img/lineup-claw.webp" alt="3D model of the MST claw machine: wooden base, aluminum frame, clear panels, hand cranks and pneumatic claw" width="1100" height="1200" loading="lazy">
@@ -331,7 +289,7 @@
             <div class="project-body">
               <p class="project-meta">Engineering challenge · Colorado Mesa University · Feb 2025</p>
               <h3>Trebuchet Engineering Challenge</h3>
-              <p>Designed, built and tested a mechanical launching system using physics-based analysis, refining it as the competition constraints changed. Placed first out of 25 teams.</p>
+              <p>Our arm whips almost a full turn before it throws. It’s rebuilt in 3D from the launch video, and you can fire it yourself.</p>
               <ul class="metrics">
                 <li><b>1st</b> of 25 teams</li>
                 <li>Design · build · test</li>
@@ -339,6 +297,95 @@
               <span class="read-more">Read the case study <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
             </div>
           </a>
+        </div>
+      </section>
+
+      <!-- Internship -->
+      <section class="hire hire2 reveal" id="internship" aria-labelledby="hire-title">
+        <svg class="h2-lasers" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M-20 80 L1220 360"/><path pathLength="1" d="M1220 40 L-20 300"/></svg>
+        <div class="hire-lead">
+          <div class="hire-main">
+            <p class="h2-live"><i aria-hidden="true"></i>Open for Summer 2027 <span>· Work order No. JCE-2027</span></p>
+            <h2 id="hire-title">Looking for an internship, <em>Summer 2027</em></h2>
+            <p>I study mechanical engineering at CU Boulder, graduating in May 2028, and I’m open to a lot of fields. I care more about doing real work and learning from good engineers than about which industry or city it’s in.</p>
+            <div class="hire-actions"><a class="btn" href="mailto:juancorenr4@gmail.com?subject=Summer%202027%20engineering%20internship">Email me</a><a class="btn line" href="tel:+19706973511">Call (970) 697-3511</a><a class="btn line" href="Resumejce.pdf" target="_blank" rel="noopener">Résumé</a></div>
+          </div>
+        </div>
+        <dl class="h2-specs" aria-label="Internship details">
+          <div><dt>Can start in</dt><dd class="big"><b data-countdown="2027-05-17">—</b> days</dd><dd>Mid-May 2027, right after spring finals</dd></div>
+          <div><dt>Length</dt><dd class="big"><b>10–12</b> weeks</dd><dd>Summer internship</dd></div>
+          <div><dt>Position</dt><dd class="big"><b>Engineering</b> intern</dd><dd>Mechanical, any field</dd></div>
+          <div><dt>Location</dt><dd class="big"><b>Anywhere</b></dd><dd>Happy to relocate</dd></div>
+        </dl>
+        <div class="picker" data-picker>
+          <p id="pick-label">Pick your field to see what I’d bring</p>
+          <div class="pick-tabs" role="tablist" aria-labelledby="pick-label">
+            <button type="button" role="tab" id="tab-med" aria-controls="pick-med" aria-selected="true">Medical devices</button>
+            <button type="button" role="tab" id="tab-pow" aria-controls="pick-pow" aria-selected="false" tabindex="-1">Power equipment</button>
+            <button type="button" role="tab" id="tab-con" aria-controls="pick-con" aria-selected="false" tabindex="-1">Construction</button>
+            <button type="button" role="tab" id="tab-man" aria-controls="pick-man" aria-selected="false" tabindex="-1">Manufacturing</button>
+            <button type="button" role="tab" id="tab-aut" aria-controls="pick-aut" aria-selected="false" tabindex="-1">Automotive and aerospace</button>
+          </div>
+          <div class="picks">
+          <div class="pick on" role="tabpanel" id="pick-med" aria-labelledby="tab-med">
+            <div class="pick-pic"><img class="fit" src="assets/img/syringe-exploded.webp" alt="Exploded 3D view of the syringe I modeled" width="1600" height="700" loading="lazy"></div>
+            <div class="pick-text"><h3>Medical devices</h3><p class="pick-big"><b>4+ years</b> working in a hospital pharmacy</p><p>I set up and run the machine that mixes IV nutrition, and I modeled this syringe in SolidWorks. Using the equipment is what made me want to design it.</p><a href="#medical">How the pharmacy got me here</a></div>
+          </div>
+          <div class="pick" role="tabpanel" id="pick-pow" aria-labelledby="tab-pow">
+            <div class="pick-pic"><img src="assets/img/carb-indent.jpg" alt="Diamond-shaped hardness test mark in polished steel, seen through a microscope" width="667" height="613" loading="lazy"></div>
+            <div class="pick-text"><h3>Power and electrical equipment</h3><p class="pick-big"><b>31 → 60 HRC</b> steel hardness, 2 hours vs 6 hours of carburizing</p><p>I tested the polished steel to ASTM E384 in a materials lab. At the hospital I help keep 100+ automated dispensing systems stocked and ready.</p><a href="case-studies/carburizing.html">See the steel tests</a></div>
+          </div>
+          <div class="pick" role="tabpanel" id="pick-con" aria-labelledby="tab-con">
+            <div class="pick-pic"><svg viewBox="0 0 590 460" role="img" aria-label="Bar chart of the 17 truss forces"><rect x="20" y="221" width="21" height="7" class="p"/><rect x="53" y="232" width="21" height="182" class="n"/><rect x="86" y="232" width="21" height="15" class="n"/><rect x="119" y="104" width="21" height="124" class="p"/><rect x="152" y="221" width="21" height="7" class="p"/><rect x="185" y="232" width="21" height="193" class="n"/><rect x="218" y="232" width="21" height="9" class="n"/><rect x="251" y="100" width="21" height="128" class="p"/><rect x="284" y="232" width="21" height="179" class="n"/><rect x="317" y="96" width="21" height="132" class="p"/><rect x="350" y="232" width="21" height="83" class="n"/><rect x="383" y="232" width="21" height="92" class="n"/><rect x="416" y="157" width="21" height="71" class="p"/><rect x="449" y="171" width="21" height="57" class="p"/><rect x="482" y="232" width="21" height="57" class="n"/><rect x="515" y="232" width="21" height="30" class="n"/><rect x="548" y="171" width="21" height="57" class="p"/><path d="M10 230H582"/></svg></div>
+            <div class="pick-text"><h3>Construction and energy projects</h3><p class="pick-big"><b>17 forces</b> in one truss, solved with my MATLAB code</p><p>I’ve also helped with concrete layout, foundations and site prep on a residential job, and I handle ordering and inventory at the hospital.</p><a href="case-studies/jump-simulation.html#truss">See the truss</a></div>
+          </div>
+          <div class="pick" role="tabpanel" id="pick-man" aria-labelledby="tab-man">
+            <div class="pick-pic"><img src="assets/img/claw-frame.webp" alt="Black aluminum claw machine frame with red 3D printed corner brackets" width="1400" height="1256" loading="lazy"></div>
+            <div class="pick-text"><h3>Manufacturing and product design</h3><p class="pick-big"><b>1st place</b> for our two-player claw machine</p><p>I led the frame and gantry base build on a team of five. One printed bracket kept breaking, and it took three versions to get it right.</p><a href="case-studies/claw-machine.html">See the build</a></div>
+          </div>
+          <div class="pick" role="tabpanel" id="pick-aut" aria-labelledby="tab-aut">
+            <div class="pick-pic"><img class="car" src="assets/img/mustang-flow.webp" alt="Illustrated airflow around a 2022 Mustang model" width="1600" height="700" loading="lazy"><small>Illustrative 2D airflow</small></div>
+            <div class="pick-text"><h3>Automotive and aerospace</h3><p class="pick-big"><b>120 mph</b> top speed in our wind-tunnel tests</p><p>We tested 3D printed 1965 and 2022 Mustangs, then checked the drag against SolidWorks Flow Simulation.</p><a href="case-studies/mustang-aerodynamics.html">See the drag study</a></div>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Experience -->
+      <section class="section" id="experience" aria-labelledby="exp-title">
+        <div class="section-head reveal">
+          <div>
+            <h2 id="exp-title">Experience</h2>
+          </div>
+          <p>The hospital job has run alongside my whole degree. <a href="timeline.html">See the full timeline</a></p>
+        </div>
+
+        <div class="roles">
+          <article class="role-main reveal">
+            <header><p class="ro-when"><i aria-hidden="true"></i>June 2022 to present</p><h3>Certified Pharmacy Technician</h3><p class="ro-where">Intermountain Health St. Mary’s Hospital · Grand Junction, CO</p></header>
+            <p class="ro-big"><b>100+</b><span>Omnicell automated dispensing systems I help keep stocked and ready</span></p>
+            <ul>
+              <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 6h28v36H10zM10 16h28M10 26h28M10 36h28M22 11h4M22 21h4M22 31h4"/></svg><b>Dispensing systems</b><p>Keep 100+ Omnicell automated dispensing systems stocked and ready.</p></li>
+              <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v14a10 10 0 0 1-20 0zM24 30v6M24 36c0 4 8 2 8 7M14 13h20M20 6V3h8v3"/></svg><b>Sterile compounding</b><p>Set up and run a TPN compounder during sterile compounding shifts, following strict prep, cleaning and safety procedures.</p></li>
+              <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m24 5 17 9v20l-17 9-17-9V14zM7 14l17 9 17-9M24 23v20M15 9.500l17 9"/></svg><b>Ordering and inventory</b><p>Coordinate procurement, ordering and inventory across several pharmacy technology systems.</p></li>
+              <li><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="14" r="7"/><path d="M5 41c0-9 5-14 12-14s12 5 12 14M34 10v14M27 17h14"/></svg><b>Training</b><p>Train new technicians on equipment, workflows and department procedures.</p></li>
+            </ul>
+          </article>
+          <div class="role-side">
+            <article class="ro-card reveal"><p class="ro-when">Expected May 2028</p><h3>B.S. Mechanical Engineering</h3><p class="ro-where">University of Colorado Boulder · CMU / CU Boulder Engineering Partnership Program</p><div class="ro-bar" data-degree><i></i></div></article>
+            <a class="ro-card ro-pic reveal" href="#shpe"><img src="assets/img/shpe-group.webp" alt="" loading="lazy"><p class="ro-when">October 2026</p><h3>SHPE National Convention</h3><p class="ro-where">Society of Hispanic Professional Engineers · Indianapolis, Indiana</p></a>
+            <article class="ro-card reveal"><p class="ro-when">May 2021</p><h3>Seal of Biliteracy</h3><p class="ro-where">Palisade High School</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="med2 reveal" id="medical" aria-labelledby="med-title">
+        <img src="assets/img/lineup-syringe.webp" alt="3D model of the 20 mL syringe I drew in SolidWorks" width="1500" height="365" loading="lazy">
+        <div>
+          <h2 id="med-title">How the pharmacy got me into medical devices</h2>
+          <p>The equipment I use every shift has to be easy to clean, easy to set up right, and accurate, because a patient is waiting on it. Using it is what made me want to help design it.</p>
+          <p>So for my freshman CAD project I modeled a syringe, down to how tightly the stopper seals and how freely the plunger slides.</p>
+          <a class="btn gold" href="case-studies/syringe.html">Take the syringe apart</a>
         </div>
       </section>
 
@@ -400,56 +447,6 @@
               <li data-c="sci">Circuits / Electronics for ME</li><li data-c="pro">Mechanical Engineering as a Profession</li></ul></li>
           </ol>
         </div>
-      </section>
-
-      <!-- Experience -->
-      <section class="section" id="experience" aria-labelledby="exp-title">
-        <div class="section-head reveal">
-          <div>
-            <h2 id="exp-title">Experience</h2>
-          </div>
-          <p>The hospital job has run alongside my whole degree.</p>
-        </div>
-
-        <div class="in-order reveal">
-
-          <p>Here’s how work, school and projects overlap.</p>
-
-          <a class="btn" href="timeline.html">Open the full timeline</a>
-
-        </div>
-
-        <div class="gantt reveal" data-gantt="timeline.html"></div>
-
-        <div class="roles">
-          <article class="role-main reveal">
-            <header><p class="ro-when"><i aria-hidden="true"></i>June 2022 to present</p><h3>Certified Pharmacy Technician</h3><p class="ro-where">Intermountain Health St. Mary’s Hospital · Grand Junction, CO</p></header>
-            <p class="ro-big"><b>100+</b><span>Omnicell automated dispensing systems I help keep stocked and ready</span></p>
-            <ul>
-              <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 6h28v36H10zM10 16h28M10 26h28M10 36h28M22 11h4M22 21h4M22 31h4"/></svg><b>Dispensing systems</b><p>Keep 100+ Omnicell automated dispensing systems stocked and ready.</p></li>
-              <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v14a10 10 0 0 1-20 0zM24 30v6M24 36c0 4 8 2 8 7M14 13h20M20 6V3h8v3"/></svg><b>Sterile compounding</b><p>Set up and run a TPN compounder during sterile compounding shifts, following strict prep, cleaning and safety procedures.</p></li>
-              <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m24 5 17 9v20l-17 9-17-9V14zM7 14l17 9 17-9M24 23v20M15 9.500l17 9"/></svg><b>Ordering and inventory</b><p>Coordinate procurement, ordering and inventory across several pharmacy technology systems.</p></li>
-              <li><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="14" r="7"/><path d="M5 41c0-9 5-14 12-14s12 5 12 14M34 10v14M27 17h14"/></svg><b>Training</b><p>Train new technicians on equipment, workflows and department procedures.</p></li>
-            </ul>
-          </article>
-          <div class="role-side">
-            <article class="ro-card reveal"><p class="ro-when">Expected May 2028</p><h3>B.S. Mechanical Engineering</h3><p class="ro-where">University of Colorado Boulder · CMU / CU Boulder Engineering Partnership Program</p><div class="ro-bar" data-degree><i></i></div></article>
-            <a class="ro-card ro-pic reveal" href="#shpe"><img src="assets/img/shpe-group.webp" alt="" loading="lazy"><p class="ro-when">October 2026</p><h3>SHPE National Convention</h3><p class="ro-where">Society of Hispanic Professional Engineers · Indianapolis, Indiana</p></a>
-            <article class="ro-card reveal"><p class="ro-when">May 2021</p><h3>Seal of Biliteracy</h3><p class="ro-where">Palisade High School</p></article>
-          </div>
-        </div>
-      </section>
-
-      <section class="med reveal" id="medical" aria-labelledby="med-title">
-        <div class="med-head">
-          <h2 id="med-title">How the pharmacy got me into medical devices</h2>
-          <p>Using this equipment every shift at the hospital is what made me want to help design it. Here’s what I work with, and what I’ve built so far.</p>
-        </div>
-        <ol class="med-steps">
-          <li><b>Dispensing systems</b><p>I keep 100+ automated Omnicell systems stocked and ready across the hospital. They have to work every time, because patients are waiting on what’s inside.</p></li>
-          <li><b>TPN compounder</b><p>I set up and run the machine that mixes IV nutrition during sterile shifts. It has to be easy to clean, easy to set up right, and accurate.</p></li>
-          <li><b>Syringes</b><p>For my freshman CAD project I modeled one in SolidWorks, down to how tightly the stopper seals and how freely the plunger slides.</p><a href="case-studies/syringe.html">Take it apart in 3D</a></li>
-        </ol>
       </section>
 
       <!-- SHPE -->
@@ -590,7 +587,7 @@
   <script src="assets/site.js"></script>
   <script src="assets/tech.js" defer></script>
   <script src="assets/motion.js"></script>
-  <script src="assets/timeline.js"></script>
+  <script src="assets/home.js" defer></script>
   <script src="assets/car-flow.js" defer></script>
 </body>
 </html>

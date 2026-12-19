@@ -149,3 +149,12 @@
     paint();
   }
 })();
+
+// "Watch it in 3D" in the test table: go to the machine and run the 25-point test there
+(() => {
+  const a = document.querySelector("[data-run-grid]"), root = document.querySelector("[data-claw]"); if (!a || !root) return;
+  a.addEventListener("click", e => {
+    e.preventDefault(); document.querySelector("#play").scrollIntoView(); let n = 0;
+    const id = setInterval(() => { const r = root.getBoundingClientRect(); if (root.clawState && Math.abs(r.top) < innerHeight * .4) { clearInterval(id); setTimeout(() => root.clawState.grid(), 500); } else if (n++ > 250) clearInterval(id); }, 100);
+  });
+})();

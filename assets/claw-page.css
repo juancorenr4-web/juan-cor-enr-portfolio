@@ -227,7 +227,7 @@ html:has(.cm-sub) { --navh: 68px; scroll-padding-top: calc(var(--navh) + 70px); 
 }
 .cm-more { display: none; width: fit-content; margin: 18px auto 0; }
 .cm-gal.short + .cm-more { display: flex; }
-.cm-next { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px clamp(20px, 2vw, 40px); margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: clamp(15.5px, 1.02vw, 19px); line-height: 1.5; }
+.cm-next { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(20px, 2vw, 40px); margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: clamp(15.5px, 1.02vw, 19px); line-height: 1.5; }
 .cm-next b { display: block; margin-bottom: 8px; padding-top: 16px; border-top: 2px solid var(--gold); color: var(--ink); font: 700 clamp(19px, 1.35vw, 26px)/1.15 var(--disp); }
 .prose.cm-files { display: block; padding: 0; }
 
@@ -265,3 +265,16 @@ html:has(.cm-sub) { --navh: 68px; scroll-padding-top: calc(var(--navh) + 70px); 
 @media (min-width: 861px) and (max-height: 760px) { .cm-hero > .wrap:first-child { padding-top: 14px; } .cm-hero h1 { margin: 12px 0; } .cm-go { margin-top: 18px; } .cm-facts { padding-top: 10px; padding-bottom: 14px; } }
 @media print { .cm-sub, .cm-filter, .cm-more, .bd, .bd-line { display: none !important; } .cm-day ol { display: grid !important; } }
 @media (max-width: 860px) { .cb-ui { order: -1; margin-bottom: 26px; } .cb-now { margin-top: 0; padding-top: 0; border: 0; min-height: 5.6em; } }
+
+/* 25-point test */
+.claw:not(.testing) .claw-count, .claw.testing .claw-score:not(.claw-count) { display: none; }
+.cm-run { display: inline-block; margin-left: 8px; color: var(--gold-text); font-weight: 600; white-space: nowrap; }
+
+/* what players told us */
+.cm-fun { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 14px clamp(28px, 4vw, 80px); margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--border); }
+.cm-fun h3 { grid-column: 1 / -1; margin: 0; font-size: clamp(22px, 1.7vw, 34px); }
+.cm-fun p { margin: 0; color: var(--muted); font-size: clamp(16px, 1.1vw, 20px); line-height: 1.5; }
+.cm-fun p b { display: block; margin-bottom: 6px; color: var(--ink); font: 700 clamp(40px, 4vw, 76px)/1 var(--disp); }
+.cm-fun b small { color: var(--muted); font-size: .45em; }
+.cm-fun .why { max-width: 46ch; }
+@media (max-width: 700px) { .cm-fun { grid-template-columns: 1fr 1fr; } .cm-fun .why { grid-column: 1 / -1; } .cm-run { margin-left: 0; } }

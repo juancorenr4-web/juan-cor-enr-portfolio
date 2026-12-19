@@ -81,7 +81,7 @@
   <main id="main" class="cm">
     <div class="wrap">
       <section class="cm-sec first">
-        <div class="cm-head"><h2>Grab a prize</h2><p>This is our machine in 3D, with the same strings and the same claw. Turn the cranks, lower the claw and pump the air, or press Watch it play.</p></div>
+        <div class="cm-head"><h2>Grab a prize</h2><p>This is our machine in 3D, with the same strings and the same claw. Turn the cranks, lower the claw and pump the air, or press Watch it play. The 25-point test is one we ran on the real machine.</p></div>
 <div class="claw-pin" id="play" data-claw-pin>
             <div class="claw" data-claw data-base="../assets/" tabindex="0" aria-label="Playable 3D model of the claw machine. Keys: A and D turn crank A, left and right arrows turn crank B, up and down arrows run the winch, space pumps air, O opens the claw.">
               <div class="claw-stage">
@@ -92,7 +92,7 @@
                   <button type="button" data-view="strings" aria-pressed="false">Strings</button>
                   <button type="button" data-view="claw" aria-pressed="false">Claw</button>
                 </div>
-                <div class="claw-score">Prizes <b>0</b></div>
+                <div class="claw-score">Prizes <b>0</b></div><div class="claw-score claw-count">Points <b>0</b> / 25</div>
               </div>
               <div class="claw-side">
               <p class="claw-tip" aria-live="polite">Line up with a prize, or tap one, then lower the claw.</p>
@@ -118,7 +118,7 @@
               </div>
               <div class="claw-foot">
                 <div class="claw-eq"><span>ΔX = ½(ΔA + ΔB)</span><span>ΔY = ½(ΔA − ΔB)</span></div>
-                <div class="claw-acts"><button type="button" data-act="play" aria-pressed="false">Watch it play</button><button type="button" data-act="reset">Reset</button></div>
+                <div class="claw-acts"><button type="button" data-act="play" aria-pressed="false">Watch it play</button><button type="button" data-act="grid" aria-pressed="false">25-point test</button><button type="button" data-act="reset">Reset</button></div>
               </div>
               </div>
             </div>
@@ -254,18 +254,18 @@
             <p class="cm-lead">I led the frame and the gantry base. Everything else on the machine bolts to them, so they had to be square.</p>
             <ul class="cm-list">
               <li><b>Frame and gantry base.</b> I led construction and made sure the structure was square, stable and mounted precisely.</li>
-              <li><b>Air system.</b> I helped route and fit the tubing between the pump, valve and cylinder.</li>
+              <li><b>Air and strings.</b> I helped fit the tubing between the pump, valve and cylinder, and run the gantry strings.</li>
               <li><b>Parts.</b> I sourced the plexiglass panels, donated through True Value, and the string that drives the gantry.</li>
               <li><b>Start to finish.</b> I worked through design, fabrication, assembly and testing with the team.</li>
             </ul>
           </div>
           <figure><button type="button" data-zoom><img src="../assets/img/claw-frame.webp" alt="The finished aluminum frame standing on a workbench, with red printed corner brackets" width="1400" height="1256" loading="lazy"></button><figcaption>The aluminum frame with its printed corner brackets.</figcaption></figure>
         </div>
-        <div class="cm-team"><h3>The rest of the team</h3><ul><li><b>Coulter Harris</b>Team lead, 3D printing</li><li><b>Kameron Schad</b>Primary CAD designer</li><li><b>Everett Douglass</b>Electrical, string routing</li><li><b>Tanner Roahrig</b>Gantry, plexiglass, writing</li></ul></div>
+        <div class="cm-team"><h3>The rest of the team</h3><ul><li><b>Coulter Harris</b>Team lead, 3D printing</li><li><b>Kameron Schad</b>Primary CAD designer, claw design, hand-cranked gantry idea</li><li><b>Everett Douglass</b>Electrical, string routing</li><li><b>Tanner Roahrig</b>Gantry, plexiglass, writing</li></ul></div>
       </section>
 
       <section id="prototyping" class="cm-sec">
-        <div class="cm-head"><h2>It took a few tries</h2><p>The claw went through four versions and the corner brackets went through three.</p></div>
+        <div class="cm-head"><h2>It took a few tries</h2><p>The claw went through more than five revisions and the corner brackets went through three.</p></div>
 
         <div class="cb" data-claw-build>
           <div class="cb-stage">
@@ -306,7 +306,7 @@
       <section id="testing" class="cm-sec reveal">
         <div class="cm-head"><h2>Did it work?</h2><p>We tested the machine against seven design criteria. It won 1st place.</p></div>
         <ul class="cm-nums big">
-          <li><b data-count="93" data-suffix="%">93%</b>grab success over 30 trials with 80 to 150&nbsp;g prizes</li>
+          <li><b data-count="93" data-suffix="%">93%</b>grab success with 80 to 150&nbsp;g prizes. We planned 100 trials and finished 30</li>
           <li><b data-count="9.6">9.6</b>pumps per grab on average, with no air leaks</li>
           <li><b>4.1 / 4.3&nbsp;s</b>to lower and raise the claw</li>
           <li><b data-count="50" data-suffix="+">50+</b>lifts on one 9&nbsp;V battery</li>
@@ -316,17 +316,23 @@
                 <thead><tr><th>Test</th><th>Method</th><th>Result</th></tr></thead>
                 <tbody>
                   <tr><td>Power independence</td><td>Ran full games in 3 locations with no outlet</td><td class="pass">Pass</td></tr>
-                  <tr><td>Range of motion</td><td>Steered to all 25 points on a 10&nbsp;cm grid</td><td class="pass">Pass · &lt;2&nbsp;mm backlash</td></tr>
+                  <tr><td>Range of motion</td><td>Steered to all 25 points on a 10&nbsp;cm grid <a class="cm-run" href="#play" data-run-grid>Watch it in 3D</a></td><td class="pass">Pass · &lt;2&nbsp;mm backlash</td></tr>
                   <tr><td>Z-axis control</td><td>Stopwatch over 10 cycles; checked motor heat and string wear</td><td class="pass">Pass · 4.1&nbsp;s / 4.3&nbsp;s</td></tr>
-                  <tr><td>Claw performance</td><td>30 trials, random prizes, 8–12 pumps</td><td class="pass">Pass · 93% success</td></tr>
+                  <tr><td>Claw performance</td><td>30 of 100 planned trials, random prizes, 8–12 pumps</td><td class="pass">93% success, goal was over 90%</td></tr>
                   <tr><td>Durability</td><td>8 load and gameplay-cycle runs, 3–5&nbsp;kg</td><td class="pass">7 pass, 1 marginal · 100–130 cycles</td></tr>
                   <tr><td>Transparency</td><td>Reviewers checked visibility from every side</td><td class="pass">Pass</td></tr>
-                  <tr><td>User experience</td><td>QR-code survey at a public demo</td><td class="pass">85% rated enjoyment 4–5 of 5</td></tr>
+                  <tr><td>User experience</td><td>Survey of 14 players</td><td class="pass">12 of 14 rated the fun 4 or 5 out of 5</td></tr>
                 </tbody>
               </table>
             </div>
+        <div class="cm-fun">
+          <h3>Fun to play, harder to learn</h3>
+          <p><b>4.6<small>/5</small></b>for fun</p>
+          <p><b>3.5<small>/5</small></b>for easy controls</p>
+          <p class="why">Fourteen players rated it. They liked it, but the cranks took some figuring out: turn one and the claw goes diagonally. Arrows on the cranks would be my first fix.</p>
+        </div>
         <div class="cm-money">
-          <p><b>$464.79</b> total, under the $500 limit</p>
+          <p><b>$464.79</b> total, under the $500 limit, and $11.26 under our $250 cash limit</p>
           <div role="img" aria-label="$238.74 from the team, $226.05 in donations, $35.21 left over"><i style="flex:238.74"><b>$238.74</b>from the team</i><i style="flex:226.05"><b>$226.05</b>donated</i><i class="left" style="flex:35.21"></i></div>
           <small>Donations came from True Value, eBricks and Alpine Lumber.</small>
         </div>
@@ -393,7 +399,8 @@
       <section id="lessons" class="cm-sec reveal">
         <div class="cm-head"><h2>What I’d improve</h2><p>A claw machine has far more parts than it looks like it does. Keeping a Gantt chart and splitting ownership by subsystem is what got us to a working, tested machine on time.</p></div>
         <ul class="cm-next">
-          <li><b>Square up the frame</b>Tighter tolerances on the frame and panel cutouts would improve alignment and fit.</li>
+          <li><b>Label the cranks</b>Arrows for each direction, plus a short picture guide for two players.</li>
+          <li><b>Stiffen the frame</b>My part. It moved 3 to 4&nbsp;mm when people cranked hard, within our limit but worth bracing. Tighter cutouts would help it sit square too.</li>
           <li><b>Stronger string</b>To extend the gantry’s service life.</li>
           <li><b>Metal parts</b>Metal brackets and claw parts in place of plastic, so they last longer.</li>
           <li><b>Hinged panels</b>To make maintenance easier.</li>

@@ -39,7 +39,7 @@
       if (p < 1) requestAnimationFrame(frame); else { nodes.forEach(([n, t]) => n.nodeValue = t); h.classList.remove("decoding"); h.removeAttribute("aria-label"); h.style.height = h.style.overflow = ""; }
     })(t0);
   }
-  if (!calm && IO) {
+  if (!calm && IO && !document.body.classList.contains("home")) {
     const heads = document.querySelectorAll("main section h2, .prose h2, .hire2 h2, .shpe2 h2");
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); decode(e.target); } }), { threshold: .6 });
     heads.forEach(h => io.observe(h));
