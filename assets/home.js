@@ -12,8 +12,12 @@
     new ResizeObserver(size).observe(list.parentElement); document.fonts && document.fonts.ready.then(size); wide.addEventListener("change", size); size();
     // a short pause, so crossing the list on the way to the picture doesn't flip through every project
     cards.forEach(c => { c.addEventListener("pointerenter", e => { if (e.pointerType === "mouse" && wide.matches) { clearTimeout(timer); timer = setTimeout(pick, 90, c); } }); c.addEventListener("pointerleave", () => clearTimeout(timer)); c.addEventListener("focus", () => pick(c)); });
-    const keep = () => { const on = cards.find(c => c.classList.contains("on") && !c.hidden); if (!on) pick([...list.children].find(c => !c.hidden)); };
-    new MutationObserver(keep).observe(list, { subtree: true, attributeFilter: ["hidden"] }); pick(cards[0]);
+    const shown = () => [...list.querySelectorAll(".project-card")].filter(c => !c.hidden);
+    pick(cards[0]);
+    // a filter or a new order shows its result: matches only, first one open, and a way back
+    const tools = document.querySelector(".proj-tools"), note = document.createElement("p"); note.className = "pi-note"; note.hidden = true; note.innerHTML = '<span></span><button type="button">Show all</button>'; list.append(note);
+    const sift = () => { const s = shown(); note.hidden = s.length === cards.length; note.firstChild.textContent = `Showing ${s.length} of ${cards.length} projects.`; if (s[0]) pick(s[0]); list.classList.remove("sift"); void list.offsetWidth; list.classList.add("sift"); };
+    if (tools) { tools.addEventListener("click", e => { if (e.target.closest("[data-f]")) sift(); }); tools.addEventListener("change", sift); note.querySelector("button").addEventListener("click", () => tools.querySelector('[data-f=""]').click()); }
   }
   const clip = document.querySelector(".win video");
   if (clip && !document.documentElement.classList.contains("calm") && !matchMedia("(prefers-reduced-motion: reduce)").matches) new IntersectionObserver(es => es[es.length - 1].isIntersecting ? clip.play().catch(() => {}) : clip.pause(), { threshold: .35 }).observe(clip);

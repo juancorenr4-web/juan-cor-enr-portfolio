@@ -31,8 +31,8 @@ body.home main section h2 > .sheet-no.sheet-no, .home .hud-c { display: none !im
 .home .proj-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-bottom: 18px; } .proj-tools .proj-count { display: none; }
 @media (min-width: 1000px) {
   .pidx { --pic: 57%; --cap: clamp(150px, 11.5vw, 230px); position: relative; display: flex !important; flex-direction: column; gap: 0; height: clamp(520px, min(45vw, calc(100svh - 250px)), 1000px); padding-right: calc(var(--pic) + clamp(24px, 2.6vw, 60px)); }
-  .pidx .project-card { position: static !important; display: flex !important; flex-direction: row !important; flex: 1; align-items: center; overflow: visible; margin: 0 !important; padding: 0 !important; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none !important; box-shadow: none !important; transform: none !important; will-change: auto; contain: none; clip-path: none; filter: none; transform-style: flat !important; perspective: none; max-height: 190px; grid-column: auto; animation: none; }
-  .pidx .project-card[hidden] { display: none; } .pidx .project-card:last-of-type { border-bottom: 1px solid var(--border); }
+  .pidx .project-card { position: static !important; display: flex !important; flex-direction: row !important; flex: 1; align-items: center; overflow: visible; margin: 0 !important; padding: 0 !important; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none !important; box-shadow: none !important; transform: none !important; will-change: auto; contain: none; clip-path: none; filter: none; transform-style: flat !important; perspective: none; max-height: clamp(110px, 8.4vw, 190px); grid-column: auto; animation: none; }
+  .pidx .project-card[hidden] { display: none !important; } .pidx .project-card:last-of-type { border-bottom: 1px solid var(--border); }
   .pidx .project-body { position: static; flex: 1; align-self: center !important; width: auto; min-width: 0; margin: 0; display: block; padding: 8px 0 8px 18px; zoom: 1 !important; border-left: 3px solid transparent; transition: border-color .25s, padding .35s var(--ease); background: none; transform: none; }
   .pidx .project-body h3 { margin: 4px 0 0; color: var(--muted); font: 700 clamp(20px, 1.72vw, 40px)/1.05 var(--disp); transition: color .25s; } .pidx .project-meta { margin: 0; font-size: clamp(13.5px, .92vw, 17px); }
   .pidx .project-card.on .project-body { border-color: var(--gold); } .pidx .project-card.on h3 { color: var(--ink); } .pidx .project-card:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
@@ -50,8 +50,10 @@ body.home main section h2 > .sheet-no.sheet-no, .home .hud-c { display: none !im
 }
 @media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
   .pidx.live .project-card.on .project-media { animation: pi-in .5s cubic-bezier(.3, .1, .2, 1); } .pidx.live .project-card.on .project-media > * { animation: pi-grow .8s cubic-bezier(.2, .7, .2, 1); }
+  .pidx.sift .project-card:not([hidden]) .project-body { animation: pi-sift .4s cubic-bezier(.2, .7, .2, 1) backwards; }
   .pidx.live .project-card.on .pi-more > * { animation: pi-up .5s cubic-bezier(.2, .7, .2, 1) .08s backwards; }
 }
+@keyframes pi-sift { from { opacity: 0; translate: 0 10px; } }
 @keyframes pi-in { from { opacity: 0; } }
 @keyframes pi-grow { from { transform: scale(1.06); } }
 @keyframes pi-up { from { transform: translateY(12px); } }
@@ -62,6 +64,8 @@ body.home main section h2 > .sheet-no.sheet-no, .home .hud-c { display: none !im
   .pidx .project-media :is(.tag, .car-label, .car-source, figcaption, canvas, .clip-btn, button), .pidx .clip + .clip { display: none !important; } .pidx .clip-pair { display: block; } .pidx .clip, .pidx .clip video { position: static; width: 100%; height: 100%; object-fit: cover; } .pidx .car-flow, .pidx .car-flow img { display: block !important; opacity: 1 !important; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }
   .pidx .project-body { padding: 0; } .pidx .project-body h3 { margin: 3px 0 6px; font: 700 clamp(19px, 5vw, 28px)/1.1 var(--disp); } .pidx .project-meta { margin: 0; font-size: 13px; } .pi-more > :not(.metrics) { display: none; } .pi-more .metrics { margin: 0; } .pi-more .metrics li:not(:first-child) { display: none; }
 }
+
+.pi-note { order: 9; margin: 0; padding: 16px 0 16px 21px; color: var(--muted); font-size: clamp(15px, 1vw, 18px); } .pi-note[hidden] { display: none; } .pi-note button { margin-left: 10px; padding: 6px 0; border: 0; background: none; color: var(--gold-text); font: 700 1em/1.2 var(--sans); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; } @media (max-width: 999px) { .pi-note { padding-left: 0; } }
 
 /* ---- pharmacy to medical ---- */
 .med2 { position: relative; display: flex; align-items: center; min-height: clamp(480px, 40vw, 860px); margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); padding: 60px max(20px, calc((100vw - var(--wrap)) / 2 + 28px)); overflow: hidden; color: #f4efe4; background: radial-gradient(60% 90% at 76% 50%, #33260f, #0a0908 76%); }

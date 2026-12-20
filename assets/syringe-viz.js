@@ -5,6 +5,7 @@
   const IN = 0.0254;
   // Positions read from the model: scale marks 0 and 20, stopper sealing edge, stopper seated on the plunger
   const MARK0 = 3.5712, PER_ML = 2.72 / 20, SEAL_EDGE = -0.104, SEAT = 4.408;
+  const CONE = [3.6, 3.728];                 // inside of the barrel: where the bore starts to narrow, and where the tip channel begins
   const BARREL = [-0.083, 4.14], STOPPER = [-0.307, 0.06], PLUNGER = [-0.003, 4.283];
 
   const VS = `
@@ -26,10 +27,12 @@
       if (uFluid > 0.5) {                              // liquid: soft light, fresnel edge, slow shimmer
         vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
         float d = max(dot(n, normalize(vec3(-0.4, 0.75, 0.6))), 0.0);
-        float rim = pow(1.0 - abs(n.z), 2.5);
+        float round = min(1.0, length(vN));            // sloped faces are sent with short normals: no edge glow there, so the cone matches the barrel
+        float rim = pow(1.0 - abs(n.z), 2.5) * round * round;
+        d = mix(0.42, d, round);
         float sh = 0.05 * sin(vL.y * 900.0 - uTime * 2.2) + 0.04 * sin(vL.x * 1400.0 + uTime * 1.3);
         vec3 c = uColor * (0.55 + d * 0.55 + sh) + rim * 0.25;
-        gl_FragColor = vec4(c, min(1.0, uGlass + rim * 0.3)); return;
+        gl_FragColor = vec4(c, min(1.0, uGlass + rim * 0.3 + (1.0 - round) * 0.1)); return;
       }
       if (uLine > 0.5) { gl_FragColor = vec4(uColor, uGlass); return; }
       if (uCut > 0.5 && !gl_FrontFacing) {            // cut face: section hatching
@@ -42,6 +45,8 @@
       float spec = pow(max(dot(reflect(-normalize(vec3(-0.4, 0.75, 0.6)), n), vec3(0.0, 0.0, 1.0)), 0.0), 40.0);
       vec3 c = uColor * (0.28 + d) + spec * 0.35 + vec3(0.87, 0.70, 0.36) * rim * 0.22;
       float a = uGlass < 1.0 ? uGlass + rim * 0.45 + spec * 0.6 : 1.0;
+      float w = length(vL.xz);
+      if (uFluid > 0.2 && vL.y > 0.0914 && vL.y < 0.0947 && (vL.y < 0.0937 || w < 0.0033)) a *= 0.5;     // glass over the liquid in the shoulder cone: keep it clear, so the color shows
       gl_FragColor = vec4(c, a);
     }`;
 
@@ -91,21 +96,31 @@
     const ui = { ml: q("[data-syr=ml]"), ex: q("[data-syr=explode]"), cut: q("[data-syr=cut]"), reset: q("[data-syr=reset]"), mlOut: q("[data-out=ml]"), exOut: q("[data-out=explode]"), read: q(".syr-readout"),
       draw: q("[data-syr=draw]"), push: q("[data-syr=push]"), full: q("[data-syr=full]"), fluids: [...root.querySelectorAll("[data-fluid]")], hud: q(".syr-hud") };
 
-    // liquid column: a capped cylinder on the barrel axis, rebuilt each frame (positions use the model's packing)
+    // liquid: outlines of [height, radius] turned around the barrel axis and capped at both ends, rebuilt each frame
     const fl = { pos: gl.createBuffer(), nor: gl.createBuffer(), n: 0 };
-    function liquid(segs) {
-      const P = [], N = [], SEG = 48, pk = v => (v + 0.06) / 0.2;
-      segs.forEach(([y0, y1, r]) => {
-        if (y1 - y0 < 0.002) return;
-        const R = r * IN, A = y0 * IN, B = y1 * IN;
+    // section view: the flat face of the liquid where it is sliced, fitted around the stopper's cone nose
+    const NOSE = 0.164;
+    function face(shape, seal) {
+      const P = [], N = [], pk = v => (v * IN + 0.06) / 0.2, at = y => { for (let k = 1; k < shape.length; k++) { const [a, p] = shape[k - 1], [b, q] = shape[k]; if (y <= b) return p + (q - p) * (y - a) / (b - a); } return 0; }, nose = y => Math.max(0, 0.3875 * (1 - (y - seal) / NOSE)), top = shape[shape.length - 1][0];
+      const ys = [...shape.map(([y]) => y), seal + NOSE].filter(y => y <= top).sort((a, b) => a - b);
+      for (let k = 1; k < ys.length; k++) { const a = ys[k - 1], b = ys[k]; if (b - a < 1e-4) continue; const oa = at(a), ob = at(b), ia = Math.min(oa, nose(a)), ib = Math.min(ob, nose(b));
+        for (const s of [-1, 1]) for (const [r, y] of [[ia, a], [oa, a], [ob, b], [ia, a], [ob, b], [ib, b]]) { P.push(pk(s * r), pk(y), pk(-0.0005)); N.push(0, 0, 1); } }
+      gl.bindBuffer(gl.ARRAY_BUFFER, fl.pos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, fl.nor); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(N), gl.DYNAMIC_DRAW); fl.n = P.length / 3;
+    }
+    function liquid(shapes) {
+      const P = [], N = [], SEG = 48, pk = v => (v + 0.06) / 0.2, v = (x, y, z, nx, ny, nz) => { P.push(pk(x), pk(y), pk(z)); N.push(nx, ny, nz); };
+      shapes.forEach(shape => {
+        const S = shape.filter(([y], k) => !k || y > shape[k - 1][0] + 1e-4).map(([y, r]) => [y * IN, r * IN]), last = S.length - 1; if (last < 1) return;
         for (let i = 0; i < SEG; i++) {
-          const a0 = i / SEG * Math.PI * 2, a1 = (i + 1) / SEG * Math.PI * 2;
-          const x0 = Math.cos(a0), z0 = Math.sin(a0), x1 = Math.cos(a1), z1 = Math.sin(a1);
-          const v = (x, y, z, nx, ny, nz) => { P.push(pk(x), pk(y), pk(z)); N.push(nx, ny, nz); };
-          v(R * x0, A, R * z0, x0, 0, z0); v(R * x1, A, R * z1, x1, 0, z1); v(R * x1, B, R * z1, x1, 0, z1);
-          v(R * x0, A, R * z0, x0, 0, z0); v(R * x1, B, R * z1, x1, 0, z1); v(R * x0, B, R * z0, x0, 0, z0);
+          const a0 = i / SEG * Math.PI * 2, a1 = (i + 1) / SEG * Math.PI * 2, x0 = Math.cos(a0), z0 = Math.sin(a0), x1 = Math.cos(a1), z1 = Math.sin(a1);
+          for (let k = 0; k < last; k++) {
+            const [A, R] = S[k], [B, Q] = S[k + 1], l = Math.hypot(B - A, R - Q) * (Math.abs(R - Q) > 1e-6 ? 5 : 1), c = (B - A) / l, u = (R - Q) / l;
+            v(R * x0, A, R * z0, x0 * c, u, z0 * c); v(R * x1, A, R * z1, x1 * c, u, z1 * c); v(Q * x1, B, Q * z1, x1 * c, u, z1 * c);
+            v(R * x0, A, R * z0, x0 * c, u, z0 * c); v(Q * x1, B, Q * z1, x1 * c, u, z1 * c); v(Q * x0, B, Q * z0, x0 * c, u, z0 * c);
+          }
+          const [A, R] = S[0], [B, Q] = S[last];
           v(0, A, 0, 0, -1, 0); v(R * x1, A, R * z1, 0, -1, 0); v(R * x0, A, R * z0, 0, -1, 0);
-          v(0, B, 0, 0, 1, 0); v(R * x0, B, R * z0, 0, 1, 0); v(R * x1, B, R * z1, 0, 1, 0);
+          v(0, B, 0, 0, 1, 0); v(Q * x0, B, Q * z0, 0, 1, 0); v(Q * x1, B, Q * z1, 0, 1, 0);
         }
       });
       gl.bindBuffer(gl.ARRAY_BUFFER, fl.pos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.DYNAMIC_DRAW);
@@ -163,12 +178,15 @@
       bind(plunger, plung); fill(plunger, [0.86, 0.84, 0.78], 1); lines(plunger, [0.35, 0.29, 0.16], 0.8);
       bind(stopper, stop); fill(stopper, [0.55, 0.54, 0.55], 1); lines(stopper, gold, 0.7);
       // liquid between the stopper's sealing edge and the tip, plus the nozzle channel and any stream
+      // (in section view the barrel is solid, so it goes first and the liquid sits in front of it)
+      if (st.cut) { bind(barrel, 0); fill(barrel, [0.62, 0.7, 0.76], 1); lines(barrel, gold, 0.7); }
       const F = FLUIDS[st.fluid], show = F.a * Math.max(0, 1 - e * 5);
       if (show > 0.01) {
-        const seal = MARK0 - st.ml * PER_ML, segs = [[seal, MARK0 + 0.03, 0.372]];
-        if (st.ml > 0.05) segs.push([MARK0, BARREL[1] - 0.02, 0.032]);
-        if (st.stream > 0.01) segs.push([BARREL[1], BARREL[1] + 2.4 * st.stream, 0.024]);
-        liquid(segs);
+        const seal = MARK0 - st.ml * PER_ML, shapes = [];
+        // one body of liquid: straight bore, the cone at the shoulder, then the channel out through the tip
+        if (st.ml > 0.05) shapes.push([[seal, 0.373], [CONE[0], 0.373], [CONE[1], 0.046], [BARREL[1] - 0.004, 0.046]]);
+        if (st.stream > 0.01) shapes.push([[BARREL[1], 0.04], [BARREL[1] + 0.3, 0.026], [BARREL[1] + 0.3 + 2.1 * st.stream, 0.024]]);
+        if (st.cut && shapes[0] && st.ml > 0.05) face(shapes[0], seal); else liquid(shapes);
         gl.uniform1f(U.uShift, 0); gl.uniform1f(U.uFluid, 1); gl.uniform1f(U.uLine, 0); gl.uniform1f(U.uTime, performance.now() / 1000);
         gl.uniform3fv(U.uColor, F.c); gl.uniform1f(U.uGlass, show);
         gl.bindBuffer(gl.ARRAY_BUFFER, fl.pos); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
@@ -176,13 +194,12 @@
         gl.depthMask(show > 0.8); gl.drawArrays(gl.TRIANGLES, 0, fl.n); gl.depthMask(true);
         gl.uniform1f(U.uFluid, 0);
       }
-      bind(barrel, 0);
-      if (st.cut) { fill(barrel, [0.62, 0.7, 0.76], 1); lines(barrel, gold, 0.7); }
-      else {
+      if (!st.cut) {
+        bind(barrel, 0); gl.uniform1f(U.uFluid, show > 0.01 && st.ml > 0.05 ? 0.3 : 0);
         gl.depthMask(false); gl.enable(gl.CULL_FACE);
         gl.cullFace(gl.FRONT); fill(barrel, [0.75, 0.82, 0.88], 0.08);
         gl.cullFace(gl.BACK); fill(barrel, [0.75, 0.82, 0.88], 0.12);
-        gl.disable(gl.CULL_FACE); lines(barrel, gold, 0.85); gl.depthMask(true);
+        gl.disable(gl.CULL_FACE); gl.uniform1f(U.uFluid, 0); lines(barrel, gold, 0.85); gl.depthMask(true);
       }
     }
     const ask = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
