@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Timeline | Juan Corona Enriquez">
   <meta property="og:description" content="CU Boulder mechanical engineering student. Claw machine design, Mustang drag study, materials testing.">
-  <meta property="og:image" content="assets/img/claw-cad.jpg">
+  <meta property="og:image" content="https://orange-pond-00026ca10.6.azurestaticapps.net/assets/img/claw-cad.jpg">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="jce-logo.png" type="image/png">
@@ -24,6 +24,7 @@
   <script src="assets/theme.js"></script>
   <link rel="stylesheet" href="assets/motion.css">
   <link rel="stylesheet" href="assets/timeline.css">
+  <link rel="stylesheet" href="assets/ride.css">
 </head>
 
 <body>
@@ -53,117 +54,97 @@
     </div>
   </nav>
 
-  <header class="band">
-    <div class="wrap">
-      <p class="crumbs"><a href="index.html">Home</a> / Timeline</p>
-      <div class="detail-hero" style="padding-bottom:34px">
-        <h1>How I got here</h1>
-        <p class="lede">I’ve worked in a hospital pharmacy the whole way through my engineering degree. Pick a row to jump to it, or scroll and let the gear do the work.</p>
+  <main id="main" class="rp">
+    <section class="ride" data-ride aria-label="Timeline, from 2022 to 2028">
+      <div class="ride-pin">
+        <div class="ride-year" aria-hidden="true"></div>
+        <canvas class="ride-gear" aria-hidden="true"></canvas>
+        <p class="crumbs ride-crumb"><a href="index.html">Home</a> / Timeline</p>
+        <div class="ride-hub" aria-hidden="true"><small></small><b></b></div>
       </div>
-      <div class="gantt reveal" data-gantt="" style="margin-bottom:54px"></div>
-    </div>
-  </header>
-
-  <main id="main">
-    <div class="wrap">
-      <div class="tl-tools">
-        <button type="button" class="btn gold tl-run" data-run aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span>Run the gear</span></button>
-        <div class="tl-set" role="group" aria-label="Highlight projects that used">
-          <button type="button" data-filter="" aria-pressed="true">Everything</button>
-          <button type="button" data-filter="cad" aria-pressed="false">CAD</button>
-          <button type="button" data-filter="build" aria-pressed="false">Building</button>
-          <button type="button" data-filter="testing" aria-pressed="false">Testing</button>
-          <button type="button" data-filter="analysis" aria-pressed="false">Analysis</button>
-        </div>
-        <div class="tl-set" role="group" aria-label="Order">
-          <button type="button" data-order="new" aria-pressed="true">Newest first</button>
-          <button type="button" data-order="old" aria-pressed="false">Oldest first</button>
-        </div>
-      </div>
-
-      <div class="tl">
-        <div class="tl-rail" aria-hidden="true">
-          <svg class="rack"></svg><svg class="rack rack-gold"></svg>
-          <div class="pinion"><svg class="idler"></svg><svg class="drive"></svg><div class="hub"><span class="mon"></span><span class="yr"></span><span class="pos"></span></div></div>
-        </div>
-        <ol class="tl-list">
-          <li class="tl-item slim" id="degree" data-date="2028-5">
-            <div class="tl-card reveal"><div class="tl-body">
-              <p class="tl-when">Expected May 2028</p><h2>B.S. Mechanical Engineering</h2>
-              <p style="margin:0">University of Colorado Boulder, through the CMU / CU Boulder Engineering Partnership Program.</p>
-            </div></div>
+        <ol class="ride-list">
+          <li class="stop intro" id="start" data-t="2022-6">
+            <div class="stop-txt"><h1>How I got here</h1>
+              <p>A hospital pharmacy job, an engineering degree and everything I’ve built along the way.</p>
+              <p class="ride-hint">Scroll, and the gear rolls down through it.</p>
+              <div class="stop-acts"><button type="button" class="btn gold" data-run><span>Run the gear</span></button><a class="btn ghost" href="#schedule">See the schedule</a></div></div>
           </li>
-          <li class="tl-item slim" id="next" data-date="2027-6">
-            <div class="tl-card tl-open reveal"><div class="tl-body">
-              <p class="tl-when">Summer 2027</p><h2>This spot is open</h2>
-              <p>I’m looking for an engineering internship. Medical devices, power, construction, manufacturing, automotive: I’m open to all of it, and happy to relocate.</p>
-              <div class="tl-actions"><a class="btn gold" href="mailto:juancorenr4@gmail.com?subject=Summer%202027%20engineering%20internship">Fill this spot</a><a class="btn" href="index.html#contact">Contact me</a></div>
-            </div></div>
+          <li class="stop" id="pharmacy" data-t="2022-6">
+            <div class="stop-pic art" data-a="1.25"><svg viewBox="0 0 400 320" aria-hidden="true"><g class="a"><rect x="178" y="26" width="196" height="286" rx="10"/><path d="M178 84h196M178 141h196M178 198h196M178 255h196"/></g><path class="b" d="M262 55h28M262 112h28M262 169h28M262 226h28M262 283h28M276 26v286"/><g class="a"><path d="M84 312V22M40 312h88M62 30h44"/><path d="M48 44h58l6 12v62a35 35 0 0 1-70 0V56z"/></g><path class="b" d="M42 92h70M77 153v34M77 187c0 26 46 12 46 44v36"/><circle class="c" cx="348" cy="55" r="6"/><path class="c drop" d="M77 160c-7 10-8 13-8 16a8 8 0 0 0 16 0c0-3-1-6-8-16z"/></svg></div>
+            <div class="stop-txt"><p class="stop-when">June 2022, and still there</p><h2>Pharmacy technician</h2>
+              <p>I keep the hospital’s dispensing systems ready, set up a TPN compounder and train new technicians.<span class="more"> Using that equipment is what got me interested in medical devices.</span></p>
+              <p class="stop-num"><b>100+</b>Omnicell systems kept stocked</p>
+              <div class="stop-acts"><a class="btn gold" href="index.html#medical">Why medical devices</a></div></div>
           </li>
-          <li class="tl-item" id="jump" data-date="2026-11">
-            <a class="tl-card reveal" href="case-studies/jump-simulation.html">
-              <div class="tl-media" style="view-transition-name: media-jump"><img src="assets/img/matlab-code.jpg" alt="MATLAB code for the jump model next to its speed curve, which peaks at 361 meters per second" width="1240" height="795" loading="lazy"></div>
-              <div class="tl-body"><p class="tl-when">Fall 2026</p><h2>Engineering problems in MATLAB</h2>
-                <p>Code and results for five problems, including a model of the 2012 stratosphere jump.</p>
-                <div class="tl-result"><b>4.4%</b> off the real top speed</div></div>
-            </a>
+          <li class="stop" id="syringe" data-t="2024-11">
+            <div class="stop-pic" data-a="4.11" data-s="0.93"><img src="assets/img/lineup-syringe.webp" alt="3D model of the 20 mL syringe" width="1500" height="365"></div>
+            <div class="stop-txt"><p class="stop-when">Fall 2024</p><h2>20 <span class="nc">mL</span> syringe</h2>
+              <p>My freshman CAD project. Every part modeled in SolidWorks, assembled and fully dimensioned.</p>
+              <p class="stop-num"><b>3 parts</b>and 4 drawings</p>
+              <div class="stop-acts"><a class="btn gold" href="case-studies/syringe.html">Open the project</a></div></div>
           </li>
-          <li class="tl-item" id="mustang" data-date="2026-11">
-            <a class="tl-card reveal" href="case-studies/mustang-aerodynamics.html">
-              <div class="tl-media" style="view-transition-name: media-mustang"><div class="car-flow" data-car-flow data-compact data-base="assets/" role="img" aria-label="Animated side view of the 1965 and 2022 Mustang models with illustrative airflow"><img data-fallback src="assets/img/mustang-flow.webp" alt="" width="1600" height="700"><canvas></canvas><div class="car-label" data-car-label></div><span class="car-source flow-note">Illustrative 2D airflow</span></div></div>
-              <div class="tl-body"><p class="tl-when">Fall 2026</p><h2>Mustang drag study</h2>
-                <p>Printed scale models of a 1965 and a 2022 Mustang, tested them in a wind tunnel and checked the results in SolidWorks Flow Simulation.</p>
-                <div class="tl-result"><b>5.6%</b> lower drag coefficient for the 2022 model</div></div>
-            </a>
+          <li class="stop" id="trebuchet" data-t="2025-2">
+            <div class="stop-pic" data-a="0.7"><img src="assets/img/lineup-trebuchet.webp" alt="3D model of our wooden trebuchet" width="708" height="1011"></div>
+            <div class="stop-txt"><p class="stop-when">February 2025</p><h2>Trebuchet challenge</h2>
+              <p>Our arm whips almost a full turn before it throws. We kept refining it as the rules changed.</p>
+              <p class="stop-num"><b>1st</b>of 25 teams</p>
+              <div class="stop-acts"><a class="btn gold" href="case-studies/trebuchet.html">Open the project</a></div></div>
           </li>
-          <li class="tl-item" id="shpe" data-date="2026-10">
-            <a class="tl-card reveal" href="index.html#shpe">
-              <div class="tl-media"><img src="assets/img/shpe-familia.webp" alt="Juan Corona Enriquez behind the FAMILIA letters at the SHPE National Convention" width="1600" height="703" loading="lazy" style="object-position:46% 50%"></div>
-              <div class="tl-body"><p class="tl-when">October 2026</p><h2>SHPE National Convention</h2>
-                <p style="margin:0">Four days in Indianapolis with the Society of Hispanic Professional Engineers. I learned a lot, met great people and found companies I hadn’t known about.</p></div>
-            </a>
+          <li class="stop" id="claw" data-t="2025-3">
+            <div class="stop-pic" data-a="0.917"><img src="assets/img/lineup-claw.webp" alt="3D model of the claw machine" width="1100" height="1200"></div>
+            <div class="stop-txt"><p class="stop-when">March to May 2025</p><h2>Claw machine</h2>
+              <p>Two players crank it, and air closes the claw. Built by a team of five. I led the frame and gantry base.</p>
+              <p class="stop-num"><b>1st place</b>with 93% grab success</p>
+              <div class="stop-acts"><a class="btn gold" href="case-studies/claw-machine.html">Open the project</a></div></div>
           </li>
-          <li class="tl-item" id="steel" data-date="2025-11">
-            <a class="tl-card reveal" href="case-studies/carburizing.html">
-              <div class="tl-media"><img src="assets/img/carb-indents.jpg" alt="Microscope view of Vickers indents in polished steel" width="684" height="588" loading="lazy" style="object-position:50% 42%"></div>
-              <div class="tl-body"><p class="tl-when">November 2025</p><h2>Carburized steel</h2>
-                <p>Heat-treated two steel specimens, then measured hardness from the edge inward. The data didn’t show the case I expected, and I reported that.</p>
-                <div class="tl-result"><b>31 vs 60</b> HRC at the center, 2 hours vs 6</div></div>
-            </a>
+          <li class="stop" id="steel" data-t="2025-11">
+            <div class="stop-pic steel" data-a="1.896" data-s="0.94"><img src="assets/img/lineup-steel.webp" alt="Two steel cylinders glowing orange at furnace temperature" width="1054" height="556"></div>
+            <div class="stop-txt"><p class="stop-when">November 2025</p><h2>Carburized steel</h2>
+              <p>Two specimens, 2 and 6 hours in the furnace. The data didn’t show the hard case I expected, and I reported that.</p>
+              <p class="stop-num"><b>31 vs 60</b>HRC at the center, 2 hours vs 6</p>
+              <div class="stop-acts"><a class="btn gold" href="case-studies/carburizing.html">Open the project</a></div></div>
           </li>
-          <li class="tl-item" id="claw" data-date="2025-3">
-            <a class="tl-card reveal" href="case-studies/claw-machine.html">
-              <div class="tl-media" style="view-transition-name: media-claw"><img class="fit" src="assets/img/lineup-claw.webp" alt="3D model of the claw machine" width="1100" height="1200" loading="lazy"></div>
-              <div class="tl-body"><p class="tl-when">March to May 2025</p><h2>Claw machine</h2>
-                <p>A hand-cranked, two-player machine with a pneumatic claw, built by a team of five. I led the frame and gantry base build.</p>
-                <div class="tl-result"><b>1st place</b> with 93% grab success over 30 trials</div></div>
-            </a>
+          <li class="stop" id="mustang" data-t="2026-8">
+            <div class="stop-pic cars" data-a="2.35"><img class="old" src="assets/img/mustang-1965-side.webp" alt="1965 Mustang Fastback model" width="1520" height="480"><img class="new" src="assets/img/mustang-2022-side.webp" alt="2022 Mustang GT model" width="1520" height="480"></div>
+            <div class="stop-txt"><p class="stop-when">August to November 2026</p><h2>Mustang drag study</h2>
+              <p>A 1965 and a 2022 Mustang, 3D printed, run in a wind tunnel, then checked in SolidWorks.</p>
+              <p class="stop-num"><b>5.6%</b>lower drag coefficient for the 2022</p>
+              <div class="stop-acts"><a class="btn gold" href="case-studies/mustang-aerodynamics.html">Open the project</a></div></div>
           </li>
-          <li class="tl-item" id="trebuchet" data-date="2025-2">
-            <a class="tl-card reveal" href="case-studies/trebuchet.html">
-              <div class="tl-media" style="view-transition-name: media-treb"><img class="fit" src="assets/img/lineup-trebuchet.webp" alt="3D model of our wooden trebuchet" width="708" height="1011" loading="lazy"></div>
-              <div class="tl-body"><p class="tl-when">February 2025</p><h2>Trebuchet challenge</h2>
-                <p>Our arm whips almost a full turn before it throws. We kept refining it as the competition constraints changed.</p>
-                <div class="tl-result"><b>1st</b> of 25 teams</div></div>
-            </a>
+          <li class="stop" id="shpe" data-t="2026-10">
+            <div class="stop-pic frame" data-a="1.85" data-s="0.86"><img src="assets/img/shpe-familia.webp" alt="Juan Corona Enriquez behind the FAMILIA letters at the SHPE National Convention" width="1600" height="703"></div>
+            <div class="stop-txt"><p class="stop-when">October 2026</p><h2>SHPE National Convention</h2>
+              <p>Four days in Indianapolis with the Society of Hispanic Professional Engineers.<span class="more"> I learned a lot, met great people and found companies I hadn’t known about.</span></p>
+              <div class="stop-acts"><a class="btn gold" href="index.html#shpe">See the trip</a></div></div>
           </li>
-          <li class="tl-item" id="syringe" data-date="2024-12">
-            <a class="tl-card reveal" href="case-studies/syringe.html">
-              <div class="tl-media" style="view-transition-name: media-syringe;background:radial-gradient(ellipse at 100% 0,#3c3019,transparent 60%),#0b0b0b"><img class="fit" src="assets/img/lineup-syringe.webp" alt="3D model of the 20 mL syringe" width="1500" height="365" loading="lazy"></div>
-              <div class="tl-body"><p class="tl-when">December 2024</p><h2>20 mL syringe</h2>
-                <p>My freshman CAD project: every part modeled in SolidWorks, assembled and fully dimensioned.</p>
-                <div class="tl-result"><b>3 parts</b> and 4 drawings</div></div>
-            </a>
+          <li class="stop" id="jump" data-t="2026-11">
+            <div class="stop-pic frame" data-a="1.56" data-s="0.94"><img src="assets/img/matlab-code.jpg" alt="MATLAB code for the jump model next to its speed curve, which peaks at 361 meters per second" width="1240" height="795"></div>
+            <div class="stop-txt"><p class="stop-when">Fall 2026</p><h2>Engineering in MATLAB</h2>
+              <p>Five problems solved in code, including a model of the 2012 stratosphere jump.</p>
+              <p class="stop-num"><b>4.4%</b>off the real top speed</p>
+              <div class="stop-acts"><a class="btn gold" href="case-studies/jump-simulation.html">Open the project</a></div></div>
           </li>
-          <li class="tl-item slim" id="pharmacy" data-date="2022-6">
-            <div class="tl-card reveal"><div class="tl-body">
-              <p class="tl-when">June 2022, and still there</p><h2>Pharmacy technician</h2>
-              <p>Intermountain Health St. Mary’s Hospital. I keep automated dispensing systems ready, set up a TPN compounder for sterile work, and train new technicians. Using that equipment every shift is what got me interested in medical devices.</p>
-              <div class="tl-result"><b>100+</b> Omnicell systems kept stocked</div>
-            </div></div>
+          <li class="stop open" id="next" data-t="2027-5">
+            <div class="stop-pic slot" data-a="1.5"><div><b>Your team</b><span>10 to 12 weeks, starting mid-May</span></div></div>
+            <div class="stop-txt"><p class="stop-when">Summer 2027</p><h2>This spot is open</h2>
+              <p><span class="more">I’m looking for an engineering internship. </span>Medical devices, power, construction, manufacturing, automotive: I’m open to all of it, and happy to relocate.</p>
+              <div class="stop-acts"><a class="btn gold" href="mailto:juancorenr4@gmail.com?subject=Summer%202027%20engineering%20internship">Fill this spot</a><a class="btn ghost" href="index.html#contact">Contact me</a></div></div>
+          </li>
+          <li class="stop" id="degree" data-t="2028-5">
+            <div class="stop-pic art" data-a="1.62"><svg viewBox="0 0 420 259" aria-hidden="true"><g class="a"><path d="M210 38 388 112 210 186 32 112z"/><path d="M112 148v62c0 24 44 42 98 42s98-18 98-42v-62"/></g><path class="b" d="M210 112 350 134v74M112 178c0 24 44 42 98 42s98-18 98-42"/><path class="c" d="M341 206h18l8 40h-34z"/><circle class="c" cx="210" cy="112" r="7"/></svg></div>
+            <div class="stop-txt"><p class="stop-when">Expected May 2028</p><h2>B.S. Mechanical Engineering</h2>
+              <p>University of Colorado Boulder, through the CMU / CU Boulder Engineering Partnership Program.</p>
+              <div class="stop-acts"><a class="btn gold" href="index.html#projects">See all my projects</a><a class="btn ghost" href="Resumejce.pdf" target="_blank" rel="noopener">Résumé</a></div></div>
           </li>
         </ol>
-      </div>
+      <div class="ride-bar"><button type="button" class="ride-run" data-run aria-pressed="false"><span>Run the gear</span></button><div class="ride-track" role="group" aria-label="Jump to a stop"></div></div>
+    </section>
+
+    <div class="wrap">
+      <section id="schedule" class="rp-sched" aria-labelledby="sched-title">
+        <div class="rp-head"><h2 id="sched-title">All of it, on one chart</h2><p>Work, school and projects, side by side. Pick a row to roll to that stop.</p></div>
+        <div class="gantt reveal" data-gantt=""></div>
+      </section>
     </div>
   </main>
 
@@ -184,6 +165,6 @@
   <script src="assets/tech.js" defer></script>
   <script src="assets/motion.js"></script>
   <script src="assets/timeline.js"></script>
-  <script src="assets/car-flow.js" defer></script>
+  <script src="assets/ride.js" defer></script>
 </body>
 </html>

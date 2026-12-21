@@ -963,8 +963,8 @@ if (document.querySelector(".hero-band")) { const top = () => document.documentE
   addEventListener("click", e => {
     const a = e.target.closest?.("a[href]"); if (!a || a.target || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     const key = PAGE[(a.pathname.match(/case-studies\/([\w-]+)\.html$/) || [])[1]]; if (!key) return;
-    const box = a.closest(".lu-car, .np, .win, .tl-card, .project-card, .pick, .med2, .co-terms a") || a;
-    const pic = [...box.querySelectorAll(".lu-pic, .project-media, .tl-media, .pick-pic, img, video")].find(p => { const r = p.getBoundingClientRect(); return r.width > 60 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(p).visibility !== "hidden"; });
+    const box = a.closest(".lu-car, .np, .win, .stop, .project-card, .pick, .med2, .co-terms a") || a;
+    const pic = [...box.querySelectorAll(".lu-pic, .project-media, .stop-pic, .pick-pic, img, video")].find(p => { const r = p.getBoundingClientRect(); return r.width > 60 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(p).visibility !== "hidden"; });
     // one picture per name: anything else on this page gives its name up
     document.querySelectorAll('[style*="view-transition-name"], [data-vt]').forEach(p => { p.style.viewTransitionName = "none"; });
     if (pic) { pic.dataset.vt = ""; pic.style.viewTransitionName = "media-" + key; }
