@@ -595,7 +595,8 @@ window.lineChart = lineChart;
     ["trebuchet", "Trebuchet challenge"],
     ["syringe", "Luer-lock syringe"],
     ["timeline", "Engineering timeline"],
-    ["jump-simulation", "MATLAB problems"]
+    ["jump-simulation", "MATLAB problems"],
+    ["outside", "Outside engineering"]
   ];
   const file = (location.pathname.split("/").pop() || "index.html").replace(".html", "") || "index";
   const idx = Math.max(0, sheets.findIndex(s => s[0] === file));
@@ -971,4 +972,136 @@ if (document.querySelector(".hero-band")) { const top = () => document.documentE
   });
   // fetch a page when a link is pressed or hovered, so it's ready by the time it opens
   if (HTMLScriptElement.supports?.("speculationrules")) { const s = document.createElement("script"); s.type = "speculationrules"; s.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: "/*" }, { not: { href_matches: "/assets/*" } }, { not: { href_matches: "/*.pdf" } }] }, eagerness: "moderate" }] }); document.head.append(s); }
+})();
+
+/* ---------- Quick finder: Ctrl+K, / or the search button jumps to any project, skill, page or action ---------- */
+(() => {
+  const me = document.currentScript;
+  if (!me || !window.HTMLDialogElement || !("showModal" in HTMLDialogElement.prototype)) return;
+  const root = new URL("../", me.src).href, here = location.href.split("#")[0], mail = "juancorenr4@gmail.com";
+  const P = (t, sub, url, pic, kw) => ({ g: "Projects", t, sub, url: root + url, pic: root + "assets/img/" + pic, kw });
+  const T = (t, sub, url, kw) => ({ g: "Try it", t, sub, url: root + url, kw });
+  const G = (t, sub, url, kw) => ({ g: "Pages", t, sub, url: /^https?:/.test(url) ? url : root + url, kw });
+  const items = [
+    P("MST Claw Machine", "1st place · 93% grab success", "case-studies/claw-machine.html", "lineup-claw.webp", "claw machine cad solidworks 3d printing petg pneumatics corexy gantry string assembly team budget prototyping fabrication"),
+    P("Trebuchet challenge", "1st of 25 teams", "case-studies/trebuchet.html", "lineup-trebuchet.webp", "trebuchet design build physics energy competition testing prototyping fabrication"),
+    P("Mustang drag study", "5.6% lower drag coefficient", "case-studies/mustang-aerodynamics.html", "mustang-2022-side.webp", "mustang car wind tunnel cfd flow simulation solidworks fluids aerodynamics drag 3d printing automotive testing team"),
+    P("20 mL syringe", "3 parts, 4 drawings in SolidWorks", "case-studies/syringe.html", "lineup-syringe.webp", "syringe cad solidworks drawings medical devices luer lock assembly"),
+    P("Carburized steel", "31 → 60 HRC after 6 hours", "case-studies/carburizing.html", "lineup-steel.webp", "steel carburizing materials hardness vickers rockwell heat treatment astm e384 lab report microscope manufacturing testing"),
+    P("Problems in MATLAB", "A 39 km jump model, and four more", "case-studies/jump-simulation.html", "matlab-code.jpg", "matlab code programming numerical methods simulation tensile stress truss heat transfer newton analysis"),
+    T("Play the claw machine in 3D", "Claw machine", "case-studies/claw-machine.html#play", "game interactive"),
+    T("Fire the trebuchet yourself", "Trebuchet", "case-studies/trebuchet.html#fire", "game interactive physics launch"),
+    T("Run the wind tunnel", "Mustang drag study", "case-studies/mustang-aerodynamics.html#tunnel", "interactive cfd airflow"),
+    T("Fill the syringe", "20 mL syringe", "case-studies/syringe.html#fill", "interactive 3d volume liquid"),
+    T("Test the steel", "Carburized steel", "case-studies/carburizing.html#marks", "interactive hardness vickers indent"),
+    T("Jump from 39 km", "Problems in MATLAB", "case-studies/jump-simulation.html#model", "stratosphere simulation freefall"),
+    G("Home", "", "index.html", "start main portfolio"),
+    G("Timeline", "2022 to 2028, one gear turn at a time", "timeline.html", "history years schedule"),
+    G("What I bring to an internship", "Summer 2027", "index.html#internship", "hire intern summer 2027"),
+    G("Experience", "Hospital pharmacy technician since June 2022", "index.html#experience", "work job pharmacy technician"),
+    G("How the pharmacy got me into medical devices", "", "index.html#medical", "medical devices pharmacy"),
+    G("Skills and coursework", "", "index.html#skills", "classes tools software courses"),
+    G("SHPE National Convention", "Indianapolis, October 2026", "index.html#shpe", "shpe hispanic engineers"),
+    G("About me", "", "index.html#about", "bio story family"),
+    G("Outside engineering", "F1, fútbol, golf and the outdoors", "outside.html", "hobbies formula 1 soccer golf fishing hiking rafting red bull"),
+    G("Contact and references", "", "index.html#contact", "reach references"),
+    { g: "Do it", t: "Email me", sub: mail, url: `mailto:${mail}?subject=Summer%202027%20engineering%20internship`, kw: "contact mail hire" },
+    { g: "Do it", t: "Copy my email", sub: mail, act: "copy", kw: "clipboard contact" },
+    { g: "Do it", t: "Open my résumé", sub: "PDF", url: root + "Resumejce.pdf", kw: "resume cv" },
+    { g: "Do it", t: "Download the portfolio PDF", sub: "9 pages", url: root + "assets/docs/Juan-Corona-Enriquez-Portfolio.pdf", kw: "print summary" },
+    { g: "Do it", t: "LinkedIn", sub: "", url: "https://www.linkedin.com/in/mecengineering-juancorenr", kw: "profile connect" },
+    { g: "Do it", t: "GitHub", sub: "The code behind this site", url: "https://github.com/juancorenr4-web", kw: "code source" },
+    { g: "Do it", t: "Switch light or dark", sub: "", act: "theme", kw: "theme mode color" }
+  ];
+  const icon = { "Try it": '<path d="M8 5.5v13l10.5-6.5z"/>', Pages: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/>', "Do it": '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>' };
+  const pretty = { solidworks: "SolidWorks", matlab: "MATLAB", cad: "CAD", cfd: "CFD", petg: "PETG", "3d": "3D", astm: "ASTM", e384: "E384", corexy: "CoreXY", vickers: "Vickers", rockwell: "Rockwell", newton: "Newton", luer: "Luer", shpe: "SHPE" };
+  const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  items.forEach(it => { it.n = norm(it.t); it.s = norm(it.sub || ""); it.k = norm(it.kw || ""); });
+
+  const dlg = document.createElement("dialog");
+  dlg.className = "finder"; dlg.setAttribute("aria-label", "Jump to");
+  dlg.innerHTML = `<div class="fx-in"><div class="fx-head"><span class="fx-prompt" aria-hidden="true">&gt;_</span><input type="text" role="combobox" aria-expanded="true" aria-controls="fx-list" aria-autocomplete="list" aria-label="Jump to a project, a skill, a page or an action" placeholder="Jump to a project, a skill or an action" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><ul id="fx-list" role="listbox" aria-label="Results"></ul><div class="fx-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span>Try “SolidWorks”, “wind tunnel” or “résumé”</span></div></div>`;
+  document.body.appendChild(dlg);
+  const input = dlg.querySelector("input"), list = dlg.querySelector("ul");
+  let shown = [], at = 0, opener = null;
+
+  const render = () => {
+    const q = norm(input.value.trim()), words = q.split(/\s+/).filter(Boolean);
+    if (!words.length) shown = items.filter(it => it.g !== "Pages" || /^(Timeline|What I bring)/.test(it.t)).map(it => ({ it }));
+    else shown = items.map((it, i) => {
+      let score = 0; const hits = [];
+      for (const w of words) {
+        if (it.n.startsWith(w)) score += 4; else if (it.n.split(/[\s-]+/).some(x => x.startsWith(w))) score += 3; else if (it.n.includes(w)) score += 2;
+        else if (it.s.includes(w)) score += 1.5; else if (it.k.includes(w)) { score += 1; hits.push(it.k.split(" ").find(x => x.startsWith(w)) || w); } else return null;
+      }
+      return { it, score: score - i / 1000, hit: hits.map(h => pretty[h] || h).join(" ") };
+    }).filter(Boolean).sort((a, b) => b.score - a.score);
+    at = 0;
+    let last = "";
+    list.innerHTML = shown.length ? shown.map(({ it, hit }, i) => {
+      const head = !words.length && it.g !== last ? `<li class="fx-h" role="presentation">${it.g}</li>` : ""; last = it.g;
+      const pic = it.pic ? `<img src="${it.pic}" alt="" loading="lazy">` : `<svg viewBox="0 0 24 24" aria-hidden="true">${icon[it.g]}</svg>`;
+      const sub = hit ? `${esc(it.sub || "")}${it.sub ? " · " : ""}uses <mark>${esc(hit)}</mark>` : esc(it.sub || "");
+      return `${head}<li class="fx" role="option" id="fx-${i}" data-i="${i}" aria-selected="${i === 0}"><span class="fx-pic${it.pic ? "" : " ic"}">${pic}</span><span class="fx-t"><b>${esc(it.t)}</b>${sub ? `<small>${sub}</small>` : ""}</span><span class="fx-g">${it.g}</span></li>`;
+    }).join("") : `<li class="fx-empty" role="presentation">Nothing for “${esc(input.value.trim())}”. Try “CAD”, “wind tunnel” or “résumé”.</li>`;
+    input.setAttribute("aria-activedescendant", shown.length ? "fx-0" : "");
+  };
+  const move = d => {
+    if (!shown.length) return;
+    list.querySelector(`#fx-${at}`)?.setAttribute("aria-selected", "false");
+    at = (at + d + shown.length) % shown.length;
+    const li = list.querySelector(`#fx-${at}`); li.setAttribute("aria-selected", "true"); li.scrollIntoView({ block: "nearest" });
+    input.setAttribute("aria-activedescendant", li.id);
+  };
+  const go = i => {
+    const it = shown[i]?.it; if (!it) return;
+    if (it.act === "copy") {
+      const done = () => { const s = list.querySelector(`#fx-${i} small`); if (s) s.textContent = "Copied. Talk soon!"; setTimeout(() => dlg.close(), 900); };
+      navigator.clipboard?.writeText(mail).then(done, () => { location.href = `mailto:${mail}`; });
+      return;
+    }
+    dlg.close();
+    if (it.act === "theme") { document.querySelector(".nav .theme-btn:not(.gear-btn):not(.find-btn), .theme-btn.floating")?.click(); return; }
+    if (/^https?:/.test(it.url) && !it.url.startsWith(root)) { open(it.url, "_blank", "noopener"); return; }
+    const [page, hash] = it.url.split("#");
+    if (hash && page === here) { const el = document.getElementById(hash); if (el) { el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); history.replaceState(null, "", "#" + hash); return; } }
+    location.href = it.url;
+  };
+  const show = () => { if (dlg.open) return; opener = document.activeElement; input.value = ""; render(); dlg.showModal(); input.focus(); };
+
+  input.addEventListener("input", render);
+  input.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+    else if (e.key === "Enter") { e.preventDefault(); go(at); }
+  });
+  list.addEventListener("click", e => { const li = e.target.closest(".fx"); if (li) go(+li.dataset.i); });
+  list.addEventListener("pointermove", e => { const li = e.target.closest(".fx"); if (li && +li.dataset.i !== at) move(+li.dataset.i - at); });
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener("close", () => { if (opener && document.contains(opener)) opener.focus({ preventScroll: true }); });
+  document.addEventListener("keydown", e => {
+    const typing = e.target.closest?.("input, textarea, select, [contenteditable='true']");
+    if ((e.key === "k" || e.key === "K") && (e.ctrlKey || e.metaKey) && !e.altKey) { e.preventDefault(); dlg.open ? dlg.close() : show(); }
+    else if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); show(); }
+  });
+
+  // a search button in the nav, next to the settings and theme buttons
+  const menu = document.querySelector(".nav .menu-btn");
+  if (menu) {
+    const b = document.createElement("button");
+    const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+    b.type = "button"; b.className = "theme-btn find-btn"; b.title = `Jump to anything (${mac ? "⌘" : "Ctrl+"}K)`; b.setAttribute("aria-label", "Jump to anything"); b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-keyshortcuts", "Control+K /");
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>';
+    b.addEventListener("click", show);
+    menu.before(b);
+    // on phones the button moves into the menu, so the name in the bar keeps its room
+    const ul = document.getElementById("nav-links");
+    if (ul) {
+      const li = document.createElement("li"); li.className = "nav-find";
+      li.innerHTML = '<button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>Search the site</button>';
+      li.firstChild.addEventListener("click", () => { if (ul.classList.contains("open")) menu.click(); show(); });
+      ul.prepend(li);
+    }
+  }
 })();

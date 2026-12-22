@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /assets/backup/
+
+Sitemap: https://orange-pond-00026ca10.6.azurestaticapps.net/sitemap.xml

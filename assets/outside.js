@@ -79,6 +79,36 @@
     });
   }
 
+  /* ---------- Verstappen, race by race: finishing place at every Grand Prix this season ---------- */
+  const run = $("[data-f1-run]");
+  if (run) {
+    const API = "https://api.jolpi.ca/ergast/f1";
+    const races = async y => (await getJSON(`${API}/${y}/drivers/max_verstappen/results.json?limit=40`)).MRData.RaceTable;
+    (async () => {
+      let T = await races("current");
+      if (!T.Races.length && T.season) T = await races(Number(T.season) - 1);       // before the first race of a new season, show the last one
+      if (!T.Races.length) return;
+      const rows = T.Races.map(r => { const x = r.Results[0], fin = /^(Finished|\+)/.test(x.status), pos = parseInt(x.positionText, 10); return { round: +r.round, name: r.raceName, pos: fin && pos ? pos : 0, shown: fin && pos ? "P" + pos : "DNF", pts: +x.points, why: x.status }; });
+      const wins = rows.filter(r => r.pos === 1).length, pods = rows.filter(r => r.pos && r.pos <= 3).length, dnf = rows.filter(r => !r.pos).length;
+      $("[data-run-title]", run).textContent = `Verstappen’s ${T.season}, race by race`;
+      $("[data-run-sum]", run).innerHTML = [[wins, wins === 1 ? "win" : "wins"], [pods, "podiums"], [dnf, dnf === 1 ? "race not finished" : "races not finished"], [rows.length, "Grands Prix"]].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("");
+      const bars = $(".run-bars", run), read = $(".run-read", run);
+      const say = r => `Round ${r.round} · ${r.name} · ` + (r.pos ? `${r.shown}, ${r.pts} point${r.pts === 1 ? "" : "s"}` : `did not finish (${r.why.toLowerCase()})`);
+      rows.forEach((r, i) => {
+        const b = el("button", "run-b" + (r.pos === 1 ? " win" : r.pos && r.pos <= 3 ? " pod" : !r.pos ? " dnf" : ""));
+        b.type = "button"; b.style.setProperty("--h", r.pos ? ((21 - Math.min(r.pos, 20)) / 20).toFixed(3) : 0); b.style.setProperty("--i", i);
+        b.setAttribute("aria-label", say(r)); b.innerHTML = `<i></i><span>${r.round}</span>`;
+        const on = () => { bars.querySelectorAll(".run-b.on").forEach(x => x.classList.remove("on")); b.classList.add("on"); read.textContent = say(r); };
+        b.addEventListener("pointerenter", on); b.addEventListener("focus", on); b.addEventListener("click", on);
+        bars.append(b);
+      });
+      const last = bars.lastElementChild; last.classList.add("on"); read.textContent = say(rows[rows.length - 1]);
+      bars.addEventListener("pointerleave", () => { if (!bars.contains(document.activeElement)) { bars.querySelectorAll(".run-b.on").forEach(x => x.classList.remove("on")); last.classList.add("on"); read.textContent = say(rows[rows.length - 1]); } });
+      run.hidden = false;
+      if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { run.classList.add("grow"); io.disconnect(); } }, { threshold: .3 }); io.observe(run); } else run.classList.add("grow");
+    })().catch(() => { /* the card stays hidden if the results don't load */ });
+  }
+
   /* ---------- F1 photo drifts sideways as you scroll ---------- */
   const shot = $(".f1-shot img");
   if (shot && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -136,7 +166,8 @@
         const comp = ev.competitions[0], st = ev.status.type, live = st.state === "in", round = comp.status?.period || 1;
         const players = [...comp.competitors].sort((a, b) => (a.order || 999) - (b.order || 999));
         const head = el("div", "golf-head"); const h = el("p", "match-head"); if (live) h.append(el("i", "dot")); h.append(live ? (comp.status?.type?.state === "post" ? "This week · between rounds" : "Live now") : st.state === "pre" ? "Starts " + when(ev.date, { month: "short", day: "numeric" }) : "Final");
-        head.append(h, el("b", "golf-name", ev.name), el("small", "", comp.status?.type?.detail || st.detail || ""));
+        const det = comp.status?.type?.detail || st.detail || "";
+        head.append(h, el("b", "golf-name", ev.name)); if (det && det !== h.textContent) head.append(el("small", "", det));         // no second "Final" under the title
         const table = el("table", "golf-table"), tr = table.createTHead().insertRow(); ["Pos", "Player", "To par", "Round", "Thru"].forEach(c => { const th = el("th", "", c); tr.append(th); });
         const tb = table.createTBody(), show = all ? players : players.slice(0, 10);
         show.forEach((p, i) => {
@@ -164,22 +195,145 @@
   }
 })();
 
-/* ---------- Penalty kick: pick a corner, the keeper guesses ---------- */
+/* ---------- Penalty shootout: aim anywhere, hold, and let go when the ring is tightest. The keeper learns your habits. ---------- */
 document.querySelectorAll("[data-pk]").forEach(pk => {
-  const ball = pk.querySelector(".pk-ball"), gk = pk.querySelector(".pk-gk"), msg = pk.querySelector(".pk-msg"), you = pk.querySelector("[data-pk-you]"), keep = pk.querySelector("[data-pk-gk]"), btns = [...pk.querySelectorAll("[data-aim]")];
-  const SHOT = { l: "translate(-78px,-86px) scale(.62)", c: "translate(0,-92px) scale(.6)", r: "translate(78px,-86px) scale(.62)" }, DIVE = { l: "translate(-62px,8px) rotate(-72deg)", c: "translate(0,-12px)", r: "translate(62px,8px) rotate(72deg)" };
-  const SAY = { goal: ["Goal! Top corner.", "Goal. The keeper went the wrong way.", "Back of the net."], save: ["Saved. The keeper guessed right.", "Denied! Try another corner.", "Stopped on the line."] };
-  let score = [0, 0], busy = false;
-  btns.forEach(b => b.addEventListener("click", () => {
-    if (busy) return; busy = true; btns.forEach(x => x.disabled = true);
-    const aim = b.dataset.aim, guess = "lcr"[Math.floor(Math.random() * 3)], goal = aim !== guess;
-    ball.style.transform = SHOT[aim]; gk.style.transform = DIVE[guess];
-    setTimeout(() => {
-      goal ? score[0]++ : score[1]++; you.textContent = score[0]; keep.textContent = score[1];
-      const list = SAY[goal ? "goal" : "save"]; msg.textContent = list[Math.floor(Math.random() * list.length)]; pk.classList.toggle("scored", goal); pk.classList.toggle("saved", !goal);
-    }, 520);
-    setTimeout(() => { ball.style.transform = ""; gk.style.transform = ""; pk.classList.remove("scored", "saved"); busy = false; btns.forEach(x => x.disabled = false); }, 1800);
-  }));
+  const cv = pk.querySelector("canvas"), msg = pk.querySelector(".pk-msg"), dotsEl = pk.querySelector("[data-pk-dots]");
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm");
+  // the scene in its own units: goal mouth 180 wide and 60 tall (a real goal is 3 times wider than tall), ball on the spot below
+  const W = 320, H = 200, GL = 70, GR = 250, GT = 70, GB = 130, SPOT = { x: 160, y: 184 }, KICKS = 5, POST = 3.2;
+  let k = 1, ox = 0, oy = 0, aim = { x: 160, y: 98 }, hold = 0, phase = "aim", kicks = [], shot = null, keeper = { x: 160, y: 130, ang: 0, reach: 0 }, raf = 0, hist = [], best = 0, burst = [];
+  try { best = +localStorage.getItem("pkBest") || 0; } catch (e) { /* private mode */ }
+  const clampAim = () => { aim.x = Math.max(36, Math.min(284, aim.x)); aim.y = Math.max(34, Math.min(128, aim.y)); };
+  const toScene = e => { const r = cv.getBoundingClientRect(), z = r.width / cv.clientWidth || 1; return { x: ((e.clientX - r.left) / z - ox) / k, y: ((e.clientY - r.top) / z - oy) / k }; };
+  const ring = () => hold ? Math.abs(Math.cos(Math.PI * ((performance.now() - hold) / 900))) : 1;      // 1 wide open, 0 tightest, every 0.9 s
+  const dots = () => { dotsEl.innerHTML = [...Array(KICKS)].map((_, i) => `<i class="${kicks[i] === true ? "y" : kicks[i] === false ? "n" : ""}"></i>`).join(""); dotsEl.setAttribute("aria-label", `${kicks.filter(Boolean).length} goals from ${kicks.length} of ${KICKS} kicks`); };
+  const ease = t => 1 - Math.pow(1 - t, 3);
+
+  function draw() {
+    const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; const z = cv.getBoundingClientRect().width / w || 1, d = Math.min(devicePixelRatio || 1, 2) * z;   // z: the page is scaled up on big screens
+    if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+    const c = cv.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h);
+    k = Math.min(w / W, h / H); ox = (w - W * k) / 2; oy = (h - H * k) / 2; c.translate(ox, oy); c.scale(k, k);
+    // night stadium: floodlight glow and the crowd
+    let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0b140c"); g.addColorStop(.36, "#122416"); g.addColorStop(.37, "#2b6230"); g.addColorStop(1, "#1d4a22"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    g = c.createRadialGradient(160, -10, 5, 160, -10, 170); g.addColorStop(0, "#dfb45d40"); g.addColorStop(1, "#dfb45d00"); c.fillStyle = g; c.fillRect(0, 0, W, 74);
+    for (let i = 0; i < 90; i++) { const x = (i * 37.3) % W, y = 10 + ((i * 17) % 40); c.fillStyle = i % 7 ? "#ffffff14" : "#dfb45d55"; c.fillRect(x, y, 2.2, 2.2); }
+    // mowing stripes, narrower toward the goal
+    for (let i = 0; i < 7; i++) { const y0 = 74 + i * i * 2.6, y1 = 74 + (i + 1) * (i + 1) * 2.6; if (i % 2) { c.fillStyle = "#ffffff0b"; c.fillRect(0, y0, W, y1 - y0); } }
+    // six-yard box, goal line and the spot
+    c.strokeStyle = "#ffffffb5"; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, GB); c.lineTo(W, GB); c.moveTo(42, GB); c.lineTo(26, 152); c.lineTo(294, 152); c.lineTo(278, GB); c.stroke();
+    c.fillStyle = "#ffffffcc"; c.beginPath(); c.ellipse(SPOT.x, SPOT.y + 4, 2.6, 1.2, 0, 0, 7); c.fill();
+    // net, bulging where a goal went in
+    const bulge = shot && shot.res === "goal" && shot.t > 1 ? Math.max(0, 1 - (shot.t - 1) * 1.6) : 0;
+    const NB = (x, y) => { if (!bulge) return [x, y]; const dx = x - shot.p.x, dy = y - shot.p.y, f = Math.exp(-(dx * dx + dy * dy) / 500) * bulge * 7; return [x + dx * f / 40, y + dy * f / 40 - f * .3]; };
+    c.fillStyle = "#ffffff0a"; c.fillRect(GL, GT, GR - GL, GB - GT); c.strokeStyle = "#ffffff38"; c.lineWidth = .6; c.beginPath();
+    for (let x = GL + 6; x < GR; x += 6) for (let y = GT; y < GB; y += 2) { const [a, b] = NB(x, y), [a2, b2] = NB(x, y + 2); c.moveTo(a, b); c.lineTo(a2, b2); }
+    for (let y = GT + 6; y < GB; y += 6) for (let x = GL; x < GR; x += 3) { const [a, b] = NB(x, y), [a2, b2] = NB(x + 3, y); c.moveTo(a, b); c.lineTo(a2, b2); }
+    c.stroke();
+    // keeper: hips at (x, y), turned by ang as he dives
+    c.save(); c.translate(keeper.x, keeper.y - 17); c.rotate(keeper.ang);
+    c.strokeStyle = "#c99a45"; c.lineWidth = 4; c.lineCap = "round";
+    c.beginPath(); c.moveTo(-3, 0); c.lineTo(-5, 17); c.moveTo(3, 0); c.lineTo(5, 17); c.stroke();                 // legs
+    c.fillStyle = "#dfb45d"; c.beginPath(); c.roundRect(-7, -22, 14, 23, 4); c.fill();                              // shirt
+    c.strokeStyle = "#dfb45d"; c.lineWidth = 3.6; const arm = 14 + keeper.reach * 8;
+    c.beginPath(); c.moveTo(-6, -19); c.lineTo(-6 - arm * .7, -19 - arm * .7); c.moveTo(6, -19); c.lineTo(6 + arm * .7, -19 - arm * .7); c.stroke();   // arms up
+    c.fillStyle = "#f7e3b0"; c.beginPath(); c.arc(-6 - arm * .7, -19 - arm * .7, 2.6, 0, 7); c.arc(6 + arm * .7, -19 - arm * .7, 2.6, 0, 7); c.fill(); // gloves
+    c.fillStyle = "#e8c47a"; c.beginPath(); c.arc(0, -28, 5.2, 0, 7); c.fill();                                       // head
+    c.restore();
+    // posts and crossbar, drawn over the net and keeper
+    c.strokeStyle = "#fff"; c.lineWidth = POST; c.lineJoin = "round"; c.beginPath(); c.moveTo(GL, GB); c.lineTo(GL, GT); c.lineTo(GR, GT); c.lineTo(GR, GB); c.stroke();
+    // the ball: on the spot, or in flight toward its point in the goal
+    let bx = SPOT.x, by = SPOT.y, br = 6.4;
+    if (shot) { const t = Math.min(shot.t, 1), e = ease(t); bx = SPOT.x + (shot.p.x - SPOT.x) * e; by = SPOT.y + (shot.p.y - SPOT.y) * e - Math.sin(Math.PI * t) * 10; br = 6.4 - 3.4 * e;
+      if (shot.t > 1) { const u = Math.min(1, shot.t - 1); bx = shot.p.x + shot.out.x * u; by = shot.p.y + shot.out.y * u + 40 * u * u * (shot.res === "goal" ? 0 : 1); br = 3 + (shot.res === "goal" ? -.6 * u : 1.2 * u); } }
+    c.fillStyle = "#00000055"; c.beginPath(); c.ellipse(bx + 1, (shot ? Math.max(by, GB) : SPOT.y) + br * .55, br * .9, br * .35, 0, 0, 7); c.fill();
+    c.fillStyle = "#fff"; c.beginPath(); c.arc(bx, by, br, 0, 7); c.fill(); c.fillStyle = "#111"; c.beginPath(); c.arc(bx, by, br * .36, 0, 7); c.fill();
+    // aim: crosshair plus the accuracy ring that tightens and opens while you hold
+    if (phase === "aim") { const r = 4 + 24 * ring(); c.strokeStyle = hold ? (r < 9 ? "#9be38f" : "#f0cf89") : "#f0cf89aa"; c.lineWidth = 1.4; c.beginPath(); c.arc(aim.x, aim.y, r, 0, 7); c.stroke();
+      c.lineWidth = 1; c.beginPath(); c.moveTo(aim.x - 4, aim.y); c.lineTo(aim.x + 4, aim.y); c.moveTo(aim.x, aim.y - 4); c.lineTo(aim.x, aim.y + 4); c.stroke(); }
+    // gold confetti on a goal
+    burst.forEach(p => { c.fillStyle = p.c; c.fillRect(p.x, p.y, 2, 3); });
+    if (shot && shot.t > 1 && shot.big) { c.globalAlpha = Math.max(0, 1 - (shot.t - 1.4) * 1.5); c.fillStyle = shot.res === "goal" ? "#f0cf89" : "#ffb3a7"; c.font = "700 26px 'Chakra Petch', sans-serif"; c.textAlign = "center"; c.fillText(shot.big, 160, 56); c.globalAlpha = 1; }
+  }
+
+  function decide(p) {
+    // which side the keeper dives: a coin flip at first, then weighted toward where you keep shooting
+    const side = x => x < 130 ? "L" : x > 190 ? "R" : "C", w = { L: .4, C: .2, R: .4 }, recent = hist.slice(-4);
+    recent.forEach(s => w[s] += .22);
+    let r = Math.random() * (w.L + w.C + w.R), dive = r < w.L ? "L" : r < w.L + w.C ? "C" : "R";
+    const tx = dive === "L" ? 102 + Math.random() * 22 : dive === "R" ? 218 - Math.random() * 22 : 160, ty = dive === "C" ? 96 : 86 + Math.random() * 34;
+    const read = recent.length >= 3 && recent.filter(s => s === side(p.x)).length >= 3 && dive === side(p.x);
+    return { dive, tx, ty, read };
+  }
+  function outcome(p, kp) {
+    const inX = p.x > GL + POST / 2 && p.x < GR - POST / 2, inY = p.y > GT + POST / 2 && p.y < GB;
+    if ((Math.abs(p.x - GL) < POST || Math.abs(p.x - GR) < POST) && p.y > GT - 1 && p.y < GB) return "post";
+    if (Math.abs(p.y - GT) < POST && p.x > GL - 1 && p.x < GR + 1) return "bar";
+    if (!inX) return "wide"; if (!inY) return "over";
+    // the keeper covers a circle around his hands and his body along the dive
+    const hx = kp.tx, hy = kp.ty, reachHands = kp.dive === "C" ? 22 : 17, d1 = Math.hypot(p.x - hx, p.y - hy);
+    const ax = 160, ay = 122, vx = hx - ax, vy = hy - ay, u = Math.max(0, Math.min(1, ((p.x - ax) * vx + (p.y - ay) * vy) / (vx * vx + vy * vy || 1))), d2 = Math.hypot(p.x - ax - vx * u, p.y - ay - vy * u);
+    return d1 < reachHands || d2 < 10 ? "saved" : "goal";                                               // hands, or anywhere along the body in the dive
+  }
+  const SAY = {
+    goal: ["Goal! The keeper went the wrong way.", "Goal. Right where you aimed it.", "Back of the net."], top: ["Top corner. Unstoppable."],
+    saved: ["Saved. The keeper guessed right.", "Saved! Try the other side.", "Stopped. Too close to the keeper."], post: ["Off the post!"], bar: ["Off the crossbar!"], wide: ["Wide. Just past the post."], over: ["Over the bar."]
+  };
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+
+  function shoot(q) {
+    if (phase !== "aim") return; hold = 0; phase = "fly";
+    const err = 4 + 24 * q, a = Math.random() * 2 * Math.PI, rr = err * Math.sqrt(Math.random()) * .8, p = { x: aim.x + Math.cos(a) * rr, y: aim.y + Math.sin(a) * rr * .8 };
+    const kp = decide(p), res = outcome(p, kp), top = res === "goal" && p.y < GT + 16 && (p.x < GL + 26 || p.x > GR - 26);
+    hist.push(p.x < 130 ? "L" : p.x > 190 ? "R" : "C");
+    const out = res === "goal" ? { x: (p.x - 160) * .05, y: 4 } : res === "saved" ? { x: (p.x - kp.tx) * 1.6 + (p.x < 160 ? -30 : 30), y: -20 } : res === "post" ? { x: p.x < 160 ? 30 : -30, y: 26 } : res === "bar" ? { x: (p.x - 160) * .2, y: -30 } : { x: (p.x - 160) * .3, y: -10 };
+    shot = { p, kp, res, out, t: 0, big: res === "goal" ? "GOAL!" : res === "saved" ? "SAVED" : res === "post" || res === "bar" ? "WOODWORK" : "MISSED" };
+    const good = res === "goal"; kicks.push(good); dots();
+    let line = pick(top ? SAY.top : SAY[res]); if (res === "saved" && kp.read) line = "Saved. The keeper read you: you went that way 3 times in a row.";
+    const finish = () => {
+      msg.textContent = line; pk.classList.toggle("scored", good); pk.classList.toggle("saved", !good);
+      if (good && !calm()) for (let i = 0; i < 26; i++) burst.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * 120, vy: -40 - Math.random() * 90, c: i % 3 ? "#dfb45d" : "#fff", life: 1.2 });   // confetti when it hits the net
+      if (kicks.length === KICKS) {
+        const n = kicks.filter(Boolean).length, rec = n > best; if (rec) { best = n; try { localStorage.setItem("pkBest", n); } catch (e) { /* private mode */ } }
+        msg.textContent = `${line} That’s ${n} of ${KICKS}${rec ? ", your best yet" : best ? `. Your best is ${best}` : ""}. Tap the goal to go again.`; phase = "done";
+      } else phase = "wait";
+    };
+    if (calm()) { shot.t = 1.2; keeper = { x: 160 + (kp.tx - 160) * .7, y: 130, ang: (kp.tx - 160) / 70, reach: 1 }; draw(); finish(); setTimeout(next, 1400); return; }
+    let t0 = performance.now(), told = false;
+    const step = now => {
+      const s = (now - t0) / 1000; shot.t = s / .44;                                                  // ball reaches the goal in 0.44 s
+      const kt = Math.max(0, Math.min(1, (s - .1) / .34)), ke = ease(kt), dx = kp.tx - 160;            // the keeper reacts after 0.1 s
+      keeper = { x: 160 + dx * .62 * ke, y: 130 - (kp.dive === "C" ? 6 * Math.sin(Math.PI * kt) : 0) - Math.max(0, (118 - kp.ty) * .5 * ke), ang: dx / 66 * ke, reach: ke };
+      burst.forEach(b => { b.x += b.vx * .016; b.y += b.vy * .016; b.vy += 140 * .016; b.life -= .016; }); burst = burst.filter(b => b.life > 0);
+      if (!told && shot.t >= 1) { told = true; finish(); }
+      draw();
+      if (s < 1.6 || burst.length) raf = requestAnimationFrame(step); else next();
+    };
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(step);
+  }
+  function next() {
+    if (phase === "fly") return;
+    shot = null; keeper = { x: 160, y: 130, ang: 0, reach: 0 }; pk.classList.remove("scored", "saved");
+    if (phase === "done") { draw(); return; }
+    phase = "aim"; draw();
+  }
+  function again() { kicks = []; hist = []; dots(); phase = "aim"; shot = null; msg.textContent = "New shootout. Aim, hold, and let go when the ring is tightest."; draw(); }
+  // the ring keeps moving while you hold
+  const spin = () => { if (!hold) return; draw(); requestAnimationFrame(spin); };
+  const press = () => { if (phase === "done") { again(); return; } if (phase !== "aim" || hold) return; hold = performance.now(); spin(); };
+  cv.addEventListener("pointermove", e => { if (phase !== "aim") return; aim = toScene(e); clampAim(); if (!hold) draw(); });
+  cv.addEventListener("pointerdown", e => { e.preventDefault(); if (phase === "aim") { aim = toScene(e); clampAim(); } try { cv.setPointerCapture(e.pointerId); } catch (x) { /* no capture for this pointer */ } press(); });
+  cv.addEventListener("pointerup", () => { if (hold) shoot(ring()); });
+  cv.addEventListener("pointercancel", () => { hold = 0; draw(); });
+  cv.addEventListener("keydown", e => {
+    const m = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[e.key];
+    if (m && phase === "aim") { aim.x += m[0]; aim.y += m[1]; clampAim(); draw(); e.preventDefault(); }
+    else if ((e.key === " " || e.key === "Enter") && !e.repeat) { press(); e.preventDefault(); }
+  });
+  cv.addEventListener("keyup", e => { if ((e.key === " " || e.key === "Enter") && hold) { shoot(ring()); e.preventDefault(); } });
+  if (matchMedia("(hover: none)").matches) msg.textContent = "Touch and hold where you want it to go. Let go when the ring is tightest.";
+  addEventListener("resize", draw); dots(); draw();
+  pk._pk = { aim: (x, y) => { aim = { x, y }; draw(); }, sim: (n, x, y, q) => { const r = {}; for (let i = 0; i < n; i++) { const err = 4 + 24 * q, a = Math.random() * 6.283, rr = err * Math.sqrt(Math.random()) * .8, p = { x: x + Math.cos(a) * rr, y: y + Math.sin(a) * rr * .8 }, o = outcome(p, decide(p)); r[o] = (r[o] || 0) + 1; } return r; }, shoot: q => { hold = 1; shoot(q); }, state: () => ({ phase, kicks: [...kicks], last: shot && shot.res, aim: { x: Math.round(aim.x), y: Math.round(aim.y) } }) };
 });
 
 /* Sticky section bar: highlight the section in view */
@@ -188,4 +342,7 @@ document.querySelectorAll("[data-pk]").forEach(pk => {
   const by = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { links.forEach(a => a.classList.remove("on")); const a = by.get(e.target.id); if (a) { a.classList.add("on"); const w = a.parentElement; if (w.scrollWidth > w.clientWidth) w.scrollTo({ left: a.offsetLeft - w.clientWidth / 2 + a.offsetWidth / 2 }); } } }), { rootMargin: "-40% 0px -55% 0px" });
   by.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+  // fade the right edge of the bar while some tabs are out of view
+  const bar = document.querySelector(".ox-sub"), w = bar.querySelector(".wrap"), edge = () => bar.classList.toggle("more", w.scrollWidth - w.clientWidth - w.scrollLeft > 4);
+  w.addEventListener("scroll", edge, { passive: true }); addEventListener("resize", edge); edge(); document.fonts?.ready.then(edge); addEventListener("load", edge);
 })();

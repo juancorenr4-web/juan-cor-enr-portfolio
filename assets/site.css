@@ -2929,3 +2929,53 @@ html.calm :is(.h2-live, .nav-open, .ox-kicker) i::after { animation: none; opaci
 .next-project.np svg { position: relative; z-index: 2; width: clamp(34px, 3vw, 60px); height: clamp(34px, 3vw, 60px); color: #f0cf89; } .np ~ *, main:has(.np) + .footer { margin-top: 0 !important; } .cm:has(.np) { padding-bottom: 0; }
 @media (max-width: 760px) { .next-project.np { height: 400px; } .np-word { left: 50%; font-size: 38vw; } .np > img { left: 54%; height: 62%; bottom: 26%; } .np-syr > img { width: 104vw; height: auto; bottom: 42%; } .np-steel > img { height: auto; width: 88vw; bottom: 34%; } .np-code > img { height: auto; width: 76vw; bottom: 32%; } }
 @media print { .next-project.np { display: none; } }
+
+/* ---------- Quick finder (site.js): Ctrl+K, / or the search button ---------- */
+dialog.finder { width: min(640px, calc(100vw - 24px)); max-height: min(580px, calc(100dvh - 96px)); margin: 11vh auto auto; padding: 0; border: 1px solid #dfb45d66; border-radius: 14px; background: #12100c; color: #f1ede2; box-shadow: 0 30px 90px #000000b3; overflow: hidden; }
+dialog.finder[open] { display: flex; animation: fx-in .22s var(--ease); }
+dialog.finder::backdrop { background: #000000a8; backdrop-filter: blur(3px); }
+@keyframes fx-in { from { opacity: 0; transform: translateY(-10px) scale(.98); } }
+.finder .fx-in { display: flex; flex-direction: column; width: 100%; min-height: 0; }
+.finder .fx-head { display: flex; align-items: center; gap: 12px; padding: 15px 16px; border-bottom: 1px solid #dfb45d33; }
+.finder .fx-prompt { color: var(--gold); font: 600 15px/1 var(--mono); }
+.finder input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; font: 500 17px/1.3 var(--sans); caret-color: var(--gold); }
+.finder input::placeholder { color: #8f8674; }
+.finder kbd { display: inline-block; padding: 3px 6px; border: 1px solid #dfb45d44; border-radius: 5px; background: #ffffff08; color: #cfc7b5; font: 600 11px/1.2 var(--mono); }
+.finder ul { flex: 1; min-height: 0; margin: 0; padding: 6px 8px 8px; overflow-y: auto; list-style: none; overscroll-behavior: contain; }
+.finder .fx-h { padding: 12px 10px 5px; color: #8f8674; font: 600 10.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.finder .fx { display: grid; grid-template-columns: 58px 1fr auto; align-items: center; gap: 13px; padding: 7px 10px; border-radius: 10px; cursor: pointer; }
+.finder .fx[aria-selected="true"] { background: #dfb45d1c; box-shadow: inset 3px 0 0 var(--gold); }
+.finder .fx-pic { display: grid; place-items: center; width: 58px; height: 42px; overflow: hidden; border-radius: 8px; background: radial-gradient(ellipse at 50% 65%, #4a3919, #17130b 75%); }
+.finder .fx-pic img { max-width: 90%; max-height: 90%; object-fit: contain; }
+.finder .fx-pic.ic { background: #ffffff06; box-shadow: inset 0 0 0 1px #dfb45d2e; }
+.finder .fx-pic svg { width: 18px; height: 18px; fill: none; stroke: var(--gold-light); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.finder .fx-t { min-width: 0; }
+.finder .fx-t b { display: block; overflow: hidden; font: 700 15.5px/1.2 "Chakra Petch", var(--sans); text-overflow: ellipsis; white-space: nowrap; }
+.finder .fx-t small { display: block; margin-top: 2px; overflow: hidden; color: #b8ae9a; font-size: 13px; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.finder mark { background: none; color: var(--gold-light); font-weight: 600; }
+.finder .fx-g { color: #8f8674; font: 600 10px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+.finder .fx-empty { padding: 26px 14px; color: #b8ae9a; text-align: center; }
+.finder .fx-foot { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 16px; border-top: 1px solid #dfb45d22; color: #8f8674; font-size: 12.5px; }
+.finder .fx-foot span:last-child { margin-left: auto; }
+@media (hover: none), (max-width: 600px) { .finder .fx-foot, .finder .fx-head kbd { display: none; } }
+@media (max-width: 600px) { dialog.finder { margin-top: 12px; max-height: calc(100dvh - 24px); } .finder .fx-g { display: none; } .finder .fx { grid-template-columns: 52px 1fr; } }
+@media (prefers-reduced-motion: reduce) { dialog.finder[open] { animation: none; } }
+.calm dialog.finder[open] { animation: none; }
+html[data-theme="light"] dialog.finder { border-color: #92702b55; background: #fffdf8; color: #171717; box-shadow: 0 30px 90px #2a200d40; }
+html[data-theme="light"] dialog.finder::backdrop { background: #1a160d66; }
+html[data-theme="light"] .finder .fx-prompt, html[data-theme="light"] .finder mark { color: var(--gold-text); }
+html[data-theme="light"] .finder .fx-head { border-color: #92702b33; }
+html[data-theme="light"] .finder .fx[aria-selected="true"] { background: #dfb45d2e; }
+html[data-theme="light"] .finder .fx-t small, html[data-theme="light"] .finder .fx-empty { color: #5d594f; }
+html[data-theme="light"] .finder .fx-g, html[data-theme="light"] .finder .fx-h, html[data-theme="light"] .finder input::placeholder, html[data-theme="light"] .finder .fx-foot { color: #6e675a; }
+html[data-theme="light"] .finder kbd { border-color: #92702b44; background: #00000006; color: #5d594f; }
+html[data-theme="light"] .finder .fx-pic.ic { background: #00000005; box-shadow: inset 0 0 0 1px #92702b33; }
+html[data-theme="light"] .finder .fx-pic svg { stroke: var(--gold-text); }
+@media (min-width: 1680px) { dialog.finder { zoom: var(--up); max-height: min(580px, calc((100dvh - 96px) / var(--up))); } }
+.nav-links .nav-find { display: none; }
+@media (max-width: 480px) {
+  .nav .find-btn { display: none; }
+  .nav-links .nav-find { display: block; }
+  .nav-find button { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 6px; padding: 12px; border: 1px solid #dfb45d44; border-radius: 10px; background: #ffffff08; color: var(--gold-light); font: 600 15px/1.2 var(--sans); text-align: left; cursor: pointer; }
+  .nav-find svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+}

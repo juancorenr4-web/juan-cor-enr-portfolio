@@ -9,11 +9,38 @@
   <link rel="icon" href="/jce-logo.png">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&family=Chakra+Petch:wght@700&display=swap">
   <style>
-    body { display: grid; place-content: center; justify-items: center; min-height: 100vh; margin: 0; padding: 24px; box-sizing: border-box; color: #f4efe4; background: radial-gradient(ellipse at 50% 45%, #4a3a1a, #17130b 46%, #070707 76%); font: 18px/1.55 Archivo, "Segoe UI", sans-serif; text-align: center; }
-    b { font: 700 min(44vw, 340px)/.85 "Chakra Petch", sans-serif; color: transparent; background: linear-gradient(#f7e3b0, #dfb45d 46%, #6d5222); -webkit-background-clip: text; background-clip: text; }
-    h1 { margin: 22px 0 6px; font: 700 clamp(26px, 5vw, 42px)/1.1 "Chakra Petch", sans-serif; text-transform: uppercase; } p { margin: 0 0 24px; color: #cfc8b8; }
-    a { display: inline-block; margin: 5px; padding: 13px 22px; border: 1px solid #dfb45d; border-radius: 10px; corner-shape: bevel; color: #f0cf89; font: 700 16px/1.2 "Chakra Petch", sans-serif; text-decoration: none; } a:first-of-type { color: #120d04; background: #dfb45d; }
+    body { display: grid; grid-template-columns: minmax(0, 860px); place-content: center; justify-items: center; min-height: 100vh; margin: 0; padding: 40px 20px; box-sizing: border-box; color: #f4efe4; background: radial-gradient(ellipse at 50% 30%, #4a3a1a, #17130b 46%, #070707 76%) fixed; font: 18px/1.55 Archivo, "Segoe UI", sans-serif; text-align: center; }
+    .code { display: flex; align-items: center; gap: min(2vw, 14px); }
+    .code b { font: 700 min(40vw, 300px)/.85 "Chakra Petch", sans-serif; color: transparent; background: linear-gradient(#f7e3b0, #dfb45d 46%, #6d5222); -webkit-background-clip: text; background-clip: text; }
+    .gear { width: min(30vw, 220px); height: min(30vw, 220px); animation: turn 14s linear infinite; }
+    @keyframes turn { to { transform: rotate(360deg); } }
+    h1 { margin: 26px 0 6px; font: 700 clamp(26px, 5vw, 42px)/1.1 "Chakra Petch", sans-serif; text-transform: uppercase; } p { margin: 0 0 24px; color: #cfc8b8; }
+    .go a { display: inline-block; margin: 5px; padding: 13px 22px; border: 1px solid #dfb45d; border-radius: 10px; corner-shape: bevel; color: #f0cf89; font: 700 16px/1.2 "Chakra Petch", sans-serif; text-decoration: none; } .go a:first-child { color: #120d04; background: #dfb45d; }
+    h2 { margin: 46px 0 14px; color: #b8ae9a; font: 600 12px/1 "IBM Plex Mono", Consolas, monospace; letter-spacing: .16em; text-transform: uppercase; }
+    ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: min(820px, 100%); margin: 0; padding: 0; list-style: none; }
+    li a { display: block; height: 100%; padding: 0 0 14px; overflow: hidden; border: 1px solid #dfb45d33; border-radius: 12px; background: #120f0a; color: inherit; text-align: left; text-decoration: none; transition: border-color .2s, transform .2s; }
+    li a:hover, li a:focus-visible { border-color: #dfb45d; transform: translateY(-3px); } li a:focus-visible { outline: 3px solid #dfb45d; outline-offset: 3px; }
+    li span { display: grid; place-items: center; height: 110px; margin-bottom: 12px; background: radial-gradient(ellipse at 50% 70%, #4a3919, #17130b 75%); }
+    li img { max-width: 86%; max-height: 92px; object-fit: contain; }
+    li b, li small { display: block; padding: 0 14px; } li b { font: 700 16px/1.2 "Chakra Petch", sans-serif; } li small { margin-top: 3px; color: #d8b56a; font-size: 14px; }
+    li img[src*="steel"] { -webkit-mask: linear-gradient(90deg, transparent, #000 10% 90%, transparent), linear-gradient(transparent, #000 5% 78%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+    @media (max-width: 640px) { ul { grid-template-columns: 1fr 1fr; } li span { height: 90px; } li img { max-height: 74px; } }
+    @media (prefers-reduced-motion: reduce) { .gear { animation: none; } li a { transition: none; } }
   </style>
 </head>
-<body><b aria-hidden="true">404</b><h1>This part isn’t in the assembly</h1><p>The page you’re looking for doesn’t exist or has moved.</p><div><a href="/">Back to the homepage</a><a href="/#projects">See my projects</a></div></body>
+<body>
+  <div class="code" aria-hidden="true"><b>4</b><svg class="gear" viewBox="-100 -100 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e3b0"/><stop offset=".5" stop-color="#dfb45d"/><stop offset="1" stop-color="#6d5222"/></linearGradient></defs><path fill="url(#g)" fill-rule="evenodd" d="M26.2,-69.2 40.0,-83.9 52.7,-76.6 46.9,-57.3 57.3,-46.9 64.1,-37.0 69.2,-26.2 73.0,-12.0 92.7,-7.3 92.7,7.3 73.0,12.0 69.2,26.2 83.9,40.0 76.6,52.7 57.3,46.9 46.9,57.3 52.7,76.6 40.0,83.9 26.2,69.2 12.0,73.0 7.3,92.7 -7.3,92.7 -12.0,73.0 -26.2,69.2 -40.0,83.9 -52.7,76.6 -46.9,57.3 -57.3,46.9 -76.6,52.7 -83.9,40.0 -69.2,26.2 -73.0,12.0 -92.7,7.3 -92.7,-7.3 -73.0,-12.0 -69.2,-26.2 -83.9,-40.0 -76.6,-52.7 -57.3,-46.9 -46.9,-57.3 -52.7,-76.6 -40.0,-83.9 -26.2,-69.2 -12.0,-73.0 -7.3,-92.7 7.3,-92.7 12.0,-73.0 Z M34 0A34 34 0 1 0 -34 0A34 34 0 1 0 34 0Z"/><circle r="14" fill="none" stroke="#6d5222" stroke-width="3"/></svg><b>4</b></div>
+  <h1>This part isn’t in the assembly</h1>
+  <p>The page you’re looking for doesn’t exist or has moved. One tooth short, like that gear.</p>
+  <div class="go"><a href="/">Back to the homepage</a><a href="/timeline.html">See the timeline</a></div>
+  <h2>Parts that are in the assembly</h2>
+  <ul>
+    <li><a href="/case-studies/claw-machine.html"><span><img src="/assets/img/lineup-claw.webp" alt=""></span><b>MST Claw Machine</b><small>1st place</small></a></li>
+    <li><a href="/case-studies/trebuchet.html"><span><img src="/assets/img/lineup-trebuchet.webp" alt=""></span><b>Trebuchet challenge</b><small>1st of 25 teams</small></a></li>
+    <li><a href="/case-studies/mustang-aerodynamics.html"><span><img src="/assets/img/mustang-2022-side.webp" alt=""></span><b>Mustang drag study</b><small>5.6% lower drag coefficient</small></a></li>
+    <li><a href="/case-studies/syringe.html"><span><img src="/assets/img/lineup-syringe.webp" alt=""></span><b>20 mL syringe</b><small>3 parts, 4 drawings</small></a></li>
+    <li><a href="/case-studies/carburizing.html"><span><img src="/assets/img/lineup-steel.webp" alt=""></span><b>Carburized steel</b><small>31 → 60 HRC</small></a></li>
+    <li><a href="/case-studies/jump-simulation.html"><span><img src="/assets/img/matlab-code.jpg" alt=""></span><b>Problems in MATLAB</b><small>A 39 km jump model</small></a></li>
+  </ul>
+</body>
 </html>

@@ -5,12 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080808">
   <title>Outside engineering | Juan Corona Enriquez</title>
-  <meta name="description" content="Juan Corona Enriquez outside engineering: Formula 1, fútbol, golf, and fishing, hiking and rafting around Grand Junction, Colorado.">
-
+  <link rel="canonical" href="https://orange-pond-00026ca10.6.azurestaticapps.net/outside.html">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Juan Corona Enriquez">
   <meta property="og:title" content="Outside engineering | Juan Corona Enriquez">
   <meta property="og:description" content="Red Bull and Verstappen, Barcelona and Santos Laguna, golf, and the outdoors around Grand Junction.">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:url" content="https://orange-pond-00026ca10.6.azurestaticapps.net/outside.html">
+  <meta property="og:image" content="https://orange-pond-00026ca10.6.azurestaticapps.net/assets/img/share/home.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Outside engineering | Juan Corona Enriquez">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="description" content="Juan Corona Enriquez outside engineering: Formula 1, fútbol, golf, and fishing, hiking and rafting around Grand Junction, Colorado.">
 
   <link rel="icon" href="jce-logo.png" type="image/png">
   <link rel="apple-touch-icon" href="jce-logo.png">
@@ -110,6 +116,12 @@
             <p class="live-foot"><span class="live-note"></span> · Data from <a href="https://jolpi.ca/" target="_blank" rel="noopener">Jolpica F1</a></p>
           </div>
           <a class="ox-link" href="case-studies/mustang-aerodynamics.html">See the Mustang drag study</a>
+          <div class="live-card f1-run" data-f1-run hidden>
+          <p class="live-head"><i class="dot"></i><span data-run-title>Verstappen, race by race</span></p>
+          <div class="run-sum" data-run-sum></div>
+          <div class="run-plot"><span class="run-ax" aria-hidden="true"><i>P1</i><i>P10</i><i>P20</i></span><div class="run-bars" role="group" aria-label="Finishing position at each race"></div></div>
+          <p class="run-read" aria-live="polite"></p>
+          </div>
         </div>
       </section>
 
@@ -129,19 +141,9 @@
           <p>I play it, and I watch it every chance I get. These are the teams I follow, with their latest scores live on this page.</p>
           <ul class="ox-chips"><li><span>Europe</span>FC Barcelona</li><li><span>Liga MX</span>Santos Laguna</li><li><span>National team</span>Mexico</li><li><span>Favorite player</span>Lionel Messi</li></ul>
           <div class="pk" data-pk>
-            <p class="pk-head">Take a penalty<span><b data-pk-you>0</b> you · keeper <b data-pk-gk>0</b></span></p>
-            <div class="pk-pitch">
-              <svg viewBox="0 0 300 160" aria-hidden="true">
-                <path class="pk-net" d="M48 24h204v88H48z"/>
-                <path class="pk-mesh" d="M62 24v88M76 24v88M90 24v88M104 24v88M118 24v88M132 24v88M146 24v88M160 24v88M174 24v88M188 24v88M202 24v88M216 24v88M230 24v88M244 24v88M48 38h204M48 52h204M48 66h204M48 80h204M48 94h204"/>
-                <path class="pk-frame" d="M44 114V20h212v94"/>
-                <path class="pk-line" d="M4 114h292M110 150h80"/>
-                <g class="pk-gk"><rect x="140" y="62" width="20" height="30" rx="6"/><circle cx="150" cy="54" r="8"/><path d="M140 70l-14-12M160 70l14-12M144 92l-4 20M156 92l4 20"/></g>
-                <g class="pk-ball"><circle cx="150" cy="146" r="8"/><path d="m150 141 4.8 3.5-1.8 5.6h-6l-1.8-5.6z"/></g>
-              </svg>
-              <div class="pk-aim" role="group" aria-label="Pick where to shoot"><button type="button" data-aim="l">Left</button><button type="button" data-aim="c">Middle</button><button type="button" data-aim="r">Right</button></div>
-            </div>
-            <p class="pk-msg" aria-live="polite">Pick a corner and shoot.</p>
+            <p class="pk-head">Penalty shootout<span class="pk-dots" data-pk-dots role="img" aria-label="5 kicks to take"></span></p>
+            <canvas tabindex="0" role="img" aria-label="Penalty kick. Point at the goal, press and hold, and let go when the gold ring is tightest. With a keyboard, the arrow keys aim and holding the space bar shoots."></canvas>
+            <p class="pk-msg" aria-live="polite">Point where you want it. Press and hold, then let go when the ring is tightest.</p>
           </div>
         </div>
       </section>
@@ -162,9 +164,10 @@
           <p>I play regularly in my free time, and I love the game. The leaderboard here shows whoever is leading on tour this week, updated live.</p>
           <a class="ox-link" href="mailto:juancorenr4@gmail.com?subject=Ask%20me%20about%3A%20golf">Ask me about golf</a>
           <div class="putt" data-putt>
-            <p class="pk-head">Sink a putt<span><b data-putt-strokes>0</b> putts · made <b data-putt-made>0</b></span></p>
-            <canvas tabindex="0" role="img" aria-label="Putting green. Drag back from the ball and let go to putt, or use the arrow keys to aim and space to putt."></canvas>
-            <p class="putt-msg" aria-live="polite">Drag back from the ball and let go. The green slopes to the right.</p>
+            <p class="pk-head">Putting course<span><b data-putt-hole>Hole 1 of 6</b> · par 2 · <b data-putt-strokes>0</b> putts</span></p>
+            <canvas tabindex="0" role="img" aria-label="Putting green. Drag back from the ball and let go to putt. Lighter grass is higher, and the arrows show which way it breaks. With a keyboard, the arrow keys aim and the space bar putts."></canvas>
+            <div class="putt-card" data-putt-card aria-label="Scorecard"></div>
+            <p class="putt-msg" aria-live="polite">Drag back from the ball and let go. Lighter grass is higher, and the arrows show the break.</p>
           </div>
         </div>
       </section>
