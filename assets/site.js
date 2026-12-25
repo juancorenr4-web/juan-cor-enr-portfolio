@@ -1008,7 +1008,7 @@ if (document.querySelector(".hero-band")) { const top = () => document.documentE
     { g: "Do it", t: "Email me", sub: mail, url: `mailto:${mail}?subject=Summer%202027%20engineering%20internship`, kw: "contact mail hire" },
     { g: "Do it", t: "Copy my email", sub: mail, act: "copy", kw: "clipboard contact" },
     { g: "Do it", t: "Open my résumé", sub: "PDF", url: root + "Resumejce.pdf", kw: "resume cv" },
-    { g: "Do it", t: "Download the portfolio PDF", sub: "9 pages", url: root + "assets/docs/Juan-Corona-Enriquez-Portfolio.pdf", kw: "print summary" },
+    { g: "Do it", t: "Download the portfolio PDF", sub: "10 pages", url: root + "assets/docs/Juan-Corona-Enriquez-Portfolio.pdf", kw: "print summary" },
     { g: "Do it", t: "LinkedIn", sub: "", url: "https://www.linkedin.com/in/mecengineering-juancorenr", kw: "profile connect" },
     { g: "Do it", t: "GitHub", sub: "The code behind this site", url: "https://github.com/juancorenr4-web", kw: "code source" },
     { g: "Do it", t: "Switch light or dark", sub: "", act: "theme", kw: "theme mode color" }
