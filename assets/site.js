@@ -844,7 +844,7 @@ document.querySelectorAll("[data-countdown]").forEach(el => {
 /* ---------- Sheet index under the opening numbers: what's on the page, in order, like page 1 of a drawing set ---------- */
 (() => {
   const stats = document.querySelector("main .stats"); if (!stats) return;
-  const INFO = { internship: ["Internship", "Summer 2027 and what I bring"], projects: ["Projects", "Six builds, tests and studies"], skills: ["Skills", "The tool board and coursework"], experience: ["Experience", "School and the hospital job"], medical: ["Why medical", "How the pharmacy led me here"], shpe: ["SHPE", "The national convention"], about: ["About", "Where I come from"], contact: ["Contact", "Email, phone, references"] };
+  const INFO = { internship: ["Internship", "Summer 2027 and what I bring"], projects: ["Projects", "Six builds, tests and studies"], skills: ["Skills", "SolidWorks, MATLAB, bilingual and more"], experience: ["Experience", "School and the hospital job"], medical: ["Why medical", "How the pharmacy led me here"], shpe: ["SHPE", "The national convention"], about: ["About", "Where I come from"], contact: ["Contact", "Email, phone, references"] };
   const secs = [...document.querySelectorAll("main section[id]")].filter(s => INFO[s.id]); if (secs.length < 4) return;
   const nav = document.createElement("nav"); nav.className = "sheet-index reveal"; nav.setAttribute("aria-label", "On this page");
   nav.innerHTML = `<p class="si-title">Sheet index<span>${secs.length} sheets · tap one to jump</span></p><ol>${secs.map((s, i) => `<li><a href="#${s.id}"><b>${String(i + 1).padStart(2, "0")}</b><span>${INFO[s.id][0]}</span><small>${INFO[s.id][1]}</small></a></li>`).join("")}</ol>`;
@@ -1000,7 +1000,7 @@ if (document.querySelector(".hero-band")) { const top = () => document.documentE
     G("What I bring to an internship", "Summer 2027", "index.html#internship", "hire intern summer 2027"),
     G("Experience", "Hospital pharmacy technician since June 2022", "index.html#experience", "work job pharmacy technician"),
     G("How the pharmacy got me into medical devices", "", "index.html#medical", "medical devices pharmacy"),
-    G("Skills and coursework", "", "index.html#skills", "classes tools software courses"),
+    G("Skills and coursework", "", "index.html#skills", "classes tools software courses solidworks simulation matlab excel c++ fusion 360 3d printing bilingual spanish english technical writing"),
     G("SHPE National Convention", "Indianapolis, October 2026", "index.html#shpe", "shpe hispanic engineers"),
     G("About me", "", "index.html#about", "bio story family"),
     G("Outside engineering", "F1, fútbol, golf and the outdoors", "outside.html", "hobbies formula 1 soccer golf fishing hiking rafting red bull"),

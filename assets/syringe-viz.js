@@ -24,6 +24,7 @@
     uniform vec3 uColor; uniform float uGlass, uCut, uLine, uFluid, uTime;
     void main() {
       if (uCut > 0.5 && vL.z > 0.0) discard;
+      if (uFluid > 1.5) { gl_FragColor = vec4(uColor, smoothstep(0.70, 0.80, 1.0 - abs(normalize(vN).z))); return; }   // drawing style: only the outline of round parts
       if (uFluid > 0.5) {                              // liquid: soft light, fresnel edge, slow shimmer
         vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
         float d = max(dot(n, normalize(vec3(-0.4, 0.75, 0.6))), 0.0);
@@ -92,6 +93,7 @@
     // data-solo: show one part by itself (0 barrel, 1 stopper, 2 plunger), slowly rolling
     const solo = "solo" in root.dataset, RANGE = [[BARREL[0], BARREL[1], 0.8], [STOPPER[0], STOPPER[1], 0.42], [PLUNGER[0], PLUNGER[1], 0.5]];
     const st = { ml: 10, explode: 0, cut: false, yaw: -0.38, pitch: 0.42, fluid: "water", zoom: 1, stream: 0, part: solo ? +root.dataset.solo : -1, roll: 0.35 };
+    if ("wipe" in root.dataset) Object.assign(st, { wipe: +root.dataset.wipe, explode: 0.85, fluid: "none", yaw: -0.5, pitch: 0.36 });   // homepage: a drawing on the left of the line, the solid model on the right
     const q = s => root.querySelector(s);
     const ui = { ml: q("[data-syr=ml]"), ex: q("[data-syr=explode]"), cut: q("[data-syr=cut]"), reset: q("[data-syr=reset]"), mlOut: q("[data-out=ml]"), exOut: q("[data-out=explode]"), read: q(".syr-readout"),
       draw: q("[data-syr=draw]"), push: q("[data-syr=push]"), full: q("[data-syr=full]"), fluids: [...root.querySelectorAll("[data-fluid]")], hud: q(".syr-hud") };
@@ -175,6 +177,13 @@
         root.dispatchEvent(new CustomEvent("syr-draw", { detail: { a: at(-half), b: at(half), inch: k } }));
         return;
       }
+      if (st.wipe != null) {
+        const x = Math.round(W * st.wipe), all = [[plunger, plung], [stopper, stop], [barrel, 0]]; gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, x, H);
+        gl.colorMask(false, false, false, false); all.forEach(([p, s]) => { bind(p, s); fill(p, gold, 1); }); gl.colorMask(true, true, true, true); gl.depthFunc(gl.LEQUAL); gl.uniform1f(U.uFluid, 2); all.forEach(([p, s]) => { bind(p, s); fill(p, [0.97, 0.93, 0.84], 1); }); gl.uniform1f(U.uFluid, 0); gl.depthFunc(gl.LESS);
+        all.forEach(([p, s]) => { bind(p, s); lines(p, [0.97, 0.93, 0.84], 0.95); }); gl.scissor(x, 0, Math.max(1, W - x), H);
+        const d = W / canvas.clientWidth, k = s * IN * W / 2 / d, mid = (hi + lo) / 2, at = y => [W / d / 2 + rot[1] * (y - mid) * k, H / d / 2 - rot[4] * (y - mid) * k];
+        root.dispatchEvent(new CustomEvent("syr-draw", { detail: { a: at(BARREL[0]), b: at(BARREL[1]), inch: k } }));
+      }
       bind(plunger, plung); fill(plunger, [0.86, 0.84, 0.78], 1); lines(plunger, [0.35, 0.29, 0.16], 0.8);
       bind(stopper, stop); fill(stopper, [0.55, 0.54, 0.55], 1); lines(stopper, gold, 0.7);
       // liquid between the stopper's sealing edge and the tip, plus the nozzle channel and any stream
@@ -201,6 +210,7 @@
         gl.cullFace(gl.BACK); fill(barrel, [0.75, 0.82, 0.88], 0.12);
         gl.disable(gl.CULL_FACE); gl.uniform1f(U.uFluid, 0); lines(barrel, gold, 0.85); gl.depthMask(true);
       }
+      gl.disable(gl.SCISSOR_TEST);
     }
     const ask = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
 
@@ -272,7 +282,7 @@
     sync();
 
     // first view: show the parts apart, then slide them together
-    if (!solo && !reduce && "IntersectionObserver" in window) {
+    if (!solo && st.wipe == null && !reduce && "IntersectionObserver" in window) {
       st.explode = 1; sync();
       const io = new IntersectionObserver(es => {
         if (!es[0].isIntersecting) return;
