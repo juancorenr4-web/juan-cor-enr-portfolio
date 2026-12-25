@@ -178,7 +178,7 @@ html[data-theme="dark"] body { background: #0b0a09; }
 .btn.gold { border-color: transparent; background: #ead09c; color: #14110b; } .btn.gold:hover { background: #fff; } html[data-theme="light"] .btn.gold:hover { background: #e3b85d; }
 .progress { height: 2px !important; box-shadow: none !important; }
 @media (min-width: 1680px) { .nav-brand span { font-size: 18px !important; } .nav-brand img { width: 38px; height: 36px; } .nav-links a { font-size: 16.5px; } .btn { font-size: 17.5px; } }
-@media (max-width: 760px) { .nav-links { border-bottom: 1px solid #ffffff1a; background: #000000f2; } .nav-links a { font-size: 17px; } .nav .theme-btn + .theme-btn { margin-left: -8px; } }
+@media (max-width: 940px) { .nav-links { border-bottom: 1px solid #ffffff1a; background: #000000f2; } .nav-links a { font-size: 17px; } .nav .theme-btn + .theme-btn { margin-left: -8px; } }
 .to-top { width: 44px !important; height: 44px !important; border: 1px solid #ffffff26 !important; background: #1d1b18d9 !important; color: #f0cf89 !important; box-shadow: none !important; } .to-top:hover { background: #f0cf89 !important; color: #14110b !important; }
 /* quiet strip, crumbs and labels on every page */
 .hire-bar { background: #1d1b18; color: #e6dfd1; font-weight: 500; } .hire-bar a { color: #f0cf89; font-weight: 600; text-decoration: none; } .hire-bar a:hover { text-decoration: underline; }

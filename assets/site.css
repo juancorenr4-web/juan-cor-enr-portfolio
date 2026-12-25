@@ -174,7 +174,7 @@ input:focus-visible {
 
 .menu-btn svg { width: 20px; height: 20px; }
 
-@media (max-width: 760px) {
+@media (max-width: 940px) {
   .menu-btn { display: grid; place-items: center; }
   .nav-links {
     position: absolute;
@@ -1593,7 +1593,7 @@ table.data td.num { font-variant-numeric: tabular-nums; }
 .to-top svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- Mobile menu slides open ---------- */
-@media (max-width: 760px) {
+@media (max-width: 940px) {
   .nav-links {
     display: flex;
     visibility: hidden;
@@ -2190,7 +2190,6 @@ table.data td.num { font-variant-numeric: tabular-nums; }
 @media (max-width: 960px) { .about .about-side { --shot: 280px; } }
 @media (max-width: 760px) { .about-side { --shot: min(100vw, 360px); } .arc { padding-left: 28px; } .arc li::before { left: -28px; } .arc::before { left: 5px; } }
 
-@media (min-width: 761px) and (max-width: 1080px) { .nav-brand span { display: none; } .nav-links a { padding: 8px 10px; } }
 
 /* ---------- Project files ---------- */
 .doc-actions { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -2879,7 +2878,7 @@ html.syr-lock, html.syr-lock body { overflow: hidden; }
 html.calm :is(.h2-live, .nav-open, .ox-kicker) i::after { animation: none; opacity: 0; }
 .hero h1 span { animation-iteration-count: 2 !important; }      /* the gold shimmer plays twice, then settles */
 .lu-track { contain: layout style; } .project-card, .reel-slide { will-change: auto; }
-@media (max-width: 760px) { .nav-links { top: 100%; } }
+@media (max-width: 940px) { .nav-links { top: 100%; } }
 .hire, .about, .shpe2, .med { scroll-margin-top: 12px; }
 
 /* claw game: when 3D can't run, show the machine and say what to do instead of an empty box */

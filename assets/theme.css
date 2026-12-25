@@ -20,7 +20,7 @@
 
 .nav .nav-brand { margin-right: auto; }
 .nav .theme-btn { order: 3; }
-@media (max-width: 760px) {
+@media (max-width: 940px) {
   .nav .theme-btn { order: 1; }
   .nav .menu-btn { order: 2; }
   .nav .wrap { gap: 10px; }
@@ -129,10 +129,9 @@ html:not([data-theme="dark"]) .bom-none { color: #8d8470; }
 .theme-wipe::view-transition-new(root) { z-index: 1; animation: theme-open .65s cubic-bezier(.4, 0, .2, 1) both; }
 @keyframes theme-open { from { clip-path: circle(0 at var(--tx) var(--ty)); opacity: 1; transform: none; } to { clip-path: circle(var(--tr) at var(--tx) var(--ty)); } }
 /* six menu links need the room on small laptops and tablets */
-@media (min-width: 761px) and (max-width: 920px) { .nav-brand span { display: none; } }
 
 /* ---------- settings panel ---------- */
-.nav .gear-btn { order: 3; } @media (max-width: 760px) { .nav .gear-btn { order: 1; } }
+.nav .gear-btn { order: 3; } @media (max-width: 940px) { .nav .gear-btn { order: 1; } }
 .settings-pop { position: fixed; z-index: 60; width: min(320px, calc(100vw - 20px)); padding: 16px 16px 12px; border: 1px solid #dfb45d66; border-radius: 14px; background: #111110; color: #f4efe4; box-shadow: 0 24px 50px #0008; font-family: var(--sans); }
 .settings-title { margin: 0 0 10px; color: #f0cf89; font-size: 15px; font-weight: 800; letter-spacing: .4px; }
 .settings-pop fieldset { margin: 0 0 12px; padding: 0; border: 0; } .settings-pop legend { margin-bottom: 6px; color: #b8a77f; font-size: 13px; font-weight: 700; }

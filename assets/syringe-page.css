@@ -2,7 +2,7 @@
 .sy-hero { --disp: var(--display, var(--sans)); --side: max(20px, calc((100vw - var(--wrap)) / 2 + 28px)); position: relative; color: #f4efe4; background: #0a0a0a; }
 .sy-hero .syr { --c: #4d9df0; margin: 0; border: 0; border-radius: 0; box-shadow: none; overflow: hidden; background: radial-gradient(60% 70% at 55% 38%, #33280f 0%, #15110a 60%, #0a0a0a 100%); }
 .sy-hero .syr[data-now="saline"] { --c: #b4d4e8; } .sy-hero .syr[data-now="lipid"] { --c: #ece0bb; } .sy-hero .syr[data-now="dye"] { --c: #e2a22e; } .sy-hero .syr[data-now="none"] { --c: #3a3324; }
-.sy-hero .syr:not(.syr-full):not(.no-3d) .syr-view { aspect-ratio: auto; width: 100%; height: calc(100svh - var(--navh) - 42px - 192px); min-height: 400px; max-height: none; }
+.sy-hero .syr:not(.syr-full):not(.no-3d) .syr-view { aspect-ratio: auto; width: 100%; height: calc(100svh - var(--navh) - var(--g) - 192px); min-height: 400px; max-height: none; }
 .sy-hero #fill { scroll-margin-top: 0; }
 /* the giant volume behind the syringe, filling with whatever is in it */
 .sy-word { position: absolute; inset: 0; display: grid; place-items: start center; padding-top: 10px; overflow: hidden; pointer-events: none; }
@@ -27,7 +27,7 @@
 .sp .sp-view .syr-view { position: absolute; inset: 0; aspect-ratio: auto; max-height: none; } .sp .sp-view canvas { height: 100% !important; max-height: none; min-height: 0; background: none; }
 .sp .syr { position: absolute; inset: 0; border: 0; background: none; }
 .sp-dim { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; } .sp-dim path { fill: none; stroke: #f4efe4; stroke-width: 1.6; } .sp-dim text { fill: #fff; font: 700 clamp(18px, 1.4vw, 26px)/1 var(--disp); text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: #14100a; stroke-width: 7px; } .sp.end-on .sp-dim { opacity: 0; }
-.sp-tabs { position: absolute; top: 16px; left: 16px; right: 16px; z-index: 3; display: flex; flex-wrap: wrap; gap: 8px; } .sp-tabs button { min-height: 44px; padding: 0 18px; border: 1px solid #dfb45d66; border-radius: 8px; background: #0b0b0bd9; color: #f0cf89; font: 700 16px/1 var(--disp); cursor: pointer; } .sp-tabs button:hover { border-color: #dfb45d; } .sp-tabs button[aria-pressed="true"] { background: #dfb45d; color: #120d04; }
+.sp-tabs { position: absolute; top: 16px; left: 16px; right: 16px; z-index: 3; display: flex; flex-wrap: wrap; gap: 8px; } .sp-tabs button { min-height: 44px; padding: 0 18px; border: 1px solid #dfb45d66; border-radius: 8px; background: #0b0b0bd9; color: #f0cf89; font: 700 16px/1 var(--disp); cursor: pointer; } .sp-tabs button:hover { border-color: #dfb45d; } .sp-tabs button[aria-pressed="true"] { background: #ead09c; color: #14110b; }
 .sp h3 { margin: 0 0 22px; color: #fff; font-size: clamp(28px, 2.6vw, 50px); line-height: 1.02; } .sp .sp-how { margin: 24px 0 0; padding-top: 20px; border-top: 1px solid #3b3426; color: #e3dccd; font-size: clamp(16.5px, 1.1vw, 20px); line-height: 1.6; } .sp .sp-hint { margin: 16px 0 0; color: #a59c89; font-size: 15px; }
 .sp .mv-read div:first-child { grid-column: 1 / -1; } .sp .mv-read div:first-child b { font-size: clamp(38px, 3.4vw, 70px); }
 

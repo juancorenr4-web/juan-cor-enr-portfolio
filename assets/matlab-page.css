@@ -1,5 +1,5 @@
 /* MATLAB page. Section bar, headings and spacing come from claw-page.css; this adds the opening, the live panels and the code drawers. */
-.ml-hero { --disp: var(--display, var(--sans)); position: relative; display: grid; align-items: center; min-height: max(580px, calc(100svh - var(--navh) - 42px)); padding: 26px 0 30px; overflow: hidden; color: #f4efe4; background: radial-gradient(55% 80% at 76% 45%, #3d2e11 0%, #171208 55%, transparent 80%), #0a0a0a; }
+.ml-hero { --disp: var(--display, var(--sans)); position: relative; display: grid; align-items: center; min-height: max(580px, calc(100svh - var(--navh) - var(--g))); padding: 26px 0 30px; overflow: hidden; color: #f4efe4; background: radial-gradient(55% 80% at 76% 45%, #3d2e11 0%, #171208 55%, transparent 80%), #0a0a0a; }
 .ml-hero .wrap { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.3fr); grid-template-rows: 1fr auto; align-items: center; gap: 26px clamp(28px, 3.6vw, 90px); width: 100%; }
 .ml-hero h1 { margin: 20px 0 18px; font: 700 clamp(50px, min(5.3vw, 14vh), 150px)/1.02 var(--disp); letter-spacing: -.035em; }
 .ml-hero h1 span { display: block; white-space: nowrap; } .ml-hero h1 span:last-child { color: #dfb45d; }
@@ -25,7 +25,7 @@
 .mv-say { min-height: 6.2em; margin: 22px 0 0; padding-top: 18px; border-top: 1px solid #3b3426; color: #e3dccd; font-size: clamp(16px, 1.05vw, 20px); line-height: 1.5; }
 .mv label { display: block; margin-top: 4px; color: #d9d1c0; font-size: 15.5px; } .mv label b { color: #f0cf89; }
 .mv input { display: block; width: 100%; height: 36px; margin: 0; accent-color: #dfb45d; cursor: pointer; }
-.mv-go { align-self: flex-start; min-width: 128px; min-height: 48px; margin-top: 10px; padding: 0 20px; border: 0; border-radius: 8px; background: #dfb45d; color: #120d04; font: 700 16px/1 var(--disp); cursor: pointer; } .mv-go:hover { background: #f0cf89; }
+.mv-go { align-self: flex-start; min-width: 128px; min-height: 48px; margin-top: 10px; padding: 0 20px; border: 0; border-radius: 8px; background: #ead09c; color: #14110b; font: 700 16px/1 var(--disp); cursor: pointer; } .mv-go:hover { background: #f0cf89; }
 .mv-mat { width: 100%; margin-top: 20px; border-collapse: separate; border-spacing: 4px; table-layout: fixed; } .mv-mat td { padding: 11px 4px; border-radius: 5px; background: #1b1814; text-align: center; font: 700 clamp(15px, 1.05vw, 20px)/1 var(--disp); font-variant-numeric: tabular-nums; } .mv-mat .d { color: #f4efe4; background: #2c2618; } .mv-mat .s { color: #ff8a4c; } .mv-mat .z { color: #5f5848; }
 
 /* ---- under each panel: the check, then the code ---- */

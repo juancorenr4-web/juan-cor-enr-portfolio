@@ -15,20 +15,22 @@
     .gear { width: min(30vw, 220px); height: min(30vw, 220px); animation: turn 14s linear infinite; }
     @keyframes turn { to { transform: rotate(360deg); } }
     h1 { margin: 26px 0 6px; font: 600 clamp(26px, 5vw, 42px)/1.1 Outfit, Archivo, "Segoe UI", sans-serif; letter-spacing: -.03em; } p { margin: 0 0 24px; color: #cfc8b8; }
-    .go a { display: inline-block; margin: 5px; padding: 13px 22px; border: 1px solid #dfb45d; border-radius: 99px; color: #f0cf89; font: 700 16px/1.2 Archivo, "Segoe UI", sans-serif; text-decoration: none; } .go a:first-child { color: #120d04; background: #dfb45d; }
+    .go a { display: inline-block; margin: 5px; padding: 13px 22px; border: 1px solid #f8f5ef; border-radius: 99px; color: #f8f5ef; font: 500 17px/1.2 Outfit, Archivo, "Segoe UI", sans-serif; text-decoration: none; } .go a:first-child { border-color: #ead09c; color: #14110b; background: #ead09c; }
     h2 { margin: 46px 0 14px; color: #b8ae9a; font: 500 19px/1.3 Outfit, Archivo, "Segoe UI", sans-serif; }
     ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: min(820px, 100%); margin: 0; padding: 0; list-style: none; }
-    li a { display: block; height: 100%; padding: 0 0 14px; overflow: hidden; border: 1px solid transparent; border-radius: 20px; background: #161412; color: inherit; text-align: left; text-decoration: none; transition: border-color .2s, transform .2s; }
+    li a { display: block; height: 100%; padding: 0 0 14px; overflow: hidden; border: 1px solid transparent; border-radius: 20px; background: #131211; color: inherit; text-align: left; text-decoration: none; transition: border-color .2s, transform .2s; }
     li a:hover, li a:focus-visible { border-color: #dfb45d; transform: translateY(-3px); } li a:focus-visible { outline: 3px solid #dfb45d; outline-offset: 3px; }
     li span { display: grid; place-items: center; height: 110px; margin-bottom: 12px; background: radial-gradient(ellipse at 50% 70%, #4a3919, #17130b 75%); }
     li img { max-width: 86%; max-height: 92px; object-fit: contain; }
-    li b, li small { display: block; padding: 0 14px; } li b { font: 500 17px/1.2 Outfit, Archivo, "Segoe UI", sans-serif; } li small { margin-top: 3px; color: #d8b56a; font-size: 14px; }
+    li b, li small { display: block; padding: 0 14px; } li b { font: 500 17px/1.2 Outfit, Archivo, "Segoe UI", sans-serif; } li small { margin-top: 3px; color: #aaa499; font-size: 14px; }
     li img[src*="steel"] { -webkit-mask: linear-gradient(90deg, transparent, #000 10% 90%, transparent), linear-gradient(transparent, #000 5% 78%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
     @media (max-width: 640px) { ul { grid-template-columns: 1fr 1fr; } li span { height: 90px; } li img { max-height: 74px; } }
     @media (prefers-reduced-motion: reduce) { .gear { animation: none; } li a { transition: none; } }
+    .bar { position: absolute; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; height: 68px; padding: 0 clamp(16px, 2.6vw, 64px); border-bottom: 1px solid #ffffff1c; } .bar a { display: flex; align-items: center; gap: 11px; color: #f8f5ef; font: 600 17px/1.2 Outfit, Archivo, sans-serif; letter-spacing: -.012em; text-decoration: none; } .bar img { width: 36px; height: 34px; border-radius: 7px; } .bar a + a { min-height: 42px; padding: 0 20px; border-radius: 99px; background: #ead09c; color: #14110b; font-weight: 500; font-size: 15.5px; } body { padding-top: 108px !important; }
   </style>
 </head>
 <body>
+  <nav class="bar" aria-label="Site"><a href="/"><img src="/jce-logo.png" alt="" width="36" height="34">Juan Corona Enriquez</a><a href="/Resumejce.pdf" target="_blank" rel="noopener">Résumé</a></nav>
   <div class="code" aria-hidden="true"><b>4</b><svg class="gear" viewBox="-100 -100 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e3b0"/><stop offset=".5" stop-color="#dfb45d"/><stop offset="1" stop-color="#6d5222"/></linearGradient></defs><path fill="url(#g)" fill-rule="evenodd" d="M26.2,-69.2 40.0,-83.9 52.7,-76.6 46.9,-57.3 57.3,-46.9 64.1,-37.0 69.2,-26.2 73.0,-12.0 92.7,-7.3 92.7,7.3 73.0,12.0 69.2,26.2 83.9,40.0 76.6,52.7 57.3,46.9 46.9,57.3 52.7,76.6 40.0,83.9 26.2,69.2 12.0,73.0 7.3,92.7 -7.3,92.7 -12.0,73.0 -26.2,69.2 -40.0,83.9 -52.7,76.6 -46.9,57.3 -57.3,46.9 -76.6,52.7 -83.9,40.0 -69.2,26.2 -73.0,12.0 -92.7,7.3 -92.7,-7.3 -73.0,-12.0 -69.2,-26.2 -83.9,-40.0 -76.6,-52.7 -57.3,-46.9 -46.9,-57.3 -52.7,-76.6 -40.0,-83.9 -26.2,-69.2 -12.0,-73.0 -7.3,-92.7 7.3,-92.7 12.0,-73.0 Z M34 0A34 34 0 1 0 -34 0A34 34 0 1 0 34 0Z"/><circle r="14" fill="none" stroke="#6d5222" stroke-width="3"/></svg><b>4</b></div>
   <h1>This part isn’t in the assembly</h1>
   <p>The page you’re looking for doesn’t exist or has moved. One tooth short, like that gear.</p>

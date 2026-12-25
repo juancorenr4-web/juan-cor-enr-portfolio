@@ -1095,13 +1095,13 @@ if (document.querySelector(".hero-band")) { const top = () => document.documentE
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>';
     b.addEventListener("click", show);
     menu.before(b);
-    // on phones the button moves into the menu, so the name in the bar keeps its room
+    // on small screens the settings button moves into the menu, so the bar stays tidy
     const ul = document.getElementById("nav-links");
     if (ul) {
       const li = document.createElement("li"); li.className = "nav-find";
-      li.innerHTML = '<button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>Search the site</button>';
-      li.firstChild.addEventListener("click", () => { if (ul.classList.contains("open")) menu.click(); show(); });
-      ul.prepend(li);
+      li.innerHTML = '<button type="button">Site settings</button>';
+      li.firstChild.addEventListener("click", () => { if (ul.classList.contains("open")) menu.click(); setTimeout(() => document.querySelector(".gear-btn")?.click()); });
+      ul.append(li);
     }
   }
 })();
