@@ -7,7 +7,7 @@
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
   const GOLD = "#dfb45d", LIGHT = "#f0cf89", CREAM = "#f4efe4", DIM = "#a59c89", LINE = "#ffffff1c", HOT = "#ff8a4c", BLUE = "#7db8f0";
   let K = 1;                                                    // labels grow a little on big screens
-  const font = (px, w = 600) => `${w} ${px * K}px "Chakra Petch", Archivo, sans-serif`;
+  const font = (px, w = 600) => `${w} ${px * K}px Archivo, sans-serif`;
   const num = (v, d = 0) => (v < 0 ? "−" : "") + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
   const text = (c, s, x, y, px = 14, color = DIM, align = "left", w = 600) => { c.font = font(px, w); c.fillStyle = color; c.textAlign = align; c.textBaseline = "middle"; c.fillText(s, x, y); };
   const line = (c, pts, color, w = 2, dash) => { if (pts.length < 2) return; c.save(); c.strokeStyle = color; c.lineWidth = w; c.lineJoin = c.lineCap = "round"; if (dash) c.setLineDash(dash); c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); c.restore(); };
@@ -212,7 +212,7 @@
     K = clamp(w / 900, 1, 1.4); const c = canvas.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h); VIZ[name].draw(c, w, h, p);
   }
   const seen = (el, fn, at = .4) => new IntersectionObserver(es => fn(es[es.length - 1].isIntersecting), { threshold: at }).observe(el);
-  const fonts = document.fonts ? document.fonts.load('700 16px "Chakra Petch"').catch(() => {}) : Promise.resolve();
+  const fonts = document.fonts ? document.fonts.load("700 16px Archivo").catch(() => {}) : Promise.resolve();
 
   /* ---------- the five panels ---------- */
   $$(".mv").forEach(box => {

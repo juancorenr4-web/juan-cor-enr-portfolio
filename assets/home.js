@@ -1,26 +1,22 @@
-/* Homepage: project list with a live preview, and the launch clip in the two first places */
+/* Homepage: the trebuchet clip plays while you can see it, the photo row has arrows, and the gears around the portrait turn in 3D. */
 (() => {
-  const list = document.querySelector(".pidx"), wide = matchMedia("(min-width: 1000px)");
-  if (list) {
-    const cards = [...list.querySelectorAll(".project-card")];
-    cards.forEach(c => { const b = c.querySelector(".project-body"), m = document.createElement("div"); m.className = "pi-more"; m.append(...b.querySelectorAll(":scope > p:not(.project-meta), :scope > .metrics, :scope > .read-more")); b.append(m); });
-    let timer = 0, gone = 0;
-    // the new picture fades in over the old one, so the frame never flashes empty
-    const pick = c => { clearTimeout(timer); const old = cards.find(x => x.classList.contains("on")); if (old === c) return; clearTimeout(gone); cards.forEach(x => { x.classList.toggle("on", x === c); x.classList.toggle("was", x === old); }); gone = setTimeout(() => old && old.classList.remove("was"), 560); if (old) list.classList.add("live"); };
-    // the caption box is as tall as the longest caption, so text always fits and nothing jumps between projects
-    const size = () => { if (!wide.matches) return; list.style.setProperty("--cap", "0px"); list.style.setProperty("--cap", Math.ceil(Math.max(130, ...cards.map(c => c.querySelector(".pi-more").offsetHeight))) + "px"); };
-    new ResizeObserver(size).observe(list.parentElement); document.fonts && document.fonts.ready.then(size); wide.addEventListener("change", size); size();
-    // a short pause, so crossing the list on the way to the picture doesn't flip through every project
-    cards.forEach(c => { c.addEventListener("pointerenter", e => { if (e.pointerType === "mouse" && wide.matches) { clearTimeout(timer); timer = setTimeout(pick, 90, c); } }); c.addEventListener("pointerleave", () => clearTimeout(timer)); c.addEventListener("focus", () => pick(c)); });
-    const shown = () => [...list.querySelectorAll(".project-card")].filter(c => !c.hidden);
-    pick(cards[0]);
-    // a filter or a new order shows its result: matches only, first one open, and a way back
-    const tools = document.querySelector(".proj-tools"), note = document.createElement("p"); note.className = "pi-note"; note.hidden = true; note.innerHTML = '<span></span><button type="button">Show all</button>'; list.append(note);
-    const sift = () => { const s = shown(); note.hidden = s.length === cards.length; note.firstChild.textContent = `Showing ${s.length} of ${cards.length} projects.`; if (s[0]) pick(s[0]); list.classList.remove("sift"); void list.offsetWidth; list.classList.add("sift"); };
-    if (tools) { tools.addEventListener("click", e => { if (e.target.closest("[data-f]")) sift(); }); tools.addEventListener("change", sift); note.querySelector("button").addEventListener("click", () => tools.querySelector('[data-f=""]').click()); }
+  const calm = document.documentElement.classList.contains("calm") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const clip = document.querySelector(".jb-win video");
+  if (clip) {   // plays while it is on screen, and stops as soon as motion is switched off
+    let seen = false; const root = document.documentElement, run = () => seen && !root.classList.contains("calm") && !matchMedia("(prefers-reduced-motion: reduce)").matches ? clip.play().catch(() => {}) : clip.pause();
+    new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; run(); }, { threshold: .35 }).observe(clip); new MutationObserver(run).observe(root, { attributeFilter: ["class"] });
   }
-  const clip = document.querySelector(".win video");
-  if (clip && !document.documentElement.classList.contains("calm") && !matchMedia("(prefers-reduced-motion: reduce)").matches) new IntersectionObserver(es => es[es.length - 1].isIntersecting ? clip.play().catch(() => {}) : clip.pause(), { threshold: .35 }).observe(clip);
+
+  document.querySelectorAll("[data-reel]").forEach(box => {
+    const row = box.querySelector("ul"), bar = document.createElement("div"); bar.className = "jb-ctl";
+    bar.innerHTML = '<i aria-hidden="true"></i><span><button type="button" aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button type="button" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></span>'; box.append(bar);
+    const line = bar.querySelector("i"), [back, next] = bar.querySelectorAll("button"), step = d => row.scrollBy({ left: d * (row.children[1].offsetLeft - row.children[0].offsetLeft), behavior: calm ? "auto" : "smooth" });
+    const paint = () => { const w = row.clientWidth / row.scrollWidth, max = row.scrollWidth - row.clientWidth; bar.hidden = max < 4; line.style.setProperty("--w", w * 100 + "%"); line.style.setProperty("--x", (max > 0 ? row.scrollLeft / max : 0) * (1 - w) * 100 + "%"); back.disabled = row.scrollLeft < 4; next.disabled = row.scrollLeft > max - 4; };
+    back.addEventListener("click", () => step(-1)); next.addEventListener("click", () => step(1)); row.addEventListener("scroll", paint, { passive: true }); new ResizeObserver(paint).observe(row); paint();
+  });
+
+  // a link straight to the class list opens it
+  const fold = document.getElementById("coursework"), open = () => { if (fold && location.hash === "#coursework") fold.open = true; }; addEventListener("hashchange", open); open();
 })();
 
 /* The three gears around the portrait, in 3D. Real involute teeth (20 degree pressure angle), so they mesh without overlapping.

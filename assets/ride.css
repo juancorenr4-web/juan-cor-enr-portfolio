@@ -1,7 +1,7 @@
 /* Timeline page: the 3D gear that rolls down a rail (ride.js). The base rules are the plain list; .ride.on is the rolling version. */
-.rp { --disp: var(--display, "Chakra Petch", var(--sans)); --side: max(20px, calc((100vw - var(--wrap)) / 2 + 28px)); display: block; }
+.rp { --disp: var(--display, var(--sans)); --side: max(20px, calc((100vw - var(--wrap)) / 2 + 28px)); display: block; }
 .ride { position: relative; color: #f4efe4; background: #080706; }
-.ride h1, .ride h2 { margin: 0; color: #fff; font: 700 clamp(38px, min(4.6vw, 8.4vh), 108px)/.94 var(--disp); letter-spacing: -.01em; text-transform: uppercase; text-wrap: balance; } .ride h1 { font-size: clamp(46px, min(7vw, 13vh), 170px); line-height: .88; }
+.ride h1, .ride h2 { margin: 0; color: #fff; font: 700 clamp(38px, min(4.6vw, 8.4vh), 108px)/1.02 var(--disp); letter-spacing: -.035em; text-wrap: balance; } .ride h1 { font-size: clamp(46px, min(7vw, 13vh), 170px); line-height: .98; }
 .ride .nc { text-transform: none; } .ride p { margin: 0; } .ride-list { margin: 0; padding: 0; list-style: none; }
 .stop-when { margin-bottom: 10px !important; color: #f0cf89; font: 700 clamp(17px, 1.35vw, 28px)/1.2 var(--disp); }
 .stop-txt > p:not([class]) { max-width: 30em; margin-top: 16px; color: #e3dccd; font-size: clamp(16.5px, 1.16vw, 24px); line-height: 1.5; }
@@ -12,7 +12,7 @@
 .steel { --m: linear-gradient(90deg, transparent, #000 10% 90%, transparent), linear-gradient(transparent, #000 5% 78%, transparent); } .steel img { -webkit-mask: var(--m); mask: var(--m); -webkit-mask-composite: source-in; mask-composite: intersect; }
 .stop-pic.cars { position: relative; } .cars img { position: absolute; height: auto; } .cars .old { left: 0; top: 0; width: 74%; filter: brightness(.62); } .cars .new { right: 0; bottom: 0; width: 88%; }
 .art svg { display: block; width: 100%; height: 100%; overflow: visible; } .art :is(path, rect, circle) { fill: none; stroke: #dfb45d; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .art .a :is(path, rect) { stroke: #f0cf89; stroke-width: 4; fill: #14100a; } .art .b { stroke: #a5843f; } .art .c { fill: #f0cf89; stroke: none; }
-.stop-pic.slot { display: grid; place-items: center; border: 3px dashed #f0cf89; border-radius: 16px; background: repeating-linear-gradient(135deg, #dfb45d1c 0 14px, transparent 14px 28px), #0c0a07; text-align: center; } .slot b { display: block; color: #fff; font: 700 clamp(34px, 4.4vw, 104px)/1 var(--disp); text-transform: uppercase; } .slot span { display: block; margin-top: 10px; color: #f0cf89; font: 600 clamp(15px, 1.2vw, 26px)/1.3 var(--disp); }
+.stop-pic.slot { display: grid; place-items: center; border: 3px dashed #f0cf89; border-radius: 16px; background: repeating-linear-gradient(135deg, #dfb45d1c 0 14px, transparent 14px 28px), #0c0a07; text-align: center; } .slot b { display: block; color: #fff; font: 700 clamp(34px, 4.4vw, 104px)/1 var(--disp); } .slot span { display: block; margin-top: 10px; color: #f0cf89; font: 600 clamp(15px, 1.2vw, 26px)/1.3 var(--disp); }
 
 /* plain list */
 .ride:not(.on) :is(.ride-gear, .ride-year, .ride-bar, .ride-hint, [data-run]) { display: none; } .ride:not(.on) .ride-pin { padding: 30px var(--side) 70px; } .ride:not(.on) .stop { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 40px; padding: 50px 0; border-top: 1px solid #3b3426; } .ride:not(.on) .stop.intro { grid-template-columns: 1fr; border: 0; } .ride:not(.on) .stop-pic { width: 100%; max-height: 440px; aspect-ratio: 16 / 10; margin: 0; } .ride:not(.on) .stop-pic.slot { aspect-ratio: 16 / 9; }

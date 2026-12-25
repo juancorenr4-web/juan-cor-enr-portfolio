@@ -36,7 +36,7 @@
     }
     function draw() {
       const g = fit(canvas); if (!g) return; const [c, w, h] = g, L = h / 2, cw = Math.min(w * .5, L * 2.35), ch = cw / 3.135, x0 = w * .46 - cw / 2, K = clamp(w / 900, 1, 1.4);
-      const font = (px, t = 700) => { c.font = `${t} ${px * K}px "Chakra Petch", Archivo, sans-serif`; };
+      const font = (px, t = 700) => { c.font = `${t} ${px * K}px Archivo, sans-serif`; };
       for (let i = 0; i < 2; i++) {
         const top = L * i, floor = top + L - 20, cy = floor - 30 - ch / 2, cd = at()[i];
         // smoke lines that rise over the roof and break up behind the car
@@ -66,7 +66,7 @@
     slider.addEventListener("input", () => { met = true; mph = +slider.value; stop(); words(); wake(); });
     modes.forEach(b => b.addEventListener("click", () => { mode = b.dataset.mode; modes.forEach(x => x.setAttribute("aria-pressed", x === b)); words(); wake(); }));
     new IntersectionObserver(es => { on = es[es.length - 1].isIntersecting; if (on) { wake(); if (!met && !calm()) run(); } else if (timer) stop(); }, { threshold: .4 }).observe(canvas);
-    addEventListener("resize", draw); words(); F = at().map((cd, i) => force(cd, mph, AREA[i])); draw(); (document.fonts ? document.fonts.load('700 16px "Chakra Petch"') : Promise.resolve()).then(draw);
+    addEventListener("resize", draw); words(); F = at().map((cd, i) => force(cd, mph, AREA[i])); draw(); (document.fonts ? document.fonts.load("700 16px Archivo") : Promise.resolve()).then(draw);
     tun._run = { set(m, s) { met = true; if (timer) stop(); mode = m; mph = v = s; words(); F = at().map((cd, i) => force(cd, mph, AREA[i])); draw(); }, force: () => at().map((cd, i) => force(cd, mph, AREA[i])) };
   }
 

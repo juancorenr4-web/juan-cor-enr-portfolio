@@ -1,7 +1,7 @@
 /* Mustang and carburizing pages. Section bar and headings come from claw-page.css, the panel layout from matlab-page.css. */
-.lh { --disp: var(--display, "Chakra Petch", var(--sans)); --side: max(20px, calc((100vw - var(--wrap)) / 2 + 28px)); position: relative; overflow: hidden; color: #f4efe4; background: #0a0a0a; }
+.lh { --disp: var(--display, var(--sans)); --side: max(20px, calc((100vw - var(--wrap)) / 2 + 28px)); position: relative; overflow: hidden; color: #f4efe4; background: #0a0a0a; }
 .lh-copy { position: absolute; left: var(--side); bottom: 26px; z-index: 5; max-width: min(760px, 54vw); pointer-events: none; } .lh-copy a, .lh-copy button { pointer-events: auto; }
-.lh h1 { margin: 0 0 12px; font: 700 clamp(44px, min(5.4vw, 11vh), 150px)/.9 var(--disp); letter-spacing: -.01em; text-transform: uppercase; text-shadow: 0 2px 26px #000, 0 0 8px #0009; } .lh h1 span { display: block; white-space: nowrap; }
+.lh h1 { margin: 0 0 12px; font: 700 clamp(44px, min(5.4vw, 11vh), 150px)/1 var(--disp); letter-spacing: -.035em; text-shadow: 0 2px 26px #000, 0 0 8px #0009; } .lh h1 span { display: block; white-space: nowrap; }
 .lh-copy p { max-width: 30em; margin: 0; color: #f0e9da; font-size: clamp(17px, 1.2vw, 23px); line-height: 1.45; text-shadow: 0 1px 12px #000, 0 0 4px #000; }
 .lh-crumb { position: absolute; top: 18px; left: var(--side); z-index: 5; margin: 0; text-shadow: 0 1px 6px #000; }
 .lh-strip { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 34px; padding: 16px var(--side) 20px; border-top: 1px solid #3b3426; background: #0c0b09; color: #a59c89; font-size: 14.5px; } .lh-strip b { display: block; margin-top: 2px; color: #fff; font: 700 clamp(17px, 1.25vw, 24px)/1.2 var(--disp); } .lh-strip a { align-self: center; color: #f0cf89; font: 700 17px/1.2 var(--disp); }

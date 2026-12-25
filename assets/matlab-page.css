@@ -1,7 +1,7 @@
 /* MATLAB page. Section bar, headings and spacing come from claw-page.css; this adds the opening, the live panels and the code drawers. */
-.ml-hero { --disp: var(--display, "Chakra Petch", var(--sans)); position: relative; display: grid; align-items: center; min-height: max(580px, calc(100svh - var(--navh) - 42px)); padding: 26px 0 30px; overflow: hidden; color: #f4efe4; background: radial-gradient(55% 80% at 76% 45%, #3d2e11 0%, #171208 55%, transparent 80%), #0a0a0a; }
+.ml-hero { --disp: var(--display, var(--sans)); position: relative; display: grid; align-items: center; min-height: max(580px, calc(100svh - var(--navh) - 42px)); padding: 26px 0 30px; overflow: hidden; color: #f4efe4; background: radial-gradient(55% 80% at 76% 45%, #3d2e11 0%, #171208 55%, transparent 80%), #0a0a0a; }
 .ml-hero .wrap { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.3fr); grid-template-rows: 1fr auto; align-items: center; gap: 26px clamp(28px, 3.6vw, 90px); width: 100%; }
-.ml-hero h1 { margin: 20px 0 18px; font: 700 clamp(50px, min(5.3vw, 14vh), 150px)/.95 var(--disp); letter-spacing: -.01em; text-transform: uppercase; }
+.ml-hero h1 { margin: 20px 0 18px; font: 700 clamp(50px, min(5.3vw, 14vh), 150px)/1.02 var(--disp); letter-spacing: -.035em; }
 .ml-hero h1 span { display: block; white-space: nowrap; } .ml-hero h1 span:last-child { color: #dfb45d; }
 .ml-hero .lede { max-width: 25em; margin: 0; color: #d9d1c0; font-size: clamp(17.5px, 1.25vw, 24px); line-height: 1.5; }
 .ml-meta { margin: 20px 0 0; color: #a59c89; font-size: clamp(15px, .95vw, 18px); line-height: 1.6; } .ml-meta b { color: #fff; font-weight: 600; }

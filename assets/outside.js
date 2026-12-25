@@ -253,7 +253,7 @@ document.querySelectorAll("[data-pk]").forEach(pk => {
       c.lineWidth = 1; c.beginPath(); c.moveTo(aim.x - 4, aim.y); c.lineTo(aim.x + 4, aim.y); c.moveTo(aim.x, aim.y - 4); c.lineTo(aim.x, aim.y + 4); c.stroke(); }
     // gold confetti on a goal
     burst.forEach(p => { c.fillStyle = p.c; c.fillRect(p.x, p.y, 2, 3); });
-    if (shot && shot.t > 1 && shot.big) { c.globalAlpha = Math.max(0, 1 - (shot.t - 1.4) * 1.5); c.fillStyle = shot.res === "goal" ? "#f0cf89" : "#ffb3a7"; c.font = "700 26px 'Chakra Petch', sans-serif"; c.textAlign = "center"; c.fillText(shot.big, 160, 56); c.globalAlpha = 1; }
+    if (shot && shot.t > 1 && shot.big) { c.globalAlpha = Math.max(0, 1 - (shot.t - 1.4) * 1.5); c.fillStyle = shot.res === "goal" ? "#f0cf89" : "#ffb3a7"; c.font = "700 26px 'Archivo', sans-serif"; c.textAlign = "center"; c.fillText(shot.big, 160, 56); c.globalAlpha = 1; }
   }
 
   function decide(p) {

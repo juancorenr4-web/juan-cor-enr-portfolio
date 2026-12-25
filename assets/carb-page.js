@@ -86,7 +86,7 @@
     const texture = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"), r = rnd(77); const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#d8b98c"); g.addColorStop(.5, "#e6cda2"); g.addColorStop(1, "#cfae80"); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { const a = r() * 3.14, l = 20 + r() * 130, X = r() * w, Y = r() * h; x.strokeStyle = `rgba(${r() > .5 ? "110,78,44" : "255,240,212"},${.05 + r() * .12})`; x.lineWidth = .5 + r(); x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(a) * l, Y + Math.sin(a) * l * .5); x.stroke(); } for (let i = 0; i < 70; i++) { x.fillStyle = `rgba(92,64,38,${.08 + r() * .16})`; x.beginPath(); x.ellipse(r() * w, r() * h, 1 + r() * 5, 1 + r() * 4, r() * 3, 0, 7); x.fill(); } return c; };
     function draw() {
       const w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(devicePixelRatio || 1, 2); if (!w || !h) return; if (canvas.width !== Math.round(w * d) || canvas.height !== Math.round(h * d)) { canvas.width = Math.round(w * d); canvas.height = Math.round(h * d); grain = null; }
-      grain ||= texture(Math.round(w), Math.round(h)); const c = canvas.getContext("2d"), S = clamp(w / 900, .78, 1.4), font = (px, t = 700) => { c.font = `${t} ${px * S}px "Chakra Petch", Archivo, sans-serif`; }; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h);
+      grain ||= texture(Math.round(w), Math.round(h)); const c = canvas.getContext("2d"), S = clamp(w / 900, .78, 1.4), font = (px, t = 700) => { c.font = `${t} ${px * S}px Archivo, sans-serif`; }; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h);
       const x0 = Math.max(26, w * .05), mm = (w - x0) / 1.0, gap = h * .05, H = (h - gap * 2 - 46) / 2, X = inch => x0 + inch * 25.4 * mm;
       for (let s = 0; s < 2; s++) {
         const top = gap * .5 + s * (H + gap), cy = top + H * .6; c.save(); c.beginPath(); c.rect(x0, top, w - x0, H); c.clip(); c.drawImage(grain, 0, 0); c.fillStyle = "#1a120860"; c.fillRect(x0, top, w, 3); c.restore();
@@ -113,6 +113,6 @@
     const run = () => { met = true; show(0); go.textContent = "Stop"; timer = setInterval(() => { show(k + 1); if (k >= D.length - 1) stop(); }, 1050); };
     go.addEventListener("click", () => { if (timer) stop(); else run(); }); slider.max = D.length - 1; slider.addEventListener("input", () => { met = true; if (timer) stop(); show(+slider.value); stop(); });
     new IntersectionObserver(es => { const v = es[es.length - 1].isIntersecting; if (v && !met && !calm()) run(); else if (!v && timer) stop(); }, { threshold: .4 }).observe(canvas);
-    addEventListener("resize", draw); words(); draw(); (document.fonts ? document.fonts.load('700 16px "Chakra Petch"') : Promise.resolve()).then(draw); trav._marks = { show(i) { met = true; if (timer) stop(); k = i; press = 1; words(); draw(); stop(); }, diag };
+    addEventListener("resize", draw); words(); draw(); (document.fonts ? document.fonts.load("700 16px Archivo") : Promise.resolve()).then(draw); trav._marks = { show(i) { met = true; if (timer) stop(); k = i; press = 1; words(); draw(); stop(); }, diag };
   }
 })();

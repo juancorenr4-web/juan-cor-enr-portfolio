@@ -1,7 +1,7 @@
 /* Claw machine page: hero, section bar, photo tiles, parts table, build-day player, gallery */
 html:has(.cm-sub) { --navh: 68px; scroll-padding-top: calc(var(--navh) + 70px); }
 @media (min-width: 1680px) { html:has(.cm-sub) { --navh: 76px; } }
-.cm, .cm-hero { --disp: var(--display, "Chakra Petch", var(--sans)); }
+.cm, .cm-hero { --disp: var(--display, var(--sans)); }
 .cm img, .cm-hero img { display: block; }
 
 /* ---- hero ---- */
@@ -10,10 +10,10 @@ html:has(.cm-sub) { --navh: 68px; scroll-padding-top: calc(var(--navh) + 70px); 
 .cm-hero > * { position: relative; width: 100%; }
 .cm-hero > .wrap:first-child { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: 10px 40px; padding-top: 22px; }
 .cm-copy { z-index: 2; }
-.cm-hero h1 { margin: 22px 0 18px; font: 700 clamp(54px, min(8.1vw, 15vh), 205px)/.88 var(--disp); letter-spacing: -.01em; text-transform: uppercase; }
+.cm-hero h1 { margin: 22px 0 18px; font: 700 clamp(54px, min(8.1vw, 15vh), 205px)/.98 var(--disp); letter-spacing: -.035em; }
 .cm-hero h1 span { display: block; }
 .cm-hero h1 span:nth-child(2) { color: #dfb45d; }
-.cm-hero .lede { max-width: 24em; margin: 0; color: #d9d1c0; font-size: clamp(18px, 1.35vw, 25px); line-height: 1.5; }
+.cm-hero .lede { max-width: 19em; margin: 0; color: #d9d1c0; font-size: clamp(18px, 1.35vw, 25px); line-height: 1.5; }
 .cm-go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
 .cm-go small { opacity: .75; font-weight: 500; }
 .cm-show { position: relative; justify-self: center; --h: max(400px, min(calc(100svh - var(--navh) - 160px), 1080px)); height: var(--h); margin: -6px 0 -26px; aspect-ratio: 1100 / 1200; max-width: 100%; }

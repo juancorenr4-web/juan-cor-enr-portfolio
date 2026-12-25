@@ -774,7 +774,7 @@ document.querySelectorAll("[data-board]").forEach(root => {
   const pegs = root.querySelector(".pegs"), items = [...pegs.children]; if (!items.length) return;
   const tray = document.createElement("div"); tray.className = "tray-out"; tray.setAttribute("aria-live", "polite");
   pegs.after(tray); root.classList.add("shadow");
-  const photo = href => { const a = document.querySelector(`.project-card[href="${href}"] img`); return a ? a.getAttribute("src") : ""; };
+  const photo = href => { const a = document.querySelector(`.project-card[href="${href}"] img, [data-proj="${href}"] img`); return a ? a.getAttribute("src") : ""; };
   function show(li) {
     items.forEach(x => { const on = x === li; x.classList.toggle("picked", on); x.setAttribute("aria-pressed", String(on)); });
     const tag = li.querySelector(".peg-tag"), name = tag.querySelector("h3").textContent, desc = tag.querySelector("p:not(.slot-used)")?.textContent || "", links = [...tag.querySelectorAll(".slot-used a")];
@@ -964,7 +964,7 @@ if (document.querySelector(".hero-band")) { const top = () => document.documentE
   addEventListener("click", e => {
     const a = e.target.closest?.("a[href]"); if (!a || a.target || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     const key = PAGE[(a.pathname.match(/case-studies\/([\w-]+)\.html$/) || [])[1]]; if (!key) return;
-    const box = a.closest(".lu-car, .np, .win, .stop, .project-card, .pick, .med2, .co-terms a") || a;
+    const box = a.closest(".lu-car, .np, .jb-win, .stop, .project-card, .pick, .med2, .co-terms a, .jb-tile, .jb-banner, .jb-me") || a;
     const pic = [...box.querySelectorAll(".lu-pic, .project-media, .stop-pic, .pick-pic, img, video")].find(p => { const r = p.getBoundingClientRect(); return r.width > 60 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(p).visibility !== "hidden"; });
     // one picture per name: anything else on this page gives its name up
     document.querySelectorAll('[style*="view-transition-name"], [data-vt]').forEach(p => { p.style.viewTransitionName = "none"; });

@@ -1,5 +1,5 @@
 /* Syringe page. Section bar and headings come from claw-page.css, the panel layout from matlab-page.css. */
-.sy-hero { --disp: var(--display, "Chakra Petch", var(--sans)); --side: max(20px, calc((100vw - var(--wrap)) / 2 + 28px)); position: relative; color: #f4efe4; background: #0a0a0a; }
+.sy-hero { --disp: var(--display, var(--sans)); --side: max(20px, calc((100vw - var(--wrap)) / 2 + 28px)); position: relative; color: #f4efe4; background: #0a0a0a; }
 .sy-hero .syr { --c: #4d9df0; margin: 0; border: 0; border-radius: 0; box-shadow: none; overflow: hidden; background: radial-gradient(60% 70% at 55% 38%, #33280f 0%, #15110a 60%, #0a0a0a 100%); }
 .sy-hero .syr[data-now="saline"] { --c: #b4d4e8; } .sy-hero .syr[data-now="lipid"] { --c: #ece0bb; } .sy-hero .syr[data-now="dye"] { --c: #e2a22e; } .sy-hero .syr[data-now="none"] { --c: #3a3324; }
 .sy-hero .syr:not(.syr-full):not(.no-3d) .syr-view { aspect-ratio: auto; width: 100%; height: calc(100svh - var(--navh) - 42px - 192px); min-height: 400px; max-height: none; }
@@ -10,7 +10,7 @@
 .sy-hero .syr-view canvas { z-index: 1; }
 .sy-copy { position: absolute; left: var(--side); bottom: 18px; z-index: 2; max-width: min(640px, 46vw); pointer-events: none; }
 .sy-copy a { pointer-events: auto; }
-.sy-copy h1 { margin: 0 0 10px; font: 700 clamp(38px, min(4.6vw, 9vh), 116px)/.92 var(--disp); letter-spacing: -.01em; text-transform: uppercase; text-shadow: 0 2px 22px #000; } .sy-copy h1 span { display: block; }
+.sy-copy h1 { margin: 0 0 10px; font: 700 clamp(38px, min(4.6vw, 9vh), 116px)/1.02 var(--disp); letter-spacing: -.035em; text-shadow: 0 2px 22px #000; } .sy-copy h1 span { display: block; }
 .sy-copy p { margin: 0; color: #e3dccd; font-size: clamp(16.5px, 1.1vw, 21px); line-height: 1.45; text-shadow: 0 1px 12px #000, 0 0 4px #000; }
 .sy-crumb { position: absolute; top: 18px; left: var(--side); z-index: 2; margin: 0; }
 .sy-hero .viz-hint { display: none; }
